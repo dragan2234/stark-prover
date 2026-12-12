@@ -25,8 +25,13 @@ with open('docs/results/'+name+'.csv','x') as f:
      times=re.search(r'([\d.]+) real\s+([\d.]+) user\s+([\d.]+) sys',r.stderr).groups()
      for line in r.stdout.splitlines():
       row=line.split(',')
-      if not micro and not v.startswith('p3'):assert row[4]==known[n],row
-      w.writerow([stamp,commit,rust,lock,b,v,n,n*(2 if v=='p3' else 4),h,rep,pos,rss,*times,*row])
+      if not micro and v!='winter' and not v.startswith('p3'):assert row[4]==known[n],row
+      rev,graph=commit,lock
+      if b=='old':
+       rev=cmd("git","rev-parse","b9326d5")
+       graph=hashlib.sha256(sp.check_output(["git","show",rev+":comparisons/plonky3/Cargo.lock"])).hexdigest()
+      if v=='winter':graph=hashlib.sha256(Path("comparisons/winterfell/Cargo.lock").read_bytes()).hexdigest()
+      w.writerow([stamp,rev,rust,graph,b,v,n,n*(2 if v=='p3' else 4),h,rep,pos,rss,*times,*row])
      f.flush()
      if not micro:print(n,rep,case,row[1],rss,flush=True)
      if 'PROFILE' in r.stderr:open('docs/results/'+name+'-profile.csv','a').writelines(l+'\n' for l in r.stderr.splitlines() if l.startswith('PROFILE'))
