@@ -1,0 +1,117 @@
+use crate::{BabyBear as F, Result};
+pub type Digest = [u8; 32];
+
+fn leaf(index: usize, row: &[F]) -> Digest {
+    let mut h = blake3::Hasher::new();
+    h.update(&[0]).update(&(index as u32).to_le_bytes());
+    for x in row {
+        h.update(&x.to_bytes());
+    }
+    *h.finalize().as_bytes()
+}
+fn node(left: Digest, right: Digest) -> Digest {
+    let mut input = [1; 65];
+    input[1..33].copy_from_slice(&left);
+    input[33..].copy_from_slice(&right);
+    *blake3::hash(&input).as_bytes()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Opening<const W: usize> {
+    pub row: [F; W],
+    pub path: Vec<Digest>,
+}
+impl<const W: usize> Opening<W> {
+    pub fn verify(&self, root: Digest, size: usize, mut index: usize) -> Result<()> {
+        if !size.is_power_of_two()
+            || size > 1 << 27
+            || index >= size
+            || W == 0
+            || self.path.len() != size.ilog2() as usize
+        {
+            return Err("invalid opening dimensions");
+        }
+        let mut hash = leaf(index, &self.row);
+        for &sibling in &self.path {
+            hash = if index & 1 == 0 {
+                node(hash, sibling)
+            } else {
+                node(sibling, hash)
+            };
+            index /= 2;
+        }
+        if hash != root {
+            return Err("Merkle root mismatch");
+        }
+        Ok(())
+    }
+}
+
+pub struct Tree<const W: usize> {
+    rows: Vec<[F; W]>,
+    levels: Vec<Vec<Digest>>,
+}
+impl<const W: usize> Tree<W> {
+    pub fn new(rows: Vec<[F; W]>) -> Result<Self> {
+        let n = rows.len();
+        if W == 0 || !n.is_power_of_two() || n > 1 << 27 {
+            return Err("invalid tree dimensions");
+        }
+        let mut levels = vec![
+            rows.iter()
+                .enumerate()
+                .map(|(i, row)| leaf(i, row))
+                .collect::<Vec<_>>(),
+        ];
+        while levels.last().unwrap().len() > 1 {
+            let parents = levels
+                .last()
+                .unwrap()
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| node(pair[0], pair[1]))
+                .collect();
+            levels.push(parents);
+        }
+        Ok(Self { rows, levels })
+    }
+    pub fn root(&self) -> Digest {
+        self.levels.last().unwrap()[0]
+    }
+    pub fn rows(&self) -> &[[F; W]] {
+        &self.rows
+    }
+    pub fn open(&self, mut index: usize) -> Result<Opening<W>> {
+        let row = *self.rows.get(index).ok_or("invalid leaf index")?;
+        let mut path = Vec::with_capacity(self.levels.len() - 1);
+        for level in &self.levels[..self.levels.len() - 1] {
+            path.push(level[index ^ 1]);
+            index /= 2;
+        }
+        Ok(Opening { row, path })
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn paths() {
+        for n in [1, 2, 4, 32] {
+            let tree = Tree::new(vec![[F::ONE, F::ZERO]; n]).unwrap();
+            if n == 1 {
+                assert_eq!(
+                    tree.root(),
+                    *blake3::hash(&[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]).as_bytes()
+                );
+            }
+            for i in 0..n {
+                let mut p = tree.open(i).unwrap();
+                p.verify(tree.root(), n, i).unwrap();
+                assert!(p.verify(tree.root(), n, i ^ 1).is_err());
+                p.row[0] += F::ONE;
+                assert!(p.verify(tree.root(), n, i).is_err());
+            }
+        }
+    }
+}

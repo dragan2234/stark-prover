@@ -1,0 +1,23 @@
+[package]
+name = "stark-prover"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+blake3 = "1.8.3"
+
+[[bench]]
+name = "stark"
+harness = false
+
+[[bench]]
+name = "batch_inversion"
+harness = false
+
+[[bench]]
+name = "domain_powers"
+harness = false
+
+[[bench]]
+name = "fft_experiment"
+harness = false
