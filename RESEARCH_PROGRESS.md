@@ -3,3 +3,6 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 
 004 is measuring on b9326d5. Pinned 0.9.0-rc.2. Both configurations verify including public input rejection checks at 4096. Next inspect target/004.log and run python3 benches/analyze.py 004-paired 004-micro after the sequential driver exits. See docs/reproduction.md. No change in production.
 004 complete. Native median 3.658 s, P3 4× 6.007 s, P3 high arity 2.407 s and 0.498 s on eight workers. No security equivalence. Active 005. Next profile trees, then 006–014.
+
+005 pilot finished. One-shot and flat plus one-shot selected for ten blocks on 3f632e1. See docs/experiments/005-merkle-optimization.md. Next analyze 005-paired and validate, retain only supported defaults. Baseline unchanged pending results.
+005 accepted F. Full A–F harness at 3f632e1. Next profile FRI on simplified F with sh benches/build-study.sh research research and 006 scan. Remaining 007–014.

@@ -2,3 +2,4 @@
 
 The published reference is main at 94d245f. At 1,048,576 rows, [003](experiments/003-in-place-fft.md) measured 6.342 s original and 3.653 s combined, with a 42.78% median paired reduction. All subsequent comparisons use their own contemporaneous controls. See [reproduction](reproduction.md) for interval definitions.
 • [004](experiments/004-plonky3-comparison.md) measured 3.658 s local, 2.407 s P3 high arity serial and 0.498 s parallel. Different protocols.
+• [005](experiments/005-merkle-optimization.md) selected combined storage and one-shot hashing, 3.684 → 3.366 s.
