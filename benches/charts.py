@@ -1,0 +1,39 @@
+"""Dependency-free horizontal plots of measured medians, no imputation."""
+from analyze import group, med, read
+from html import escape
+from statistics import median
+from pathlib import Path
+
+out=Path('docs/results')
+def chart(key,title,points):
+    assert points
+    width=840
+    height=70+len(points)*34
+    top=max(y for x,y in points)
+    s=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="sans-serif" font-size="14" fill="#172f47">',
+       '<rect width="100%" height="100%" fill="#fafbfc"/>',f'<text x="16" y="30" font-size="18">{escape(title)}</text>']
+    for i,(label,value) in enumerate(points):
+        y=50+i*34
+        w=510*value/top
+        color='#00776a' if i%2 else '#28558c'
+        s.extend([f'<text x="16" y="{y+16}">{escape(label)}</text>',
+                  f'<rect x="212" y="{y}" width="{w:.2f}" height="21" fill="{color}"/>',
+                  f'<text x="{220+w:.1f}" y="{y+16}">{value:.3f}</text>'])
+    (out/(key+'.svg')).write_text('\n'.join(s+['</svg>\n']))
+def mainrows(stem):
+    return [(f'{v} · {t}T',list(d.values())) for (n,v,b,t),d in group(stem).items() if n==2**20]
+def system(stem):
+    data=mainrows(stem)
+    times=[(x,med(d,'prove',1e9)) for x,d in data]
+    chart('times','Fibonacci · seconds per proof · 2²⁰ rows',times)
+    chart('speedup','Time ratio vs original · system comparison',[(x,times[0][1]/y) for x,y in times])
+    chart('rss','Process peak RSS · MiB',[(x,med(d,'rss',2**20)) for x,d in data])
+    chart('stages','Local stage medians · milliseconds',[(x+' '+k,med(d,k,1e6)) for x,d in data if d[0]['fri'] for k in ['lde','trace_tree','composition','composition_tree','fri']])
+def compare():
+    data=mainrows('004-paired')
+    chart('p3','004 · system proof time in seconds · unequal protocols',[(x,med(d,'prove',1e9)) for x,d in data])
+    a=read('004-micro')
+    chart('fft','Forward transform · million inputs per second',[(f"2^{n} · {tag}",2**n*1000/median(int(r['ns']) for r in a if r['op']=='fft' and r['build']=='native' and int(r['n'])==2**n and int(r['iteration']) and r['ours']==v)) for n in range(10,23,2) for tag,v in [('Local','true'),('Plonky3','false')]])
+if __name__=='__main__':
+    compare()
+    if (out/'013-paired.csv').exists():system('013-paired')

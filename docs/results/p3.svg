@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="206" viewBox="0 0 840 206" font-family="sans-serif" font-size="14" fill="#172f47">
+<rect width="100%" height="100%" fill="#fafbfc"/>
+<text x="16" y="30" font-size="18">004 · system proof time in seconds · unequal protocols</text>
+<text x="16" y="66">p3 · 8T</text>
+<rect x="212" y="50" width="42.30" height="21" fill="#28558c"/>
+<text x="262.3" y="66">0.498</text>
+<text x="16" y="100">p3 · 1T</text>
+<rect x="212" y="84" width="204.39" height="21" fill="#00776a"/>
+<text x="424.4" y="100">2.407</text>
+<text x="16" y="134">p3close · 1T</text>
+<rect x="212" y="118" width="510.00" height="21" fill="#28558c"/>
+<text x="730.0" y="134">6.007</text>
+<text x="16" y="168">base · 1T</text>
+<rect x="212" y="152" width="310.55" height="21" fill="#00776a"/>
+<text x="530.6" y="168">3.658</text>
+</svg>
