@@ -242,9 +242,12 @@ mod tests {
 
     #[test]
     fn canonical_reduction() {
-        assert_eq!(BabyBear::new(MODULUS).0, 0);
-        assert_eq!(BabyBear::new(MODULUS + 7).0, 7);
-        assert_eq!(BabyBear::new(u32::MAX).0, u32::MAX - 2 * MODULUS);
+        assert_eq!(u32::from_le_bytes(BabyBear::new(MODULUS).to_bytes()), 0);
+        assert_eq!(u32::from_le_bytes(BabyBear::new(MODULUS + 7).to_bytes()), 7);
+        assert_eq!(
+            u32::from_le_bytes(BabyBear::new(u32::MAX).to_bytes()),
+            u32::MAX - 2 * MODULUS
+        );
     }
 
     #[test]
