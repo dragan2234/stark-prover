@@ -19,7 +19,7 @@ with open('docs/results/'+name+'.csv','x') as f:
     v,b,h=(case+':'+os.getenv('BUILD','native')+':1').split(':')[:3] if ':' not in case else case.split(':')
     for op in (os.environ['OPS'].split(',') if os.getenv('OPS') else (['fft','ifft','lde','coset']+(['add','sub','mul','inv','batch','tree'] if n==1048576 else [])) if micro else ['']):
      stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
-     r=sp.run(['/usr/bin/time','-l','target/'+b,v,str(n)]+([op] if op else []),env=dict(os.environ,RAYON_NUM_THREADS=h,STUDY=v),text=True,capture_output=True)
+     r=sp.run(['/usr/bin/time','-l','target/'+b,v,str(n)]+([op] if op else []),env=dict(os.environ,RAYON_NUM_THREADS=h,STUDY=v,METAL_RUN=f"{v}-{n}-{rep}-{pos}"),text=True,capture_output=True)
      if r.returncode: raise RuntimeError(r.stderr)
      rss=re.search(r'(\d+)\s+maximum resident',r.stderr)[1]
      times=re.search(r'([\d.]+) real\s+([\d.]+) user\s+([\d.]+) sys',r.stderr).groups()

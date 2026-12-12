@@ -185,6 +185,23 @@ impl FftPlan {
             data.copy_from_slice(&self.transform(data));
             return;
         }
+        #[cfg(feature = "metal")]
+        if crate::study() == "gpufft"
+            && (1048576..=4194304).contains(&self.n)
+            && !self.twiddles.is_empty()
+        {
+            let mut bytes: Vec<_> = data
+                .iter()
+                .chain(&self.twiddles[self.n / 2 - 1..])
+                .flat_map(|v| v.to_bytes())
+                .collect();
+            bytes.resize(8 * self.n, 0);
+            let output = crate::metal::dispatch(1, self.n, 1, 1, &bytes).expect("Metal transform");
+            for (x, &b) in data.iter_mut().zip(output.as_chunks::<4>().0) {
+                *x = BabyBear::from_bytes(b).unwrap() * self.normalization;
+            }
+            return;
+        }
         bit_reverse(data);
         for level in 0..self.n.ilog2() as usize {
             let half = 1usize << level;

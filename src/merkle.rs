@@ -86,13 +86,24 @@ impl<const W: usize> Tree<W> {
             return Err("invalid tree dimensions");
         }
         let block = match crate::study() {
-            "m8" | "m8pool" => 8,
-            "m256" | "m256pool" => 256,
+            "gpu" | "gpufft" | "gpu1" | "m8" | "m8pool" => 8,
+            "gpu256" | "m256" | "m256pool" => 256,
             _ if cfg!(feature = "low-memory") => 256,
             _ if cfg!(feature = "compact") => 8,
             _ => 1,
         }
         .min(n);
+        #[cfg(feature = "metal")]
+        if W <= 3 && (16384..=4194304).contains(&n) && crate::metal::active() {
+            let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
+            let output =
+                crate::metal::dispatch(3, n, W, block, &input).map_err(|_| "Metal tree failed")?;
+            return Ok(Self {
+                rows,
+                digests: output.as_chunks::<32>().0.to_vec(),
+                block,
+            });
+        }
         let mut digests = Vec::with_capacity(2 * (n / block) - 1);
         #[cfg(feature = "parallel")]
         if crate::parallel("leaves") && n >= 4096 {

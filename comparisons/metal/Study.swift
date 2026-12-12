@@ -59,6 +59,11 @@ func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
     out.write(stats.withUnsafeBytes { Data($0) })
     out.write(Data(bytesNoCopy:b.contents().advanced(by:offset),count:b.length-offset,deallocator:.none))
     withExtendedLifetime(b) {}
+    if let tag=ProcessInfo.processInfo.environment["METAL_RUN"] {
+        var usage=rusage()
+        getrusage(RUSAGE_SELF,&usage)
+        FileHandle.standardError.write(Data("PROFILE,\(tag),\(op),\(n),\(usage.ru_maxrss),\(stats.last!)\n".utf8))
+    }
 }
 while true {
     let header = input.readData(ofLength:16)

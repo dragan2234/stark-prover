@@ -136,3 +136,28 @@ pub fn screen(op: usize, n: usize) -> std::io::Result<()> {
     }
     Ok(())
 }
+
+/// Keep one command queue per process. No GPU helper runs unless explicitly configured.
+pub(crate) fn active() -> bool {
+    std::env::var_os("STARK_METAL_HELPER").is_some()
+        && !matches!(crate::study(), "m8pool" | "serial" | "all")
+}
+pub(crate) fn dispatch(
+    op: usize,
+    n: usize,
+    width: usize,
+    block: usize,
+    input: &[u8],
+) -> std::io::Result<Vec<u8>> {
+    use std::sync::Mutex;
+    static WORKER: Mutex<Option<Device>> = Mutex::new(None);
+    let mut worker = WORKER.lock().map_err(|_| std::io::ErrorKind::Other)?;
+    if worker.is_none() {
+        *worker = Some(Device::start()?);
+    }
+    let result = worker.as_mut().unwrap().run(op, n, width, block, input);
+    if result.is_err() {
+        *worker = None;
+    }
+    result.map(|(_, bytes)| bytes)
+}
