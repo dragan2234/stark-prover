@@ -8,3 +8,4 @@ The published reference is main at 94d245f. At 1,048,576 rows, [003](experiments
 • [008](experiments/008-field-arithmetic.md) accepted AArch64 Barrett reduction, 3.429 → 3.342 s.
 • [009](experiments/009-advanced-fft.md) retained 008, 3.281 s for both finalists.
 • [010](experiments/010-multicore.md) selected eight compact workers, 0.580 s and 207.48 MiB.
+• [011](experiments/011-arm-simd.md) kept LLVM defaults. Explicit packed arithmetic lost in this implementation.

@@ -50,10 +50,6 @@ fn join([a, b]: [F; 2], [c]: [F; 1]) -> Row {
 
 /// The difference is 2x O(x²), the sum is 2 E(x²).
 fn fold(a: Row, b: Row, beta_over_x: F) -> Row {
-    #[cfg(feature = "wide")]
-    if crate::study() != "simdfft" {
-        return crate::field::packed::fold(a, b, beta_over_x);
-    }
     let half = F::new(crate::MODULUS.div_ceil(2));
     std::array::from_fn(|k| ((a[k] + b[k]) + beta_over_x * (a[k] - b[k])) * half)
 }

@@ -174,18 +174,6 @@ fn micro(n: usize, op: &str) {
                 local = match op {
                     "add" => a.iter().map(|&z| z + black_box(F::new(97))).collect(),
                     "sub" => a.iter().map(|&z| z - black_box(F::new(97))).collect(),
-                    #[cfg(feature = "simd")]
-                    "plus" | "minus" | "times" => stark_prover::field::packed::pairs(&a, op),
-                    #[cfg(not(feature = "simd"))]
-                    "plus" | "minus" | "times" => a
-                        .iter()
-                        .zip(a.iter().rev())
-                        .map(|(&x, &y)| match op {
-                            "plus" => x + y,
-                            "minus" => x - y,
-                            _ => x * y,
-                        })
-                        .collect(),
                     "chain" => vec![a.iter().fold(F::ONE, |z, &q| z * q)],
                     "throughput" => a.iter().zip(a.iter().rev()).map(|(&x, &y)| x * y).collect(),
                     "mul" => a.iter().map(|&z| z * black_box(F::new(97))).collect(),
@@ -213,15 +201,6 @@ fn micro(n: usize, op: &str) {
                 other = match op {
                     "add" => b.iter().map(|&z| z + black_box(P::from_u32(97))).collect(),
                     "sub" => b.iter().map(|&z| z - black_box(P::from_u32(97))).collect(),
-                    "plus" | "minus" | "times" => b
-                        .iter()
-                        .zip(b.iter().rev())
-                        .map(|(&x, &y)| match op {
-                            "plus" => x + y,
-                            "minus" => x - y,
-                            _ => x * y,
-                        })
-                        .collect(),
                     "chain" => vec![b.iter().fold(P::ONE, |z, &q| z * q)],
                     "throughput" => b.iter().zip(b.iter().rev()).map(|(&x, &y)| x * y).collect(),
                     "mul" => b.iter().map(|&z| z * black_box(P::from_u32(97))).collect(),

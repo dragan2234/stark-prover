@@ -6,7 +6,6 @@ edition = "2024"
 [dependencies]
 rayon = { version = "=1.12.0", optional = true }
 blake3 = "1.8.3"
-wide = { version = "1.7.1", optional = true }
 
 [[bench]]
 name = "stark"
@@ -29,7 +28,6 @@ research = []
 low-memory = []
 compact = []
 parallel = ["dep:rayon"]
-wide = ["dep:wide"]
 
 [[example]]
 name = "parallel"
