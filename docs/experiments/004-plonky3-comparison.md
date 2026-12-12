@@ -26,7 +26,7 @@ The close case increases the upstream binary benchmark preset's expansion. The f
 
 The same vector 1 through n is represented canonically and in P3's internal representation. We assert equality of the exact roots at both orders and compare every canonical output in natural order, including the shift 31. Inversion inputs exclude zero. The binary arithmetic operand 97 passes through an optimizer barrier per element. Those figures include vector allocation and barrier overhead. A P3 transform clones its consumed vector in the timed region, comparable to local borrowed-input copies. Tree times include packing two identical columns and dropping the commitment. Hash functions, leaf binding and tree formats differ, so there is no meaningful same-hash winner.
 
-### 004-paired 
+### 004-paired
 
 | n | case / build / threads | k | prove ms median [min,max] | verify ms | MiB | rows/s | proof B | paired ms saved | ratio | reduction % [interval] | sign p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -47,7 +47,7 @@ The same vector 1 through n is represented canonically and in P3's internal repr
 | 1048576 | p3close/native/1 | 10 | 6006.801 [5852.451,6196.685] | 15.118 | 1150.81 | 174565 | 444268 | -2280.213 | 0.609 | -61.43 [-68.73,-58.13] | 0.0020 |
 | 1048576 | base/native/1 | 10 | 3657.708 [3607.521,4163.436] | 3.084 | 875.41 | 286676 | 580008 | 0.000 | 1.000 | 0.00 [0.00,0.00] | 1.0000 |
 
-### 004-micro 
+### 004-micro
 
 | operation | inputs | local ns/input | P3 ns/input | local time / P3 | faster |
 |---|---:|---:|---:|---:|---|

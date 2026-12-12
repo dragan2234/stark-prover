@@ -2,25 +2,34 @@
 
 A STARK prover and verifier built from scratch in Rust, with reproducible performance experiments on Apple Silicon.
 
-The prover commits to a two-column Fibonacci execution over **BabyBear**. An independent verifier checks the claimed endpoints using Merkle openings, algebraic constraints and radix-2 FRI. The implementation includes field arithmetic, polynomial operations, FFTs, the transcript, proof serialization and the verification algorithm. BLAKE3 is the only direct dependency.
+The prover commits to a two-column Fibonacci execution over **BabyBear**. An independent verifier checks the claimed endpoints using Merkle openings, algebraic constraints and radix-2 FRI. The implementation includes field arithmetic, polynomial operations, FFTs, the transcript, proof serialization and the verification algorithm. The default library depends only on BLAKE3. The parallel backend adds Rayon.
 
 > **Research use only.** There is no formal soundness analysis, independent security audit, extension-field challenge sampling or zero-knowledge masking. Proofs disclose witness evaluations. The project makes no security-bit claim.
 
-## Measured performance
+## Local Apple Silicon research
+
+See [Engineering a STARK Prover on Apple Silicon](docs/research-findings.md), the [experiment ledger](docs/performance-summary.md) and [reproduction instructions](docs/reproduction.md). At 2²⁰ rows the final ten-block comparison measured median proving times of 3.283 s serial, 591 ms with eight compact CPU workers and 327 ms with CPU workers and Metal commitments. The CPU path is portable. Metal requires a trusted, separately built macOS helper. The proof protocol is unchanged.
+
+```sh
+cargo run --release --features compact,parallel --example parallel -- 8
+cargo run --release --features low-memory --example fibonacci -- --rows 1048576
+```
+
+## Historical performance through Experiment 003
 
 **1,048,576 Fibonacci rows · Apple M1 Pro · 16 GB unified memory · single CPU thread · BabyBear · BLAKE3**
 
 | Metric | Experiment 003 |
 | --- | ---: |
 | Original prover | 6.342 s |
-| Current prover | **3.653 s** |
+| 003 prover | **3.653 s** |
 | Cumulative paired time reduction | **42.78%** |
-| Current verification | 3.033 ms |
+| 003 verification | 3.033 ms |
 | Median peak resident memory | 875.21 MiB |
 | Serialized proof | 580,008 bytes |
 | Passing tests | 55 in each of debug and release |
 
-The original and current figures come from the same [Experiment 003 runs](docs/experiments/003-paired.csv). The original control uses scalar inversions, direct domain powers and recursive FFTs. The current prover uses all three optimizations. The reduction is the median percentage saved within each of ten measurement blocks. Computing a percentage from the two independent time medians gives a different statistic. [Full methodology and ranges](docs/experiments/003-in-place-fft.md#measurement-design).
+The original and 003 figures come from the same [Experiment 003 runs](docs/experiments/003-paired.csv). The original control uses scalar inversions, direct domain powers and recursive FFTs. The 003 prover uses all three optimizations. The reduction is the median percentage saved within each of ten measurement blocks. Computing a percentage from the two independent time medians gives a different statistic. [Full methodology and ranges](docs/experiments/003-in-place-fft.md#measurement-design).
 
 ## Quick start
 
@@ -169,6 +178,6 @@ For changes to arithmetic or proof construction, include differential tests agai
 
 ## Limitations and roadmap
 
-The prover currently supports a fixed two-column Fibonacci AIR. All challenges use the small BabyBear base field. Challenge cancellation, repeated queries and transcript grinding require analysis. The prover retains full Merkle trees and transmits independent authentication paths. No Ethereum verifier is included.
+The prover currently supports a fixed two-column Fibonacci AIR. All challenges use the small BabyBear base field. Challenge cancellation, repeated queries and transcript grinding require analysis. By default the prover retains full Merkle trees and transmits independent authentication paths. No Ethereum verifier is included.
 
-Research priorities include profiling commitment and FRI costs separately, reducing memory use and proof size, evaluating extension-field challenges with explicit soundness bounds, and generalizing the AIR. Ethereum-oriented work would also need a verifier cost model and independent review.
+Research priorities include reducing commitment transfer costs and proof size, evaluating extension-field challenges with explicit soundness bounds, and generalizing the AIR. Ethereum-oriented work would also need a verifier cost model and independent review.

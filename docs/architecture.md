@@ -1,7 +1,7 @@
 # Code map
 
 The crate root exports the statement, trace, configuration, proof, prover
-and verifier. The only direct dependency is BLAKE3.
+and verifier. The default library depends on BLAKE3. The optional parallel feature adds Rayon. See [backend selection](reproduction.md) for the checkpointed CPU and Metal paths.
 
 ```mermaid
 flowchart TD
