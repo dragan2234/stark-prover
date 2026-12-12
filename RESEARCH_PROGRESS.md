@@ -12,3 +12,6 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 007 accepted optional compact and low-memory. Rejected replay. Active 008, next build scalar alternatives with sh benches/build-study.sh. Remaining 009–014.
 008 release suites and product oracle passed after the temporary canonical test used bytes. Next python3 benches/finish.py 008 paired at 32b97d0. No decision until measured.
 008 accepted Barrett on AArch64. Montgomery inconclusive. Current 3.342 s. Active 009 standalone transforms first, then pilot. Remaining 010–014.
+
+009 micro finished. Only blocked improved median large LDE. Next python3 benches/finish.py 009 paired after serial driver. Retain 008 unless justified. Next 010 controlled Rayon.
+009 declined all variants, paired difference unresolved. Active 010. Next build Rayon pool and measure 1–8 workers. Remaining 011–014.

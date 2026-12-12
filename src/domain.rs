@@ -123,14 +123,9 @@ impl LdePlan {
             output.reserve_exact(self.domain.size);
             output.extend_from_slice(values);
             let start = Instant::now();
-            if crate::study() == "fused" {
-                self.inverse.fused(output, self.domain.offset);
-                times.inverse += start.elapsed();
-            } else {
-                self.inverse.transform_in_place(output);
-                times.inverse += start.elapsed();
-                scale(output, self.domain.offset);
-            }
+            self.inverse.transform_in_place(output);
+            times.inverse += start.elapsed();
+            scale(output, self.domain.offset);
             output.resize(self.domain.size, F::ZERO);
             let start = Instant::now();
             self.forward.transform_in_place(output);
