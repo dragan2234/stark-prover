@@ -164,6 +164,8 @@ fn micro(n: usize, op: &str) {
                 local = match op {
                     "add" => a.iter().map(|&z| z + black_box(F::new(97))).collect(),
                     "sub" => a.iter().map(|&z| z - black_box(F::new(97))).collect(),
+                    "chain" => vec![a.iter().fold(F::ONE, |z, &q| z * q)],
+                    "throughput" => a.iter().zip(a.iter().rev()).map(|(&x, &y)| x * y).collect(),
                     "mul" => a.iter().map(|&z| z * black_box(F::new(97))).collect(),
                     "inv" => a.iter().map(|z| z.inverse().unwrap()).collect(),
                     "batch" => {
@@ -189,6 +191,8 @@ fn micro(n: usize, op: &str) {
                 other = match op {
                     "add" => b.iter().map(|&z| z + black_box(P::from_u32(97))).collect(),
                     "sub" => b.iter().map(|&z| z - black_box(P::from_u32(97))).collect(),
+                    "chain" => vec![b.iter().fold(P::ONE, |z, &q| z * q)],
+                    "throughput" => b.iter().zip(b.iter().rev()).map(|(&x, &y)| x * y).collect(),
                     "mul" => b.iter().map(|&z| z * black_box(P::from_u32(97))).collect(),
                     "inv" => b.iter().map(|z| z.inverse()).collect(),
                     "batch" => batch_multiplicative_inverse(&b),

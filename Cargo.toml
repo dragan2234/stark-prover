@@ -26,3 +26,5 @@ harness = false
 research = []
 low-memory = []
 compact = []
+mont = []
+barrett = []
