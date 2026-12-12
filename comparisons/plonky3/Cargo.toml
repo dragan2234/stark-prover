@@ -3,8 +3,6 @@ name="comparison"
 version="0.1.0"
 edition="2024"
 [features]
-mont=["stark-prover/mont"]
-barrett=["stark-prover/barrett"]
 research=["stark-prover/research"]
 parallel=["p3-uni-stark/parallel"]
 [dependencies]

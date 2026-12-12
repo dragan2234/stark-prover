@@ -30,17 +30,13 @@ const MAX_ROOT_ORDER: usize = 1 << 27;
 pub struct BabyBear(u32);
 impl BabyBear {
     pub fn new(value: u32) -> Self {
-        if cfg!(feature = "mont") {
-            Self(((value as u64 * 268435454) % MODULUS as u64) as u32)
-        } else {
-            Self(value % MODULUS)
-        }
+        Self(value % MODULUS)
     }
 
     pub fn pow(self, mut exp: u32) -> Self {
         #[cfg(test)]
         counts::POWERS.set(counts::POWERS.get() + 1);
-        let mut result = Self::ONE;
+        let mut result = Self(1);
         let mut base = self;
 
         while exp > 0 {
@@ -128,15 +124,17 @@ impl Mul for BabyBear {
         counts::MULTIPLIES.set(counts::MULTIPLIES.get() + 1);
         let product = self.0 as u64 * rhs.0 as u64;
 
-        if cfg!(feature = "mont") {
-            Self(redc(product))
-        } else if cfg!(feature = "barrett") {
-            let q = ((product as u128 * 9162596893) >> 64) as u64;
+        // Barrett reduction. Truncating the reciprocal loses less than
+        // product / 2^64 < 1 in the quotient, so at most one correction.
+        #[cfg(target_arch = "aarch64")]
+        {
+            const RECIPROCAL: u128 = (1u128 << 64) / MODULUS as u128;
+            let q = ((product as u128 * RECIPROCAL) >> 64) as u64;
             let r = (product - q * MODULUS as u64) as u32;
             Self(if r >= MODULUS { r - MODULUS } else { r })
-        } else {
-            Self((product % MODULUS as u64) as u32)
         }
+        #[cfg(not(target_arch = "aarch64"))]
+        Self((product % MODULUS as u64) as u32)
     }
 }
 
@@ -154,17 +152,13 @@ impl Sub for BabyBear {
 
 impl BabyBear {
     pub const ZERO: Self = Self(0);
-    pub const ONE: Self = Self(if cfg!(feature = "mont") { 268435454 } else { 1 });
+    pub const ONE: Self = Self(1);
     pub fn to_bytes(self) -> [u8; 4] {
-        if cfg!(feature = "mont") {
-            redc(self.0 as u64).to_le_bytes()
-        } else {
-            self.0.to_le_bytes()
-        }
+        self.0.to_le_bytes()
     }
     pub fn from_bytes(bytes: [u8; 4]) -> Option<Self> {
         let x = u32::from_le_bytes(bytes);
-        (x < MODULUS).then_some(Self::new(x))
+        (x < MODULUS).then_some(Self(x))
     }
 }
 impl std::ops::AddAssign for BabyBear {
@@ -190,7 +184,7 @@ impl std::ops::Neg for BabyBear {
 }
 impl std::fmt::Display for BabyBear {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        u32::from_le_bytes(self.to_bytes()).fmt(f)
+        self.0.fmt(f)
     }
 }
 #[cfg(test)]
@@ -242,12 +236,9 @@ mod tests {
 
     #[test]
     fn canonical_reduction() {
-        assert_eq!(u32::from_le_bytes(BabyBear::new(MODULUS).to_bytes()), 0);
-        assert_eq!(u32::from_le_bytes(BabyBear::new(MODULUS + 7).to_bytes()), 7);
-        assert_eq!(
-            u32::from_le_bytes(BabyBear::new(u32::MAX).to_bytes()),
-            u32::MAX - 2 * MODULUS
-        );
+        assert_eq!(BabyBear::new(MODULUS).0, 0);
+        assert_eq!(BabyBear::new(MODULUS + 7).0, 7);
+        assert_eq!(BabyBear::new(u32::MAX).0, u32::MAX - 2 * MODULUS);
     }
 
     #[test]
@@ -309,11 +300,6 @@ mod tests {
     }
 }
 
-fn redc(x: u64) -> u32 {
-    let q = (x as u32).wrapping_mul(2013265919);
-    let r = ((x + q as u64 * MODULUS as u64) >> 32) as u32;
-    if r >= MODULUS { r - MODULUS } else { r }
-}
 #[test]
 fn differential_products() {
     for i in 0..10000u32 {
