@@ -4,7 +4,7 @@ mkdir -p target
 p=comparisons/plonky3
 build() {
   cargo build --locked --release --manifest-path "$p/Cargo.toml" --features "$2"
-  cp "$p/target/release/comparison" "target/$1"
+  install -m 755 "$p/target/release/comparison" "target/$1"
 }
 unset RUSTFLAGS
 if [ "$#" -eq 0 ]; then build portable ""; fi

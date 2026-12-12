@@ -17,3 +17,4 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 009 declined all variants, paired difference unresolved. Active 010. Next build Rayon pool and measure 1–8 workers. Remaining 011–014.
 010 pilot and scaling complete at 014a8a8. Next python3 benches/finish.py 010 paired. Sub-second screen, confirm and validate selected configuration. Remaining 011–014.
 010 accepted optional parallel and compact features. 579.741 ms median at eight workers, 207.48 MiB. Next 011 safe SIMD screen. Remaining 012–014.
+011 screen active at a3785de. Next inspect target/p11 and use python3 benches/primitives.py 011-micro. 010 compact is current parallel candidate. 012–014 remain.
