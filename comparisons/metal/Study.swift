@@ -14,6 +14,9 @@ for name in ["product","fold","permute","stage","leaves","parents"] {
 let setup = now()-start
 let input = FileHandle.standardInput
 func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
+    precondition((0...3).contains(op) && (1...3).contains(width))
+    precondition(n >= 2 && n <= 4194304 && n.nonzeroBitCount == 1)
+    precondition(block.nonzeroBitCount == 1 && block <= n)
     let words = op == 3 ? n*width : (op == 2 ? 3*n : 2*n)
     let data = input.readData(ofLength: words*4)
     precondition(data.count == words*4)
@@ -68,6 +71,7 @@ func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
 while true {
     let header = input.readData(ofLength:16)
     if header.isEmpty {break}
+    precondition(header.count == 16)
     let v = header.withUnsafeBytes { bytes in
         (0..<4).map { i in Int(bytes.loadUnaligned(fromByteOffset:4*i, as:UInt32.self)) }
     }

@@ -104,6 +104,14 @@ impl<const W: usize> Tree<W> {
                 block,
             });
         }
+        Ok(Self::cpu(rows, block))
+    }
+
+    // The kernel screen must always have a CPU oracle, including when
+    // STARK_METAL_HELPER is set or checkpoint features are enabled.
+    pub(crate) fn cpu(rows: Vec<[F; W]>, block: usize) -> Self {
+        let n = rows.len();
+        debug_assert!(n.is_power_of_two() && block.is_power_of_two() && block <= n);
         let mut digests = Vec::with_capacity(2 * (n / block) - 1);
         #[cfg(feature = "parallel")]
         if crate::parallel("leaves") && n >= 4096 {
@@ -144,11 +152,11 @@ impl<const W: usize> Tree<W> {
             }
             offset = end;
         }
-        Ok(Self {
+        Self {
             rows,
             digests,
             block,
-        })
+        }
     }
     #[cfg(feature = "metal")]
     pub(crate) fn digest_bytes(&self) -> Vec<u8> {
@@ -191,6 +199,20 @@ mod tests {
         for w in 1..=4 {
             for i in [0, 1, 256, 1234567] {
                 assert_eq!(leaf(i, &row[..w]), reference_leaf(i, &row[..w]));
+            }
+        }
+    }
+    #[test]
+    fn checkpoint_paths_match_every_full_opening() {
+        for n in [1, 2, 16, 512] {
+            let rows: Vec<_> = (0..n).map(|i| [F::new(i), F::new(i * i)]).collect();
+            let full = Tree::cpu(rows.clone(), 1);
+            for block in [2, 8, 16, 256] {
+                let tree = Tree::cpu(rows.clone(), block.min(rows.len()));
+                assert_eq!(tree.root(), full.root());
+                for index in 0..rows.len() {
+                    assert_eq!(tree.open(index), full.open(index));
+                }
             }
         }
     }

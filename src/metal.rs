@@ -4,9 +4,9 @@ use std::{
     process::{Child, Command, Stdio},
     time::Instant,
 };
-pub struct Device(Child);
+struct Device(Child);
 impl Device {
-    pub fn start() -> std::io::Result<Self> {
+    fn start() -> std::io::Result<Self> {
         let child = Command::new(
             std::env::var_os("STARK_METAL_HELPER").ok_or(std::io::ErrorKind::NotFound)?,
         )
@@ -19,7 +19,7 @@ impl Device {
         .spawn()?;
         Ok(Self(child))
     }
-    pub fn run(
+    fn run(
         &mut self,
         op: usize,
         n: usize,
@@ -75,6 +75,7 @@ pub fn screen(op: usize, n: usize) -> std::io::Result<()> {
         fft::{DEFAULT_FFT, FftPlan},
         merkle::Tree,
     };
+    assert!(n.is_power_of_two() && (2..=1 << 22).contains(&n) && op <= 3);
     let a: Vec<_> = (0..n)
         .map(|i| F::new((i as u32).wrapping_mul(1234567891)))
         .collect();
@@ -107,7 +108,7 @@ pub fn screen(op: usize, n: usize) -> std::io::Result<()> {
                 (stats, output) = device.as_mut().unwrap().run(op, n, 2, 1, &bytes)?;
                 wall = t.elapsed().as_nanos();
             } else if op == 3 {
-                let tree = Tree::new(rows.clone()).unwrap();
+                let tree = Tree::cpu(rows.clone(), 1);
                 cpu = t.elapsed().as_nanos();
                 expected = tree.digest_bytes();
             } else {

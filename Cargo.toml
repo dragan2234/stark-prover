@@ -24,7 +24,7 @@ name = "fft_experiment"
 harness = false
 
 [features]
-metal=[]
+metal = []
 research = []
 low-memory = []
 compact = []
@@ -35,5 +35,5 @@ name = "parallel"
 required-features = ["parallel"]
 
 [[example]]
-name="metal"
-required-features=["metal"]
+name = "metal"
+required-features = ["metal"]

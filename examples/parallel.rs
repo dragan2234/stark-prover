@@ -23,5 +23,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Verified {} bytes, proving took {time:?}",
         proof.to_bytes().len()
     );
+    if let Some(path) = std::env::args().nth(2) {
+        std::fs::write(path, proof.to_bytes())?;
+    }
     Ok(())
 }
