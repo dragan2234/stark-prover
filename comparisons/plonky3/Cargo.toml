@@ -3,6 +3,7 @@ name="comparison"
 version="0.1.0"
 edition="2024"
 [features]
+simd=["stark-prover/wide","research"]
 pool=["stark-prover/parallel","research","dep:rayon"]
 research=["stark-prover/research"]
 parallel=["p3-uni-stark/parallel"]
