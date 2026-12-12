@@ -57,39 +57,6 @@ fn fold_layer(d: Domain, beta: F, get: impl Fn(usize) -> Row) -> Vec<Row> {
     let half = d.size() / 2;
     let mut ratio = beta * d.point(0).inverse().unwrap();
     let step = d.generator().inverse().unwrap();
-    let case = crate::study();
-    if case == "twiddle" || case == "batch" {
-        let mut weights: Vec<F> = d.points().take(half).collect();
-        if case == "twiddle" {
-            for x in &mut weights {
-                *x = ratio;
-                ratio *= step;
-            }
-        } else {
-            F::batch_inverse(&mut weights, &mut vec![]).unwrap();
-            for x in &mut weights {
-                *x *= beta;
-            }
-        }
-        return weights
-            .into_iter()
-            .enumerate()
-            .map(|(j, r)| fold(get(j), get(j + half), r))
-            .collect();
-    }
-    if case == "lanes" {
-        let mut out = Vec::with_capacity(half);
-        let mut w = [ratio; 4];
-        for j in 1..4 {
-            w[j] = w[j - 1] * step;
-        }
-        let step4 = step.pow(4);
-        for j in 0..half {
-            out.push(fold(get(j), get(j + half), w[j % 4]));
-            w[j % 4] *= step4;
-        }
-        return out;
-    }
     (0..half)
         .map(|j| {
             let row = fold(get(j), get(j + half), ratio);
@@ -97,19 +64,6 @@ fn fold_layer(d: Domain, beta: F, get: impl Fn(usize) -> Row) -> Vec<Row> {
             row
         })
         .collect()
-}
-// A committed layer must survive until the transcript samples its queries.
-fn copy_fold(d: Domain, beta: F, rows: &[Row]) -> Vec<Row> {
-    let mut values = rows.to_vec();
-    let mut ratio = beta * d.offset().inverse().unwrap();
-    let step = d.generator().inverse().unwrap();
-    let half = values.len() / 2;
-    for j in 0..half {
-        values[j] = fold(values[j], values[j + half], ratio);
-        ratio *= step;
-    }
-    values.truncate(half);
-    values
 }
 fn absorb_terminal(t: &mut Transcript, coeffs: &[Row]) {
     let bytes: Vec<_> = coeffs.iter().flatten().flat_map(|x| x.to_bytes()).collect();
@@ -143,42 +97,17 @@ pub(crate) fn prove_with_fft(
         return Err("FRI input length");
     }
     let mut trees: Vec<Tree<3>> = Vec::new();
-    let profile = crate::study() == "rounds";
-    let mut values = Vec::new();
-    for round in 0..params.rounds {
-        let now = std::time::Instant::now;
-        let start = now();
-        if round > 0 {
-            trees.push(Tree::new(std::mem::take(&mut values))?);
-        }
-        let tree = start.elapsed().as_nanos();
-        let start = now();
-        if let Some(last) = trees.last() {
-            t.absorb(5, &last.root());
-        }
-        let beta = t.field();
-        let challenge = start.elapsed().as_nanos();
-        let start = now();
-        values = match trees.last() {
-            None => fold_layer(d, beta, |i| join(trace.rows()[i], composition.rows()[i])),
-            Some(last) if crate::study() == "inplace" => copy_fold(d, beta, last.rows()),
-            Some(last) => fold_layer(d, beta, |i| last.rows()[i]),
-        };
-        let arithmetic = start.elapsed().as_nanos();
-        let start = now();
+    let mut values = fold_layer(d, t.field(), |i| {
+        join(trace.rows()[i], composition.rows()[i])
+    });
+    d = d.square()?;
+    for _ in 1..params.rounds {
+        let tree = Tree::new(values)?;
+        t.absorb(5, &tree.root());
+        values = fold_layer(d, t.field(), |i| tree.rows()[i]);
+        trees.push(tree);
         d = d.square()?;
-        let domain = start.elapsed().as_nanos();
-        if profile {
-            let start = now();
-            std::hint::black_box(Vec::<Row>::with_capacity(values.len()));
-            eprintln!(
-                "PROFILE,{round},{},{tree},{challenge},{arithmetic},{domain},{}",
-                values.len(),
-                start.elapsed().as_nanos()
-            );
-        }
     }
-    let start = std::time::Instant::now();
     let mut terminal = vec![[F::ZERO; 3]; params.count];
     for k in 0..3 {
         let column: Vec<_> = values.iter().map(|row| row[k]).collect();
@@ -190,14 +119,10 @@ pub(crate) fn prove_with_fft(
             row[k] = c;
         }
     }
-    let interpolation = start.elapsed().as_nanos();
-    let start = std::time::Instant::now();
     absorb_terminal(t, &terminal);
     let indices: Vec<_> = (0..params.queries)
         .map(|_| t.index(params.domain.size()))
         .collect();
-    let sampling = start.elapsed().as_nanos();
-    let start = std::time::Instant::now();
     let mut queries = Vec::with_capacity(params.queries);
     for &i in &indices {
         let layers = trees
@@ -209,12 +134,6 @@ pub(crate) fn prove_with_fft(
             composition: pair(composition, i)?,
             layers,
         });
-    }
-    if profile {
-        eprintln!(
-            "PROFILE,end,{interpolation},{sampling},{}",
-            start.elapsed().as_nanos()
-        );
     }
     Ok((
         FriProof {

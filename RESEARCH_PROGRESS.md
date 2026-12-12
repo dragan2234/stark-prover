@@ -6,3 +6,5 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 
 005 pilot finished. One-shot and flat plus one-shot selected for ten blocks on 3f632e1. See docs/experiments/005-merkle-optimization.md. Next analyze 005-paired and validate, retain only supported defaults. Baseline unchanged pending results.
 005 accepted F. Full A–F harness at 3f632e1. Next profile FRI on simplified F with sh benches/build-study.sh research research and 006 scan. Remaining 007–014.
+006 profile and pilot complete at 3b65df5. Timed blocks running, next python3 benches/finish.py 006 paired. Tree construction dominates. Current default 005 combined.
+006 complete. Rejected lanes and inplace. Next 007 checkpointed digests. Remaining 008–014.
