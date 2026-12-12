@@ -55,7 +55,7 @@ fn parallel(stage: &str) -> bool {
     rayon::current_thread_index().is_some()
         && match study() {
             "trees" => matches!(stage, "leaves" | "parents"),
-            "all" | "gpu" | "gpu256" | "gpufft" | "m8pool" | "m256pool" | "" => true,
+            "all" | "gpu" | "gpu256" | "m8pool" | "m256pool" | "" => true,
             name => stage == name,
         }
 }

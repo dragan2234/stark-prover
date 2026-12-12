@@ -86,7 +86,7 @@ impl<const W: usize> Tree<W> {
             return Err("invalid tree dimensions");
         }
         let block = match crate::study() {
-            "gpu" | "gpufft" | "gpu1" | "m8" | "m8pool" => 8,
+            "gpu" | "gpu1" | "m8" | "m8pool" => 8,
             "gpu256" | "m256" | "m256pool" => 256,
             _ if cfg!(feature = "low-memory") => 256,
             _ if cfg!(feature = "compact") => 8,

@@ -19,3 +19,4 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 010 accepted optional parallel and compact features. 579.741 ms median at eight workers, 207.48 MiB. Next 011 safe SIMD screen. Remaining 012–014.
 011 screen active at a3785de. Next inspect target/p11 and use python3 benches/primitives.py 011-micro. 010 compact is current parallel candidate. 012–014 remain.
 011 complete. No packed default, harness at 3daa3dc. Active 012. Next inspect Metal toolchain and WHIR article. 013 and 014 remain.
+012 verified all Metal outputs, selected GPU trees and CPU fold/FFT. Optional compact eight-worker median 327.881 ms. Next 013 repeat 004 plus Winterfell feasibility. Then 014 and synthesis.
