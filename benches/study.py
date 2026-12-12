@@ -1,0 +1,32 @@
+"""Serial macOS process driver. NAME reps logs variant[:binary[:threads]] ..."""
+import csv, datetime, hashlib, os, re, subprocess as sp, sys
+from pathlib import Path
+name, reps, logs, *cases = sys.argv[1:]
+known={int(r['rows']):r['proof_blake3'] for r in csv.DictReader(open('docs/experiments/001-baseline.csv'))}
+def cmd(*a): return sp.check_output(a,text=True).strip()
+commit=cmd('git','rev-parse','HEAD')
+rust=cmd('rustc','-V')
+lock=hashlib.sha256(Path('comparisons/plonky3/Cargo.lock').read_bytes()).hexdigest()
+micro='micro' in name
+cols='op,iteration,ours,ns' if micro else 'trace,prove,verify,bytes,digest,lde,trace_tree,composition,composition_tree,fri,fft,ifft'
+with open('docs/results/'+name+'.csv','x') as f:
+ w=csv.writer(f,lineterminator='\n')
+ w.writerow(('utc,commit,compiler,lock_sha256,build,variant,n,domain,threads,rep,position,rss,real,user,sys,'+cols).split(','))
+ for log in logs.split(','):
+  n=1<<int(log)
+  for rep in range((int(reps) if n==1048576 else min(1,int(reps)))+1):
+   for pos,case in enumerate(cases[::1 if rep%2==0 else -1]):
+    v,b,h=(case+':native:1').split(':')[:3] if ':' not in case else case.split(':')
+    for op in ((['fft','ifft','lde','coset']+(['add','sub','mul','inv','batch','tree'] if n==1048576 else [])) if micro else ['']):
+     stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
+     r=sp.run(['/usr/bin/time','-l','target/'+b,v,str(n)]+([op] if op else []),env=dict(os.environ,RAYON_NUM_THREADS=h,STUDY=v),text=True,capture_output=True)
+     if r.returncode: raise RuntimeError(r.stderr)
+     rss=re.search(r'(\d+)\s+maximum resident',r.stderr)[1]
+     times=re.search(r'([\d.]+) real\s+([\d.]+) user\s+([\d.]+) sys',r.stderr).groups()
+     for line in r.stdout.splitlines():
+      row=line.split(',')
+      if not micro and not v.startswith('p3'):assert row[4]==known[n],row
+      w.writerow([stamp,commit,rust,lock,b,v,n,n*(2 if v=='p3' else 4),h,rep,pos,rss,*times,*row])
+     f.flush()
+     if not micro:print(n,rep,case,row[1],rss,flush=True)
+     if 'PROFILE' in r.stderr:open('docs/results/'+name+'-profile.csv','a').writelines(l+'\n' for l in r.stderr.splitlines() if l.startswith('PROFILE'))
