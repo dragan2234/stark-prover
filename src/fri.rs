@@ -97,20 +97,14 @@ pub(crate) fn prove_with_fft(
         return Err("FRI input length");
     }
     let mut trees: Vec<Tree<3>> = Vec::new();
-    let replay = crate::study() == "replay";
-    let mut challenges = Vec::new();
-    let first = t.field();
-    let mut values = fold_layer(d, first, |i| join(trace.rows()[i], composition.rows()[i]));
+    let mut values = fold_layer(d, t.field(), |i| {
+        join(trace.rows()[i], composition.rows()[i])
+    });
     d = d.square()?;
     for _ in 1..params.rounds {
-        let mut tree = Tree::new(values)?;
+        let tree = Tree::new(values)?;
         t.absorb(5, &tree.root());
-        let beta = t.field();
-        values = fold_layer(d, beta, |i| tree.rows()[i]);
-        if replay {
-            challenges.push(beta);
-            tree.release();
-        }
+        values = fold_layer(d, t.field(), |i| tree.rows()[i]);
         trees.push(tree);
         d = d.square()?;
     }
@@ -131,31 +125,15 @@ pub(crate) fn prove_with_fft(
         .collect();
     let mut queries = Vec::with_capacity(params.queries);
     for &i in &indices {
+        let layers = trees
+            .iter()
+            .map(|tree| pair(tree, i))
+            .collect::<Result<_>>()?;
         queries.push(Query {
             trace: pair(trace, i)?,
             composition: pair(composition, i)?,
-            layers: Vec::with_capacity(trees.len()),
+            layers,
         });
-    }
-    if replay {
-        d = params.domain;
-        values = fold_layer(d, first, |i| join(trace.rows()[i], composition.rows()[i]));
-    }
-    let count = trees.len();
-    for (j, tree) in trees.iter_mut().enumerate() {
-        if replay {
-            tree.restore(std::mem::take(&mut values));
-        }
-        for (&i, q) in indices.iter().zip(&mut queries) {
-            q.layers.push(pair(tree, i)?);
-        }
-        if replay {
-            d = d.square()?;
-            if j + 1 < count {
-                values = fold_layer(d, challenges[j], |i| tree.rows()[i]);
-            }
-            tree.release();
-        }
     }
     Ok((
         FriProof {

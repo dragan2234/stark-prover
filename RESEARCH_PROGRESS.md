@@ -8,3 +8,5 @@ Local research only. Main 94d245f preserves 001–003, 3.653 s historical single
 005 accepted F. Full A–F harness at 3f632e1. Next profile FRI on simplified F with sh benches/build-study.sh research research and 006 scan. Remaining 007–014.
 006 profile and pilot complete at 3b65df5. Timed blocks running, next python3 benches/finish.py 006 paired. Tree construction dominates. Current default 005 combined.
 006 complete. Rejected lanes and inplace. Next 007 checkpointed digests. Remaining 008–014.
+007 pilot selected m8 for time and m256 for memory. Ten reverse-order blocks on 8c48fc2. Next python3 benches/finish.py 007 paired and python3 benches/charts.py.
+007 accepted optional compact and low-memory. Rejected replay. Active 008, next build scalar alternatives with sh benches/build-study.sh. Remaining 009–014.

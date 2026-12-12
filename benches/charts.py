@@ -37,3 +37,27 @@ def compare():
 if __name__=='__main__':
     compare()
     if (out/'013-paired.csv').exists():system('013-paired')
+
+def frontier():
+    data=sorted((med(d,'rss',2**20),med(d,'prove',1e9),x.split()[0]) for x,d in mainrows('007-paired'))
+    s=['<svg xmlns="http://www.w3.org/2000/svg" width="800" height="375" font-family="sans-serif" fill="#193052"><rect width="100%" height="100%" fill="white"/>',
+       '<text x="20" y="28">007 · measured medians · lower left preferred</text>']
+    lo=min(t for m,t,v in data)-.02
+    hi=max(t for m,t,v in data)+.02
+    best=hi
+    line=[]
+    for i in range(5):
+        y=70+55*i
+        s.append(f'<path d="M80 {y}H760" stroke="#dbe3ea"/><text x="12" y="{y+5}">{hi-(hi-lo)*i/4:.3f}s</text>')
+    for m,t,v in data:
+        x=80+.7*m
+        y=70+220*(hi-t)/(hi-lo)
+        if t<best:
+            best=t
+            line.append(f'{x},{y}')
+        s.append(f'<circle cx="{x}" cy="{y}" r="6" fill="#28558c"/><text x="{x-22}" y="{y-12}">{v}</text>')
+    for i in range(0,901,100):
+        s.append(f'<text x="{70+.7*i}" y="315">{i}</text>')
+    s+=['<polyline points="'+' '.join(line)+'" stroke="#00776a" stroke-width="2" fill="none"/>','<text x="245" y="357">Peak process memory (MiB)</text></svg>']
+    (out/'pareto.svg').write_text('\n'.join(s)+'\n')
+if __name__=='__main__' and (out/'007-paired.csv').exists():frontier()

@@ -86,13 +86,10 @@ impl<const W: usize> Tree<W> {
             return Err("invalid tree dimensions");
         }
         let block = match crate::study() {
-            "m2" => 2,
-            "m4" => 4,
             "m8" => 8,
-            "m16" | "replay" => 16,
-            "m64" => 64,
             "m256" => 256,
-            _ if cfg!(feature = "low-memory") => 16,
+            _ if cfg!(feature = "low-memory") => 256,
+            _ if cfg!(feature = "compact") => 8,
             _ => 1,
         }
         .min(n);
@@ -119,12 +116,6 @@ impl<const W: usize> Tree<W> {
             digests,
             block,
         })
-    }
-    pub(crate) fn release(&mut self) {
-        self.rows = Vec::new();
-    }
-    pub(crate) fn restore(&mut self, rows: Vec<[F; W]>) {
-        self.rows = rows;
     }
     pub fn root(&self) -> Digest {
         *self.digests.last().unwrap()
