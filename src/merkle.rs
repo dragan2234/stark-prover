@@ -62,9 +62,22 @@ impl<const W: usize> Opening<W> {
     }
 }
 
+// Stream a perfect subtree. Absolute indices are part of each leaf.
+fn subtree<const W: usize>(base: usize, rows: &[[F; W]]) -> Digest {
+    if rows.len() == 1 {
+        return leaf(base, &rows[0]);
+    }
+    let half = rows.len() / 2;
+    node(
+        subtree(base, &rows[..half]),
+        subtree(base + half, &rows[half..]),
+    )
+}
+
 pub struct Tree<const W: usize> {
     rows: Vec<[F; W]>,
     digests: Vec<Digest>,
+    block: usize,
 }
 impl<const W: usize> Tree<W> {
     pub fn new(rows: Vec<[F; W]>) -> Result<Self> {
@@ -72,9 +85,27 @@ impl<const W: usize> Tree<W> {
         if W == 0 || !n.is_power_of_two() || n > 1 << 27 {
             return Err("invalid tree dimensions");
         }
-        // Levels occupy contiguous ranges, leaves first and root last.
-        let mut digests = Vec::with_capacity(2 * n - 1);
-        digests.extend(rows.iter().enumerate().map(|(i, row)| leaf(i, row)));
+        let block = match crate::study() {
+            "m2" => 2,
+            "m4" => 4,
+            "m8" => 8,
+            "m16" | "replay" => 16,
+            "m64" => 64,
+            "m256" => 256,
+            _ if cfg!(feature = "low-memory") => 16,
+            _ => 1,
+        }
+        .min(n);
+        let mut digests = Vec::with_capacity(2 * (n / block) - 1);
+        if block == 1 {
+            digests.extend(rows.iter().enumerate().map(|(i, row)| leaf(i, row)));
+        } else {
+            digests.extend(
+                rows.chunks_exact(block)
+                    .enumerate()
+                    .map(|(i, chunk)| subtree(i * block, chunk)),
+            );
+        }
         let mut offset = 0;
         while digests.len() - offset > 1 {
             let end = digests.len();
@@ -83,7 +114,17 @@ impl<const W: usize> Tree<W> {
             }
             offset = end;
         }
-        Ok(Self { rows, digests })
+        Ok(Self {
+            rows,
+            digests,
+            block,
+        })
+    }
+    pub(crate) fn release(&mut self) {
+        self.rows = Vec::new();
+    }
+    pub(crate) fn restore(&mut self, rows: Vec<[F; W]>) {
+        self.rows = rows;
     }
     pub fn root(&self) -> Digest {
         *self.digests.last().unwrap()
@@ -95,6 +136,14 @@ impl<const W: usize> Tree<W> {
         let row = *self.rows.get(index).ok_or("invalid leaf index")?;
         let mut n = self.rows.len();
         let mut path = Vec::with_capacity(n.ilog2() as usize);
+        let mut width = 1;
+        while width < self.block {
+            let sibling = (index ^ 1) * width;
+            path.push(subtree(sibling, &self.rows[sibling..sibling + width]));
+            index /= 2;
+            n /= 2;
+            width *= 2;
+        }
         let mut offset = 0;
         while n > 1 {
             path.push(self.digests[offset + (index ^ 1)]);
