@@ -16,7 +16,7 @@ with open('docs/results/'+name+'.csv','x') as f:
   n=1<<int(log)
   for rep in range((int(reps) if n==1048576 else min(1,int(reps)))+1):
    for pos,case in enumerate(cases[::1 if rep%2==0 else -1]):
-    v,b,h=(case+':native:1').split(':')[:3] if ':' not in case else case.split(':')
+    v,b,h=(case+':'+os.getenv('BUILD','native')+':1').split(':')[:3] if ':' not in case else case.split(':')
     for op in ((['fft','ifft','lde','coset']+(['add','sub','mul','inv','batch','tree'] if n==1048576 else [])) if micro else ['']):
      stamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
      r=sp.run(['/usr/bin/time','-l','target/'+b,v,str(n)]+([op] if op else []),env=dict(os.environ,RAYON_NUM_THREADS=h,STUDY=v),text=True,capture_output=True)

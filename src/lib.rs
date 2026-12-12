@@ -39,3 +39,14 @@ pub use trace::{PublicInputs, Trace};
 pub use verifier::verify;
 
 pub type Result<T> = std::result::Result<T, &'static str>;
+
+/// Process-local selectors for the isolated research driver only.
+pub(crate) fn study() -> &'static str {
+    #[cfg(feature = "research")]
+    {
+        static CASE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        CASE.get_or_init(|| std::env::var("STUDY").unwrap_or_default())
+    }
+    #[cfg(not(feature = "research"))]
+    ""
+}
