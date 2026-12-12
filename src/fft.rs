@@ -156,6 +156,16 @@ impl FftPlan {
         }
     }
 
+    pub(crate) fn fused(&self, data: &mut [BabyBear], shift: BabyBear) {
+        bit_reverse(data);
+        self.stages(data, 0, self.n.ilog2() as usize, "standard");
+        let mut w = self.normalization;
+        for v in data {
+            *v *= w;
+            w *= shift;
+        }
+    }
+
     pub fn twiddle_bytes(&self) -> usize {
         self.twiddles.capacity() * std::mem::size_of::<BabyBear>()
     }
@@ -185,8 +195,77 @@ impl FftPlan {
             data.copy_from_slice(&self.transform(data));
             return;
         }
-        bit_reverse(data);
-        for level in 0..self.n.ilog2() as usize {
+        let mode = crate::study();
+        if mode == "carry" {
+            let mut j = 0;
+            for i in 1..self.n {
+                let mut bit = self.n >> 1;
+                while j & bit != 0 {
+                    j ^= bit;
+                    bit >>= 1;
+                }
+                j ^= bit;
+                if i < j {
+                    data.swap(i, j);
+                }
+            }
+        } else {
+            bit_reverse(data);
+        }
+        let depth = self.n.ilog2() as usize;
+        if mode == "blocked" && self.n > 1024 {
+            for tile in data.chunks_exact_mut(1024) {
+                self.stages(tile, 0, 10, mode);
+            }
+            self.stages(data, 10, depth, mode);
+        } else {
+            self.stages(data, 0, depth, mode);
+        }
+        if self.inverse {
+            for x in data {
+                *x *= self.normalization;
+            }
+        }
+    }
+    fn stages(&self, data: &mut [BabyBear], start: usize, end: usize, mode: &str) {
+        let mut level = start;
+        while level < end {
+            let h = 1 << level;
+            if (mode == "radix4" || (mode == "mixed" && h <= 128))
+                && level + 1 < end
+                && !self.twiddles.is_empty()
+            {
+                let t = &self.twiddles;
+                for g in data.chunks_exact_mut(4 * h) {
+                    for j in 0..h {
+                        let u = t[h - 1 + j];
+                        let a = g[j];
+                        let b = g[j + h] * u;
+                        let c = g[j + 2 * h];
+                        let d = g[j + 3 * h] * u;
+                        let x = (c + d) * t[2 * h - 1 + j];
+                        let y = (c - d) * t[3 * h - 1 + j];
+                        g[j] = a + b + x;
+                        g[j + h * 2] = a + b - x;
+                        g[j + h] = a - b + y;
+                        g[j + 3 * h] = a - b - y;
+                    }
+                }
+                level += 2;
+                continue;
+            }
+            if mode == "strided" && !self.twiddles.is_empty() {
+                let offset = self.n / 2 - 1;
+                let step = self.n / (2 * h);
+                for g in data.chunks_exact_mut(2 * h) {
+                    let (a, b) = g.split_at_mut(h);
+                    for i in 0..h {
+                        butterfly(&mut a[i], &mut b[i], self.twiddles[offset + i * step]);
+                    }
+                }
+                level += 1;
+                continue;
+            }
             let half = 1usize << level;
             let groups = data.chunks_exact_mut(2 * half);
             if self.twiddles.is_empty() {
@@ -208,11 +287,7 @@ impl FftPlan {
                     }
                 }
             }
-        }
-        if self.inverse {
-            for x in data {
-                *x *= self.normalization;
-            }
+            level += 1;
         }
     }
 }
