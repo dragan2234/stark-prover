@@ -48,7 +48,7 @@ type C = TruncatedPermutation<Perm, 2, 8, 16>;
 type M = MerkleTreeMmcs<<P as Field>::Packing, <P as Field>::Packing, H, C, 2, 8>;
 type E = BinomialExtensionField<P, 4>;
 type D = Radix2DitParallel<P>;
-type Pcs = TwoAdicFriPcs<P, D, M, ExtensionMmcs<P, E, M>>;
+type Pcs<T> = TwoAdicFriPcs<P, T, M, ExtensionMmcs<P, E, M>>;
 fn mmcs(perm: &Perm) -> M {
     M::new(H::new(perm.clone()), C::new(perm.clone()), 0)
 }
@@ -65,54 +65,11 @@ fn main() {
     }
     let start = Instant::now();
     if v.starts_with("p3") {
-        let mut rows = Vec::with_capacity(2 * n);
-        let (mut a, mut b) = (P::ONE, P::ONE);
-        for _ in 0..n {
-            rows.extend([a, b]);
-            (a, b) = (b, a + b);
-        }
-        let pv = [P::ONE, P::ONE, rows[n * 2 - 2], rows[n * 2 - 1]];
-        let mat = RowMajorMatrix::new(rows, 2);
-        let trace = start.elapsed().as_nanos();
-        let t = Instant::now();
-        let perm = default_babybear_poseidon2_16();
-        let m = mmcs(&perm);
-        let ext = ExtensionMmcs::new(m.clone());
-        let params = if v == "p3close" {
-            FriParameters {
-                log_blowup: 2,
-                ..FriParameters::new_benchmark(ext)
-            }
+        if v == "p3small" {
+            system::<p3_dft::Radix2DFTSmallBatch<P>>(n, v, start)
         } else {
-            FriParameters::new_benchmark_high_arity(ext)
-        };
-        let pcs = Pcs::new(D::default(), m, params);
-        let config = StarkConfig::new(pcs, DuplexChallenger::<P, _, 16, 8>::new(perm));
-        let proof = prove(&config, &Fib, mat, &pv).unwrap();
-        let time = t.elapsed().as_nanos();
-        let t = Instant::now();
-        verify(&config, &Fib, &proof, &pv).unwrap();
-        let ver = t.elapsed().as_nanos();
-        let bytes = postcard::to_allocvec(&proof).unwrap();
-        let expected = FibonacciTrace::generate(F::ONE, F::ONE, n)
-            .unwrap()
-            .public_inputs();
-        assert_eq!(
-            expected.final_state.map(F::to_bytes),
-            [pv[2], pv[3]].map(|x| x.as_canonical_u32().to_le_bytes())
-        );
-        if n == 4096 {
-            for i in 0..4 {
-                let mut bad = pv;
-                bad[i] += P::ONE;
-                assert!(verify(&config, &Fib, &proof, &bad).is_err());
-            }
+            system::<D>(n, v, start)
         }
-        println!(
-            "{trace},{time},{ver},{},{},,,,,,,",
-            bytes.len(),
-            blake3::hash(&bytes)
-        );
     } else {
         let x = FibonacciTrace::generate(F::ONE, F::ONE, n).unwrap();
         let p = x.public_inputs();
@@ -234,4 +191,54 @@ fn micro(n: usize, op: &str, d: impl TwoAdicSubgroupDft<P>) {
                 .eq(other.iter().map(|z| z.as_canonical_u32().to_le_bytes()))
         );
     }
+}
+fn system<T: TwoAdicSubgroupDft<P> + Default + Sync>(n: usize, v: &str, start: Instant) {
+    let mut rows = Vec::with_capacity(2 * n);
+    let (mut a, mut b) = (P::ONE, P::ONE);
+    for _ in 0..n {
+        rows.extend([a, b]);
+        (a, b) = (b, a + b);
+    }
+    let pv = [P::ONE, P::ONE, rows[n * 2 - 2], rows[n * 2 - 1]];
+    let mat = RowMajorMatrix::new(rows, 2);
+    let trace = start.elapsed().as_nanos();
+    let t = Instant::now();
+    let perm = default_babybear_poseidon2_16();
+    let m = mmcs(&perm);
+    let ext = ExtensionMmcs::new(m.clone());
+    let params = if v == "p3close" {
+        FriParameters {
+            log_blowup: 2,
+            ..FriParameters::new_benchmark(ext)
+        }
+    } else {
+        FriParameters::new_benchmark_high_arity(ext)
+    };
+    let pcs = Pcs::new(T::default(), m, params);
+    let config = StarkConfig::new(pcs, DuplexChallenger::<P, _, 16, 8>::new(perm));
+    let proof = prove(&config, &Fib, mat, &pv).unwrap();
+    let time = t.elapsed().as_nanos();
+    let t = Instant::now();
+    verify(&config, &Fib, &proof, &pv).unwrap();
+    let ver = t.elapsed().as_nanos();
+    let bytes = postcard::to_allocvec(&proof).unwrap();
+    let expected = FibonacciTrace::generate(F::ONE, F::ONE, n)
+        .unwrap()
+        .public_inputs();
+    assert_eq!(
+        expected.final_state.map(F::to_bytes),
+        [pv[2], pv[3]].map(|x| x.as_canonical_u32().to_le_bytes())
+    );
+    if n == 4096 {
+        for i in 0..4 {
+            let mut bad = pv;
+            bad[i] += P::ONE;
+            assert!(verify(&config, &Fib, &proof, &bad).is_err());
+        }
+    }
+    println!(
+        "{trace},{time},{ver},{},{},,,,,,,",
+        bytes.len(),
+        blake3::hash(&bytes)
+    );
 }
