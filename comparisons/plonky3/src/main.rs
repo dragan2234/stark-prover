@@ -57,7 +57,11 @@ fn main() {
     let v = args[1].as_str();
     let n: usize = args[2].parse().unwrap();
     if args.len() > 3 {
-        return micro(n, &args[3]);
+        return match v {
+            "small" => micro(n, &args[3], p3_dft::Radix2DFTSmallBatch::<P>::default()),
+            "dit" => micro(n, &args[3], p3_dft::Radix2Dit::<P>::default()),
+            _ => micro(n, &args[3], D::default()),
+        };
     }
     let start = Instant::now();
     if v.starts_with("p3") {
@@ -150,7 +154,7 @@ fn main() {
         );
     }
 }
-fn micro(n: usize, op: &str) {
+fn micro(n: usize, op: &str, d: impl TwoAdicSubgroupDft<P>) {
     let x: Vec<_> = (1..=n as u32).map(F::new).collect();
     let y: Vec<_> = (1..=n as u32).map(P::from_u32).collect();
     for m in [n, n * 4] {
@@ -161,7 +165,7 @@ fn micro(n: usize, op: &str) {
             F::root_of_unity(m).to_bytes()
         );
     }
-    let d = D::default();
+
     let mut plan = None;
     for i in 0..4 {
         let mut a = x.clone();
