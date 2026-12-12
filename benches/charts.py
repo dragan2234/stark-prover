@@ -61,3 +61,19 @@ def frontier():
     s+=['<polyline points="'+' '.join(line)+'" stroke="#00776a" stroke-width="2" fill="none"/>','<text x="245" y="357">Peak process memory (MiB)</text></svg>']
     (out/'pareto.svg').write_text('\n'.join(s)+'\n')
 if __name__=='__main__' and (out/'007-paired.csv').exists():frontier()
+
+def scaling():
+    points=[]
+    print('| system | workers | seconds | speedup | efficiency | MiB | LDE ms | trace tree | AIR | AIR tree | FRI |')
+    print('|---|'+'---:|'*10)
+    for v in ['all','p3']:
+        for r in read('010-scan'):
+            if r['variant']!=v:continue
+            t=int(r['threads'])
+            time=int(r['prove'])/1e9
+            if t==1:base=time
+            speed=base/time
+            points.append((f'{v} · {t}',speed))
+            print(f"| {v} | {t} | {time:.4f} | {speed:.2f} | {speed/t:.1%} | {int(r['rss'])/2**20:.1f} | "+' | '.join(f'{int(r[k])/1e6:.2f}' if r[k] else '—' for k in ['lde','trace_tree','composition','composition_tree','fri'])+' |')
+    chart('threads','010 · speedup vs one worker · exploratory scan',points)
+if __name__=='__main__' and (out/'010-scan.csv').exists():scaling()

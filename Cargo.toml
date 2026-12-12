@@ -28,3 +28,7 @@ research = []
 low-memory = []
 compact = []
 parallel = ["dep:rayon"]
+
+[[example]]
+name = "parallel"
+required-features = ["parallel"]

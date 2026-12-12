@@ -7,3 +7,4 @@ The published reference is main at 94d245f. At 1,048,576 rows, [003](experiments
 • [007](experiments/007-memory-efficient-proving.md) enabled optional 202.79 and 114.74 MiB paths at 3.354 and 3.424 s.
 • [008](experiments/008-field-arithmetic.md) accepted AArch64 Barrett reduction, 3.429 → 3.342 s.
 • [009](experiments/009-advanced-fft.md) retained 008, 3.281 s for both finalists.
+• [010](experiments/010-multicore.md) selected eight compact workers, 0.580 s and 207.48 MiB.
