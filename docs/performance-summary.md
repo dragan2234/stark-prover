@@ -10,3 +10,4 @@ The published reference is main at 94d245f. At 1,048,576 rows, [003](experiments
 • [010](experiments/010-multicore.md) selected eight compact workers, 0.580 s and 207.48 MiB.
 • [011](experiments/011-arm-simd.md) kept LLVM defaults. Explicit packed arithmetic lost in this implementation.
 • [012](experiments/012-metal-gpu.md) accepted opt-in hybrid BLAKE3 trees at 327.881 ms, versus 580.302 ms CPU.
+• [013](experiments/013-final-comparison.md) measured 6.282 s original, 3.676 s 003, 3.283 s serial, 0.591 s compact eight-worker and 0.327 s hybrid in fresh blocks.

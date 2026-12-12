@@ -21,13 +21,15 @@ def chart(key,title,points):
                   f'<text x="{220+w:.1f}" y="{y+16}">{value:.3f}</text>'])
     (out/(key+'.svg')).write_text('\n'.join(s+['</svg>\n']))
 def mainrows(stem):
-    return [(f'{v} · {t}T',list(d.values())) for (n,v,b,t),d in group(stem).items() if n==2**20]
+    groups=group(stem)
+    ordered=sorted(groups.items(), key=lambda pair: int(pair[1].get(2,{'position':0})['position']))
+    return [(f'{v} · {t}T',list(d.values())) for (n,v,b,t),d in ordered if n==2**20]
 def system(stem):
     data=mainrows(stem)
     times=[(x,med(d,'prove',1e9)) for x,d in data]
     chart('times','Fibonacci · seconds per proof · 2²⁰ rows',times)
-    chart('speedup','Time ratio vs original · system comparison',[(x,times[0][1]/y) for x,y in times])
-    chart('rss','Process peak RSS · MiB',[(x,med(d,'rss',2**20)) for x,d in data])
+    chart('speedup','Time ratio vs original · differing systems',[(x,times[0][1]/y) for x,y in times])
+    chart('rss','Parent process peak RSS · MiB · GPU helper excluded',[(x,med(d,'rss',2**20)) for x,d in data])
     chart('stages','Local stage medians · milliseconds',[(x+' '+k,med(d,k,1e6)) for x,d in data if d[0]['fri'] for k in ['lde','trace_tree','composition','composition_tree','fri']])
 def compare():
     data=mainrows('004-paired')
