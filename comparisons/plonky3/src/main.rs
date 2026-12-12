@@ -115,12 +115,22 @@ fn main() {
         let trace = start.elapsed().as_nanos();
         let c = Default::default();
         let t = Instant::now();
-        let (proof, s) = if v == "original" {
-            stark_prover::prover::prove_with_batch(&x, &p, &c, None)
-        } else {
-            stark_prover::prover::prove_timed(&x, &p, &c)
-        }
-        .unwrap();
+        let run = || {
+            if v == "original" {
+                stark_prover::prover::prove_with_batch(&x, &p, &c, None)
+            } else {
+                stark_prover::prover::prove_timed(&x, &p, &c)
+            }
+        };
+        #[cfg(feature = "pool")]
+        let (proof, s) = rayon::ThreadPoolBuilder::new()
+            .num_threads(std::env::var("RAYON_NUM_THREADS").unwrap().parse().unwrap())
+            .build()
+            .unwrap()
+            .install(run)
+            .unwrap();
+        #[cfg(not(feature = "pool"))]
+        let (proof, s) = run().unwrap();
         let time = t.elapsed().as_nanos();
         let t = Instant::now();
         stark_prover::verify(&p, &proof, &c).unwrap();

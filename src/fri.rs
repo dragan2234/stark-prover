@@ -53,10 +53,24 @@ fn fold(a: Row, b: Row, beta_over_x: F) -> Row {
     let half = F::new(crate::MODULUS.div_ceil(2));
     std::array::from_fn(|k| ((a[k] + b[k]) + beta_over_x * (a[k] - b[k])) * half)
 }
-fn fold_layer(d: Domain, beta: F, get: impl Fn(usize) -> Row) -> Vec<Row> {
+fn fold_layer(d: Domain, beta: F, get: impl Fn(usize) -> Row + Sync) -> Vec<Row> {
     let half = d.size() / 2;
     let mut ratio = beta * d.point(0).inverse().unwrap();
     let step = d.generator().inverse().unwrap();
+    #[cfg(feature = "parallel")]
+    if half >= 16384 && crate::parallel("fold") {
+        use rayon::prelude::*;
+        let mut out = vec![[F::ZERO; 3]; half];
+        out.par_chunks_mut(4096).enumerate().for_each(|(i, chunk)| {
+            let start = i * 4096;
+            let mut w = ratio * step.pow(start as u32);
+            for (j, y) in chunk.iter_mut().enumerate() {
+                *y = fold(get(start + j), get(start + j + half), w);
+                w *= step;
+            }
+        });
+        return out;
+    }
     (0..half)
         .map(|j| {
             let row = fold(get(j), get(j + half), ratio);

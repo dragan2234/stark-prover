@@ -49,3 +49,13 @@ pub(crate) fn study() -> &'static str {
     #[cfg(not(feature = "research"))]
     ""
 }
+
+#[cfg(feature = "parallel")]
+fn parallel(stage: &str) -> bool {
+    rayon::current_thread_index().is_some()
+        && match study() {
+            "trees" => matches!(stage, "leaves" | "parents"),
+            "all" | "m8pool" | "m256pool" | "" => true,
+            name => stage == name,
+        }
+}

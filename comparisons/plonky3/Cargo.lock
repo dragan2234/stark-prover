@@ -87,6 +87,7 @@ dependencies = [
  "p3-symmetric",
  "p3-uni-stark",
  "postcard",
+ "rayon",
  "stark-prover",
 ]
 
@@ -648,6 +649,7 @@ name = "stark-prover"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "rayon",
 ]
 
 [[package]]

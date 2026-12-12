@@ -86,15 +86,25 @@ impl<const W: usize> Tree<W> {
             return Err("invalid tree dimensions");
         }
         let block = match crate::study() {
-            "m8" => 8,
-            "m256" => 256,
+            "m8" | "m8pool" => 8,
+            "m256" | "m256pool" => 256,
             _ if cfg!(feature = "low-memory") => 256,
             _ if cfg!(feature = "compact") => 8,
             _ => 1,
         }
         .min(n);
         let mut digests = Vec::with_capacity(2 * (n / block) - 1);
-        if block == 1 {
+        #[cfg(feature = "parallel")]
+        if crate::parallel("leaves") && n >= 4096 {
+            use rayon::prelude::*;
+            rows.par_chunks(block)
+                .enumerate()
+                .map(|(i, r)| subtree(i * block, r))
+                .collect_into_vec(&mut digests);
+        }
+        if !digests.is_empty() {
+            debug_assert_eq!(digests.len(), n / block);
+        } else if block == 1 {
             digests.extend(rows.iter().enumerate().map(|(i, row)| leaf(i, row)));
         } else {
             digests.extend(
@@ -106,6 +116,18 @@ impl<const W: usize> Tree<W> {
         let mut offset = 0;
         while digests.len() - offset > 1 {
             let end = digests.len();
+            #[cfg(feature = "parallel")]
+            if end - offset >= 4096 && crate::parallel("parents") {
+                use rayon::prelude::*;
+                digests.resize(end + (end - offset) / 2, [0; 32]);
+                let (lower, upper) = digests.split_at_mut(end);
+                upper
+                    .par_iter_mut()
+                    .zip(lower[offset..].par_chunks_exact(2))
+                    .for_each(|(p, r)| *p = node(r[0], r[1]));
+                offset = end;
+                continue;
+            }
             for j in (offset..end).step_by(2) {
                 digests.push(node(digests[j], digests[j + 1]));
             }

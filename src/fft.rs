@@ -201,6 +201,17 @@ impl FftPlan {
                 }
             } else {
                 let powers = &self.twiddles[half - 1..2 * half - 1];
+                #[cfg(feature = "parallel")]
+                if self.n >= 16384 && crate::parallel("stages") && 2 * half <= self.n / 4 {
+                    use rayon::prelude::*;
+                    data.par_chunks_exact_mut(2 * half).for_each(|group| {
+                        let (left, right) = group.split_at_mut(half);
+                        for ((a, b), &w) in left.iter_mut().zip(right).zip(powers) {
+                            butterfly(a, b, w);
+                        }
+                    });
+                    continue;
+                }
                 for group in groups {
                     let (left, right) = group.split_at_mut(half);
                     for ((a, b), &w) in left.iter_mut().zip(right).zip(powers) {
