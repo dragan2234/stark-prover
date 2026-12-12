@@ -1,0 +1,138 @@
+//! Isolated benchmark bridge. Swift owns the Metal resources. All words are LE.
+use std::{
+    io::{Read, Write},
+    process::{Child, Command, Stdio},
+    time::Instant,
+};
+pub struct Device(Child);
+impl Device {
+    pub fn start() -> std::io::Result<Self> {
+        let child = Command::new(
+            std::env::var_os("STARK_METAL_HELPER").ok_or(std::io::ErrorKind::NotFound)?,
+        )
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/comparisons/metal/study.metal"
+        ))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+        Ok(Self(child))
+    }
+    pub fn run(
+        &mut self,
+        op: usize,
+        n: usize,
+        width: usize,
+        block: usize,
+        input: &[u8],
+    ) -> std::io::Result<([u64; 6], Vec<u8>)> {
+        assert!(n.is_power_of_two() && n <= 1 << 22 && block.is_power_of_two() && block <= n);
+        assert!(op <= 3 && (1..=3).contains(&width));
+        assert_eq!(
+            input.len(),
+            4 * n
+                * match op {
+                    3 => width,
+                    2 => 3,
+                    _ => 2,
+                }
+        );
+        let stdin = self.0.stdin.as_mut().unwrap();
+        for x in [op, n, width, block] {
+            stdin.write_all(&(x as u32).to_le_bytes())?;
+        }
+        stdin.write_all(input)?;
+        let stdout = self.0.stdout.as_mut().unwrap();
+        let mut stats = [0; 6];
+        for x in &mut stats {
+            let mut v = [0; 8];
+            stdout.read_exact(&mut v)?;
+            *x = u64::from_le_bytes(v);
+        }
+        let mut bytes = vec![
+            0;
+            if op == 3 {
+                (2 * (n / block) - 1) * 32
+            } else {
+                4 * n
+            }
+        ];
+        stdout.read_exact(&mut bytes)?;
+        Ok((stats, bytes))
+    }
+}
+impl Drop for Device {
+    fn drop(&mut self) {
+        drop(self.0.stdin.take());
+        let _ = self.0.wait();
+    }
+}
+
+pub fn screen(op: usize, n: usize) -> std::io::Result<()> {
+    use crate::{
+        BabyBear as F,
+        fft::{DEFAULT_FFT, FftPlan},
+        merkle::Tree,
+    };
+    let a: Vec<_> = (0..n)
+        .map(|i| F::new((i as u32).wrapping_mul(1234567891)))
+        .collect();
+    let mut input = a.clone();
+    let mut w = F::ONE;
+    let root = F::root_of_unity(n);
+    for i in 0..n {
+        input.push(if op == 1 { w } else { a[n - 1 - i] });
+        w *= root;
+    }
+    if op == 2 {
+        input.extend_from_slice(&a);
+    }
+    let rows: Vec<_> = input.as_chunks::<2>().0.iter().take(n).copied().collect();
+    let bytes: Vec<_> = input.iter().flat_map(|x| x.to_bytes()).collect();
+    let mut device = None;
+    let mut plan = None;
+    let mut expected = vec![];
+    for rep in 0..11 {
+        let mut cpu = 0;
+        let mut wall = 0;
+        let mut stats = [0; 6];
+        let mut output = vec![];
+        for gpu in [rep % 2 == 0, rep % 2 != 0] {
+            let t = Instant::now();
+            if gpu {
+                if device.is_none() {
+                    device = Some(Device::start()?);
+                }
+                (stats, output) = device.as_mut().unwrap().run(op, n, 2, 1, &bytes)?;
+                wall = t.elapsed().as_nanos();
+            } else if op == 3 {
+                let tree = Tree::new(rows.clone()).unwrap();
+                cpu = t.elapsed().as_nanos();
+                expected = tree.digest_bytes();
+            } else {
+                let out: Vec<F> = match op {
+                    0 => (0..n).map(|i| input[i] * input[i + n]).collect(),
+                    1 => plan
+                        .get_or_insert_with(|| FftPlan::new(n, false, DEFAULT_FFT))
+                        .transform(&a),
+                    _ => {
+                        let half = F::new(2).inverse().unwrap();
+                        (0..n)
+                            .map(|i| {
+                                let (x, y) = (input[i], input[i + n]);
+                                (x + y + input[i + 2 * n] * (x - y)) * half
+                            })
+                            .collect()
+                    }
+                };
+                cpu = t.elapsed().as_nanos();
+                expected = out.iter().flat_map(|x| x.to_bytes()).collect();
+            }
+        }
+        assert!(output == expected, "Metal mismatch op {op} n {n}");
+        let [setup, alloc, encode, wait, kernel, storage] = stats;
+        println!("{op},{n},{rep},{cpu},{wall},{setup},{alloc},{encode},{wait},{kernel},{storage}");
+    }
+    Ok(())
+}

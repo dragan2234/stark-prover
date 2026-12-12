@@ -24,6 +24,7 @@ name = "fft_experiment"
 harness = false
 
 [features]
+metal=[]
 research = []
 low-memory = []
 compact = []
@@ -32,3 +33,7 @@ parallel = ["dep:rayon"]
 [[example]]
 name = "parallel"
 required-features = ["parallel"]
+
+[[example]]
+name="metal"
+required-features=["metal"]

@@ -139,6 +139,10 @@ impl<const W: usize> Tree<W> {
             block,
         })
     }
+    #[cfg(feature = "metal")]
+    pub(crate) fn digest_bytes(&self) -> Vec<u8> {
+        self.digests.as_flattened().to_vec()
+    }
     pub fn root(&self) -> Digest {
         *self.digests.last().unwrap()
     }

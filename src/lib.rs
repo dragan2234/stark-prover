@@ -59,3 +59,6 @@ fn parallel(stage: &str) -> bool {
             name => stage == name,
         }
 }
+
+#[cfg(feature = "metal")]
+pub mod metal;
