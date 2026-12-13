@@ -93,13 +93,9 @@ fn polynomial_identities() {
         let n = t.rows.len();
         let polys = coefficients(&air, &t);
         let d = Domain::new(2 * n, F::new(31)).unwrap();
-        let packed: Vec<_> = t.rows.iter().map(Row::pack).collect();
-        let cols: Vec<_> = (0..packed[0].len())
-            .map(|j| {
-                d.lde(&packed.iter().map(|r| r[j]).collect::<Vec<_>>())
-                    .unwrap()
-            })
-            .collect();
+        let extended = polynomial::extend(&t, d).unwrap();
+        let grid = polynomial::Grid::new(n, steps);
+        let mut quotients = vec![];
         for (scope, p) in &polys {
             let q = p.exact_div(&divisor(*scope, n, steps as usize)).unwrap();
             let bound = if matches!(scope, Scope::All | Scope::Step) {
@@ -112,12 +108,21 @@ fn polynomial_identities() {
                 q.degree()
                     .is_none_or(|v| v <= n - 2 + usize::from(*scope == Scope::Step))
             );
+            quotients.push(q);
         }
         for (i, x) in d.points().enumerate() {
-            let pair: Vec<_> = [i, (i + 2) % (2 * n)]
-                .into_iter()
-                .flat_map(|j| cols.iter().map(move |c| c[j]))
-                .collect();
+            let r = &extended[i];
+            let next = &extended[(i + 2) % (2 * n)];
+            let pair = [r.as_slice(), next.as_slice()].concat();
+            let mut actual = vec![];
+            grid.quotients(&air, x, &Row::unpack(r), &Row::unpack(next), |_, v| {
+                actual.push(v)
+            })
+            .unwrap();
+            assert_eq!(
+                actual,
+                quotients.iter().map(|q| q.evaluate(x)).collect::<Vec<_>>()
+            );
             for ((scope, p), (s, v)) in polys.iter().zip(residuals(&air, &pair)) {
                 assert_eq!((*scope, p.evaluate(x)), (s, v));
             }

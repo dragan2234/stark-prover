@@ -16,3 +16,4 @@ Validation passed with 69 tests in each default profile and 73 in all-feature re
 ## Phase 3B · VM proofs
 
 - 032 · [Polynomial AIR](docs/vm/polynomial-air.md) validated by coefficient polarization and exact division on four traces.
+- 033 · Coset LDE and scope-specific quotients match every long-division result at all 2n test points.

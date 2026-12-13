@@ -75,3 +75,61 @@ impl CpuAir<'_> {
         air::transition(r, next, &mut |_, v| emit(Step, v));
     }
 }
+
+use super::Trace;
+use crate::{Domain, Result};
+
+pub(super) fn extend(trace: &Trace, d: Domain) -> Result<Vec<Vec<F>>> {
+    let packed: Vec<_> = trace.rows.iter().map(Row::pack).collect();
+    let mut rows = vec![vec![F::ZERO; packed[0].len()]; d.size()];
+    for j in 0..packed[0].len() {
+        let values: Vec<_> = packed.iter().map(|r| r[j]).collect();
+        for (row, x) in rows.iter_mut().zip(d.lde(&values)?) {
+            row[j] = x;
+        }
+    }
+    Ok(rows)
+}
+
+pub(super) struct Grid {
+    n: usize,
+    last: F,
+    deadline: F,
+}
+impl Grid {
+    pub(super) fn new(n: usize, steps: u32) -> Self {
+        let w = F::root_of_unity(n);
+        Self {
+            n,
+            last: w.pow(n as u32 - 1),
+            deadline: w.pow(steps),
+        }
+    }
+    pub(super) fn quotients(
+        &self,
+        air: &CpuAir,
+        x: F,
+        r: &Row,
+        next: &Row,
+        mut emit: impl FnMut(Scope, F),
+    ) -> Result<()> {
+        let mut inv = [
+            x - F::ONE,
+            x - self.last,
+            x - self.deadline,
+            x.pow(self.n as u32) - F::ONE,
+        ];
+        F::batch_inverse(&mut inv, &mut Vec::with_capacity(4)).ok_or("point on trace subgroup")?;
+        air.identities(r, next, |scope, v| {
+            let factor = match scope {
+                Scope::First => inv[0],
+                Scope::Last => inv[1],
+                Scope::Deadline => inv[2],
+                Scope::All => inv[3],
+                Scope::Step => (x - self.last) * inv[3],
+            };
+            emit(scope, v * factor);
+        });
+        Ok(())
+    }
+}
