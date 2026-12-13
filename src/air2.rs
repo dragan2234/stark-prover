@@ -181,6 +181,17 @@ pub fn prove(p: &Statement, w: &Witness) -> Result<(Proof, Profile)> {
         .take(c.blowup)
         .map(|x| (x.pow(p.height as u32) - F::ONE).inverse().unwrap())
         .collect();
+    // Benchmark the cost of converting pair columns to contiguous full rows.
+    let stride = trees.len();
+    let packed = if std::env::var("P2_COLUMNS").as_deref() != Ok("0") {
+        None
+    } else {
+        let mut buf = Vec::with_capacity(n * stride);
+        for i in 0..n {
+            buf.extend(trees.iter().map(|tree| tree.rows()[i]));
+        }
+        Some(buf)
+    };
     let mut projected = Vec::with_capacity(n);
     let mut quotient = Vec::with_capacity(n);
     let mut scratch = vec![];
@@ -197,15 +208,22 @@ pub fn prove(p: &Statement, w: &Witness) -> Result<(Proof, Profile)> {
         x = d.point(start);
         for (j, z) in denominators.as_chunks::<2>().0.iter().enumerate() {
             let i = start + j;
-            let rows = trees
-                .iter()
-                .map(|a| (a.rows()[i], a.rows()[(i + c.blowup) % n]));
-            let (m, q) = combine(
-                p,
-                &coins,
-                rows,
-                [(x - last) * periodic[i % c.blowup], z[0], z[1]],
-            );
+            let next = (i + c.blowup) % n;
+            let factors = [(x - last) * periodic[i % c.blowup], z[0], z[1]];
+            let (m, q) = if let Some(buf) = &packed {
+                let rows = buf[i * stride..(i + 1) * stride]
+                    .iter()
+                    .copied()
+                    .zip(buf[next * stride..].iter().copied());
+                combine(p, &coins, rows, factors)
+            } else {
+                combine(
+                    p,
+                    &coins,
+                    trees.iter().map(|a| (a.rows()[i], a.rows()[next])),
+                    factors,
+                )
+            };
             projected.push(m);
             quotient.push(q);
             x *= d.generator();
