@@ -1,4 +1,4 @@
-//! A bounded register machine over BabyBear. This module does not generate proofs.
+//! A bounded register machine and educational VM STARK over BabyBear.
 mod instruction;
 mod program;
 mod state;
@@ -60,3 +60,5 @@ mod polynomial;
 mod reference;
 
 mod composition;
+mod proving;
+pub use proving::{VmInputs, VmProof, VmTimings, vm_prove, vm_prove_timed};
