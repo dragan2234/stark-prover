@@ -1,5 +1,7 @@
 # Reproducing the Apple Silicon series
 
+**Phase 1 · Experiments 001–014** · [Phase 2 companion](phase-2-reproduction.md)
+
 Use the research branch and its full history on ARM64 macOS. Run in a clean checkout from the root. Keep other heavy processes idle. The host is an M1 Pro (six performance and two efficiency cores, 16 GB), rustc 1.98.1. No CPU affinity or power mode is assumed. Each CSV records its source commit. Check out that revision in a separate working tree to reproduce the precise binary. Cargo.lock and comparisons/plonky3/Cargo.lock pin transitive versions. The latter's SHA-256 identifies the benchmark build graph including optional packages. All builds use release defaults. Portable has no extra flags. Native and other named binaries use -C target-cpu=native, multi enables P3 parallel. Run only one driver at a time.
 
 ## Experiment 004 example

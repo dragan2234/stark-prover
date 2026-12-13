@@ -1,4 +1,6 @@
-# Phase 2 laboratory notebook
+# Reproducing Phase 2 on Apple Silicon
+
+## Environment and sample definitions
 
 Use the revision in each CSV and the prerequisites in [Phase 1](reproduction.md). Build with `sh benches/phase2/build.sh` on the M1 Pro (6P + 2E, 14 GPU cores, 16 GiB). Native release, Swift -O, locked Rust dependencies, runtime Metal compilation. Run from repository root with a **new** output name. Commands in individual reports use `python3 benches/phase2/run.py NAME BLOCKS LOGS CASE...`. Block zero warms the OS and is retained separately. Cases reverse every block. A case is label:study:binary:workers:proofs[:KEY=VALUE...], setting P2_KEY. Short fK cases use gpu:phase:8:1, fusion K, block max(8,K). full uses block and fusion 1. Baseline uses block 8 and fusion 1.
 
@@ -6,7 +8,7 @@ Times in ns except BSD time real/user/sys in seconds per process. Sizes in bytes
 
 Generate paired tables with `python3 benches/phase2/stats.py NAME [NAME...]`. For each size, use the first warmup case as reference, proof zero and every positive block. Time columns in ms, nearest-rank P95, median per-pair baseline minus candidate and median percent of baseline saved, ratio of marginal medians, strict wins/losses (ties implicit), median peak RSS and median verification. Central sign-test order statistics give distribution-free intervals with at least 95% nominal coverage under independent continuous block effects. Drift, ties, exploratory selection and multiple comparisons limit inference. No trimming. Pilot-only rows are descriptive. Process startup outside the timed prover, trace creation, verification and proof encoding are excluded from prove. Script and comparison source revisions follow HEAD, archived binaries are identified separately.
 
-## Environment and isolation
+## Hardware and isolation
 
 macOS 26.2 (25C56), arm64-apple-macosx26.0, Rust 1.98.1 (48a229cea, LLVM 22.1.8), Swift 6.2.3, Python 3.14.2. Keep AC connected. The 017 session reported 2% battery despite AC, followed by recovery before 018 confirmation. There are gaps between sessions. No thermal or frequency lock. Compare cases within block, not across hours. No two timed jobs launched together.
 
@@ -26,9 +28,21 @@ Use a clean local worktree of the measurement revision. The committed CSVs are d
 | [024](experiments/024-competitive-benchmarking.md) | 78b9abb, 6c9414b | archived control recipe below |
 | [025](experiments/025-research-transfer.md) | source review | use the linked revisions and measured tables |
 
+## Check the published data
+
+Run these commands from a complete checkout with full Git history and Python 3.11 or newer. The audit checks the exact archived record counts and commit ancestry. A partial rerun or shallow clone will fail those checks. The chart script regenerates SVGs from the archived CSVs.
+
+```sh
+python3 benches/audit.py
+python3 benches/phase2/audit2.py
+python3 benches/phase2/compare.py
+python3 benches/phase2/charts.py
+sh benches/phase2/check.sh
+```
+
 ## Competitive reproduction
 
-Run from a local clone containing b9326d5 and 139d3d7. The archive script extracts controls into unique target directories. Leave them in place for the historical shader source path. Phase 2 flags live in case strings. For example, the v1 hybrid uses STUDY=gpu, eight Rayon workers, P2_FUSE=4, P2_DIRECT=1, P2_REUSE=1, P2_SMALL=1, P2_CHUNK=262144 and the layer list in competitive.sh. The default public API has no automatic selector. Unset STARK_METAL_HELPER for CPU-only tests.
+Use a separate checkout and move its existing `docs/results/phase2` directory aside first. Only the 024 files are generated here. Keep the published data in the original checkout. Run from a local clone containing b9326d5 and 139d3d7. The archive script extracts controls into unique target directories. Leave them in place for the historical shader source path. Phase 2 flags live in case strings. For example, the v1 hybrid uses STUDY=gpu, eight Rayon workers, P2_FUSE=4, P2_DIRECT=1, P2_REUSE=1, P2_SMALL=1, P2_CHUNK=262144 and the layer list in competitive.sh. The default public API has no automatic selector. Unset STARK_METAL_HELPER for CPU-only tests.
 
 ```sh
 sh benches/phase2/archive.sh
@@ -39,9 +53,6 @@ sh benches/phase2/competitive.sh B
 sh benches/phase2/competitive.sh controls
 sh benches/phase2/sustain.sh
 python3 benches/phase2/compare.py
-python3 benches/phase2/audit2.py
-python3 benches/phase2/charts.py
-sh benches/phase2/check.sh
 ```
 
 Archived controls have their own revision and lock hash in the data. Clocked multiple-proof runs construct a fresh local Rayon pool per proof. Plonky3 uses its parallel feature and global workers, with a new PCS and DFT per proof. Winterfell remains serial. Per-process CPU percentage can exceed 100 and includes time outside proving. Helper resource counters cannot be added to Rust high-water marks to reconstruct simultaneous memory. The GPU duration is a scheduled interval and does not measure utilization or register occupancy.
