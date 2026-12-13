@@ -32,5 +32,6 @@ pub use verifier::verify;
 pub type Result<T> = std::result::Result<T, &'static str>;
 pub use stark_field::BabyBearExt4;
 pub mod challenge;
+mod deep;
 pub mod experimental;
 pub mod quartic;

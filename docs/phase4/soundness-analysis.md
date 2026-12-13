@@ -121,3 +121,12 @@ projection or transcript bound.
 1. The difference degree is strictly below the number of distinct roots.
 2. The passing fraction of a false proof is unknown.
 3. No. It concerns one component and depends on a hash model.
+
+## Protocol 3 amendment
+
+The [one-quotient design](deep-fri.md) adds a claim and a fresh random
+linear mask before FRI. For fixed prior words, z and claim, at most one
+mask can map an invalid exact instance into the code by the two-mask
+subtraction argument. Add 1/Q to the interactive full-consistency term.
+The failure-fraction limitation remains. No DEEP proximity theorem is
+imported and there is no demonstrated bit gain.

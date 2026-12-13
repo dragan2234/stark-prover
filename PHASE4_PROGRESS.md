@@ -11,3 +11,5 @@ Base 26f4956, nine packages. Workspace PR #4 is separate. See the [plan](docs/ph
 - [043](docs/experiments/043-extension-fri.md) Ext passes coefficient, CLI and both AIR checks. Warm pilot 18.224/67.299 ms at 4096 rows. No security estimate.
 
 - [044](docs/experiments/044-soundness.md) Exact membership union bound and 256 configurations checked. No end-to-end target supported. Analytic study only.
+
+- [045](docs/experiments/045-deep.md) Quadratic and integration checks passed. One DEEP claim adds 16 bytes and latency. No full DEEP-FRI theorem.

@@ -4,7 +4,7 @@ use stark_prover::{
     experimental::{Mode, prove, verify},
     vm::*,
 };
-const MODES: &[Mode] = &[Mode::Ext];
+const MODES: &[Mode] = &[Mode::Ext, Mode::Deep];
 #[test]
 fn fibonacci_versions() {
     for &mode in MODES {

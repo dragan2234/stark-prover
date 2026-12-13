@@ -10,16 +10,19 @@ use std::time::{Duration, Instant};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Ext,
+    Deep,
 }
 impl Mode {
     fn version(self) -> u8 {
         match self {
             Self::Ext => 2,
+            Self::Deep => 3,
         }
     }
     pub fn parse(s: &str) -> Result<Self> {
         match s {
             "ext" => Ok(Self::Ext),
+            "deep" => Ok(Self::Deep),
             _ => Err("unknown experimental mode"),
         }
     }
@@ -206,6 +209,10 @@ pub fn prove<const W: usize, A: Air<W>>(
         .zip(composition.rows())
         .map(|(r, &v)| mix(r.as_ref(), &projection, E::new(v)))
         .collect::<Vec<_>>();
+    if mode == Mode::Deep {
+        let claim = crate::deep::transform(&mut t, domain, c.blowup, &mut values)?;
+        bytes.extend(claim.to_bytes());
+    }
     let mut layers = vec![];
     let mut d = domain;
     loop {
@@ -266,6 +273,12 @@ pub fn verify<const W: usize, A: Air<W>>(
     t.bind(b"composition", 0, &comp);
     let projection = projection(&mut t, air.width());
     let mut d = domain;
+    let mask = if mode == Mode::Deep {
+        let z = crate::deep::outside(&mut t);
+        Some(crate::deep::Mask::bind(&mut t, z, reader.ext()?))
+    } else {
+        None
+    };
     let mut rounds = vec![];
     let mut root = comp;
     loop {
@@ -305,6 +318,9 @@ pub fn verify<const W: usize, A: Air<W>>(
                 }
                 for k in 0..2 {
                     pair[k] = mix(&rows[j + k], &projection, pair[k]);
+                    if let Some(m) = &mask {
+                        pair[k] = m.apply(grid.point(i % h + k * h), pair[k]);
+                    }
                 }
             } else if pair[side] != expected[q] {
                 return Err("inconsistent FRI layer");
