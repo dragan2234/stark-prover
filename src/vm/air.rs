@@ -13,6 +13,44 @@ fn bit(x: F) -> F {
     x * (x - F::ONE)
 }
 
+// Index only by public program data, never by the witness PC.
+fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+    use super::Operand;
+    let value = |source| match source {
+        Operand::Imm(k) => k,
+        Operand::Reg(j) => r.registers[j as usize],
+    };
+    let mut sum = F::ZERO;
+    let mut pc = F::ZERO;
+    let mut ops = [F::ZERO; 10];
+    let mut dst = [F::ZERO; 8];
+    let (mut a, mut b, mut target) = (F::ZERO, F::ZERO, F::ZERO);
+    for (i, (&weight, entry)) in r.fetch.iter().zip(program.instructions()).enumerate() {
+        emit("fetch bit", bit(weight));
+        sum += weight;
+        pc += weight * F::new(i as u32);
+        let decoded = entry.decode();
+        ops[decoded.op as usize] += weight;
+        if let Some(d) = decoded.dst {
+            dst[d as usize] += weight;
+        }
+        a += weight * value(decoded.a);
+        b += weight * value(decoded.b);
+        target += weight * F::new(decoded.target as u32);
+    }
+    emit("one address", sum - F::ONE);
+    emit("address", r.pc - pc);
+    for (x, y) in r.ops.into_iter().zip(ops) {
+        emit("opcode binding", x - y);
+    }
+    for (x, y) in r.dst.into_iter().zip(dst) {
+        emit("destination binding", x - y);
+    }
+    emit("source a", r.a - a);
+    emit("source b", r.b - b);
+    emit("target", r.target - target);
+}
+
 fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     use Opcode::*;
     let op = |code: Opcode| r.ops[code as usize];
@@ -88,6 +126,7 @@ impl CpuAir<'_> {
         emit(deadline, "halt deadline", rows[deadline].halted - F::ONE);
         for (i, row) in rows.iter().enumerate() {
             let mut at = |label, value| emit(i, label, value);
+            bind(self.program, row, &mut at);
             cpu(row, &mut at);
             if let Some(next) = rows.get(i + 1) {
                 transition(row, next, &mut at);

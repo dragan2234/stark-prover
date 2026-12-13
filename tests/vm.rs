@@ -151,3 +151,52 @@ fn cpu_residuals_and_boundaries() {
     );
     assert!(air.check(&Trace { rows: vec![] }).is_err());
 }
+
+#[test]
+fn public_fetch_is_binding() {
+    let source = "SET R1, 7\nADD R2, R1, 4\nMOV R2, R0\nHALT";
+    let p: Program = source.parse().unwrap();
+    let t = Trace::generate(&p, ZERO, 4).unwrap();
+    let mut end = ZERO;
+    end[1] = F::new(7);
+    let air = CpuAir {
+        program: &p,
+        initial: ZERO,
+        final_registers: end,
+        limit: 4,
+    };
+    air.check(&t).unwrap();
+    // The write is overwritten, so the same final public state alone cannot detect this.
+    for alt in [
+        "ADD R2, R1, 5",
+        "SUB R2, R1, 4",
+        "ADD R2, R0, 4",
+        "ADD R3, R1, 4",
+    ] {
+        let other: Program = source.replace("ADD R2, R1, 4", alt).parse().unwrap();
+        assert!(
+            CpuAir {
+                program: &other,
+                ..air
+            }
+            .check(&t)
+            .is_err()
+        );
+    }
+    for i in 0..t.rows.len() {
+        for j in 0..7 {
+            let mut bad = t.clone();
+            let r = &mut bad.rows[i];
+            match j {
+                0 => r.fetch[0] += F::ONE,
+                1 => r.dst[7] += F::ONE,
+                2 => r.a += F::ONE,
+                3 => r.b += F::ONE,
+                4 => r.target += F::ONE,
+                5 => r.fetch.clear(),
+                _ => r.fetch = vec![F::ONE, -F::ONE, F::ONE, F::ZERO],
+            }
+            assert!(air.check(&bad).is_err());
+        }
+    }
+}
