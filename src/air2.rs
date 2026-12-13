@@ -195,7 +195,7 @@ pub fn prove(p: &Statement, w: &Witness) -> Result<(Proof, Profile)> {
         }
         F::batch_inverse(&mut denominators, &mut scratch).ok_or("bad coset")?;
         x = d.point(start);
-        for (j, z) in denominators.chunks_exact(2).enumerate() {
+        for (j, z) in denominators.as_chunks::<2>().0.iter().enumerate() {
             let i = start + j;
             let rows = trees
                 .iter()
@@ -269,7 +269,7 @@ pub fn verify(p: &Statement, proof: &Proof) -> Result<()> {
         .zip(&inner.fri.queries)
         .zip(inner.next.chunks_exact(p.width()))
     {
-        for (pair, &root) in open.chunks_exact(2).zip(&proof.roots) {
+        for (pair, &root) in open.as_chunks::<2>().0.iter().zip(&proof.roots) {
             pair[0].verify(root, d.size(), i)?;
             pair[1].verify(root, d.size(), (i + c.blowup) % d.size())?;
         }
@@ -282,7 +282,7 @@ pub fn verify(p: &Statement, proof: &Proof) -> Result<()> {
         let (mix, q) = combine(
             p,
             &coins,
-            open.chunks_exact(2).map(|v| (v[0].row, v[1].row)),
+            open.as_chunks::<2>().0.iter().map(|v| (v[0].row, v[1].row)),
             factors,
         );
         let side = i / (d.size() / 2);
@@ -313,7 +313,7 @@ fn pair_oracle() {
             verify(&public, &proof).unwrap();
             public.endpoints[0][1][0] += F::ONE;
             assert!(verify(&public, &proof).is_err());
-            public.endpoints[0][1][0] = public.endpoints[0][1][0] - F::ONE;
+            public.endpoints[0][1][0] -= F::ONE;
             proof.inner.next[0].row[0] += F::ONE;
             assert!(verify(&public, &proof).is_err());
             witness.0[0][0][0] += F::ONE;

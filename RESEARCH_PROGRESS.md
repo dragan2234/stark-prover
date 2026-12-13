@@ -16,6 +16,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - c4820f1 021 c4820f1 isolated timing rerun after mixed stderr. Retain 020, thresholds and triple packing inconclusive. Next 022 versioned AIR using pair segments, lifted quotient checks and FRI.
 
+- 6a8bb80 022 pair framework and typed verifier validated including integer oracle, altered openings and endpoint tests. Fixed Clippy array chunk diagnostics. Next 023 width/representation sweep.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
