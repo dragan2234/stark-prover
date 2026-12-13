@@ -4,7 +4,7 @@ An experimental STARK proving system and algebraic virtual machine built from sc
 
 [47 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md)
 
-The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program.
+The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
 > **Educational research.** The protocols reveal witness evaluations. There is no zero-knowledge masking, complete soundness proof or independent cryptographic audit. The experimental quartic protocols have no certified bit-security level.
 
@@ -47,7 +47,24 @@ target/release/stark4 prove extmp target/fib4.bin fib 8 1 1 21 34
 target/release/stark4 verify extmp target/fib4.bin fib 8 1 1 21 34
 ```
 
-See [VM and Fibonacci commands](docs/phase4/reproduction.md), [soundness assumptions](docs/phase4/soundness-analysis.md) and [performance tables](docs/phase-4-performance-summary.md). The original pipeline diagram below describes VM v1.
+See [VM and Fibonacci commands](docs/phase4/reproduction.md), [soundness assumptions](docs/phase4/soundness-analysis.md) and [performance tables](docs/phase-4-performance-summary.md).
+
+### Phase 4 measurements
+
+On an Apple M1 Pro with 16 GB, the [serial study](docs/experiments/047-benchmarks.md) used one warmup block and ten measured blocks with alternating order. These are first-proof medians for the largest workloads. VM rows include padding.
+
+| Workload | Mode | Prove ms | Verify ms | Proof bytes | Peak RSS MiB |
+|---|---|---:|---:|---:|---:|
+| Fibonacci 2²⁰ | v1 | 3283.981 | 3.372 | 580,008 | 880.64 |
+| Fibonacci 2²⁰ | ext | 4439.385 | 3.415 | 585,128 | 967.15 |
+| Fibonacci 2²⁰ | extmp | 4437.335 | 2.597 | 303,220 | 967.59 |
+| Fibonacci 2²⁰ | deep | 5696.055 | 3.463 | 585,144 | 967.14 |
+| VM 2¹⁸ | v1 | 3274.100 | 3.476 | 562,268 | 636.70 |
+| VM 2¹⁸ | ext | 4419.605 | 3.400 | 504,551 | 579.92 |
+| VM 2¹⁸ | extmp | 4405.447 | 2.713 | 255,243 | 581.20 |
+| VM 2¹⁸ | deep | 4716.746 | 3.473 | 504,567 | 581.05 |
+
+Quartic proving took 35.05% longer for Fibonacci and 35.23% longer for the VM than v1 by median paired change. Relative to independent quartic paths, **Merkle multiproofs reduced serialized bytes by 48.18% and 49.41%**, respectively. The single-point DEEP step added 28.49% and 7.04% to quartic proving time. See the [findings](docs/phase-4-research-findings.md), [raw observations](docs/results/phase4/) and [charts](docs/results/phase4/charts/).
 
 ## Cargo workspace
 
@@ -63,6 +80,28 @@ The root `stark-prover` package preserves the library imports, `vm` executable, 
 Use `cargo build --workspace` to build all packages. Run `cargo test --workspace` for the full default suite. CPU builds need no GPU helper.
 
 ## Architecture
+
+### Quartic pipeline for Fibonacci and the VM
+
+The [BabyBear extension](docs/phase4/extension-fields.md) uses four coefficients modulo u⁴ − 11. The trace and evaluation domain remain in BabyBear. A [tagged transcript](docs/phase4/transcript.md) draws quartic weights for [composition](docs/phase4/composition.md), then mixes the committed composition with all trace columns. The verifier checks sampled constraints and [extension-field FRI](docs/phase4/fri.md) folds against the public statement.
+
+```mermaid
+flowchart TD
+    A[Statement and base trace] --> B[Coset LDE and trace commitment]
+    B --> C[Draw quartic weights and commit composition]
+    C --> D[Draw column weights and mix]
+    D -->|Protocol 2| F[Quartic FRI folds]
+    D -->|Protocol 3| E[Bind one out-of-domain claim and mask quotient]
+    E --> F
+    F --> G[Bind terminal coefficients and draw queries]
+    G --> H[Independent paths or Merkle multiproofs]
+    H --> I[Verify openings, AIR and folds]
+    J[Public statement] --> I
+```
+
+The [single-point DEEP reduction](docs/phase4/deep-fri.md) changes the word entering FRI. [Merkle multiproofs](docs/phase4/multiproofs.md) change only how the verifier authenticates the requested leaves.
+
+### Legacy VM pipeline
 
 ```mermaid
 flowchart TD
@@ -329,9 +368,14 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 
 This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
-## Future research
+The [soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Its conservative interactive bounds leave tight joint proximity bounds unresolved. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 
-Measure wide-row hashing and tree construction separately, compare alternative program binding strategies and evaluate specialized constraints on more workloads. A joint proximity analysis and zero-knowledge masking remain open.
+## Research roadmap
+
+1. Review the interactive argument and tighten joint proximity bounds for correlated columns and shifted rows.
+2. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
+3. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
+4. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
 
 ## References
 
