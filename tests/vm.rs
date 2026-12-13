@@ -95,3 +95,59 @@ fn padding_and_trace() {
     assert!(t.to_string().contains("SET R2 3 0 3"));
     assert_eq!(Trace::generate(&p, ZERO, 1), Err(Error::StepLimit));
 }
+
+use stark_prover::vm::CpuAir;
+
+#[test]
+fn cpu_residuals_and_boundaries() {
+    let p: Program = "SET R0, 5\nMUL R1, R0, R0\nSUB R1, R1, 3\nHALT"
+        .parse()
+        .unwrap();
+    let t = Trace::generate(&p, ZERO, 4).unwrap();
+    let mut end = ZERO;
+    end[0] = F::new(5);
+    end[1] = F::new(22);
+    let air = CpuAir {
+        program: &p,
+        initial: ZERO,
+        final_registers: end,
+        limit: 4,
+    };
+    air.check(&t).unwrap();
+    for i in 0..t.rows.len() {
+        for change in 0..9 {
+            let mut bad = t.clone();
+            let row = &mut bad.rows[i];
+            match change {
+                0 => row.clock += F::ONE,
+                1 => row.pc += F::ONE,
+                2 => row.halted += F::ONE,
+                3 => row.registers[7] += F::ONE,
+                4 => row.ops[0] += F::ONE,
+                5 => row.product += F::ONE,
+                6 => row.result += F::ONE,
+                7 => row.registers[1] += F::ONE,
+                _ => row.ops[1] = F::new(2),
+            }
+            assert!(air.check(&bad).is_err(), "row {i} change {change}");
+        }
+    }
+    assert!(CpuAir { limit: 3, ..air }.check(&t).is_err());
+    assert!(
+        CpuAir {
+            final_registers: ZERO,
+            ..air
+        }
+        .check(&t)
+        .is_err()
+    );
+    assert!(
+        CpuAir {
+            initial: end,
+            ..air
+        }
+        .check(&t)
+        .is_err()
+    );
+    assert!(air.check(&Trace { rows: vec![] }).is_err());
+}

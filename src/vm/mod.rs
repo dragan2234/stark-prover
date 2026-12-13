@@ -10,12 +10,23 @@ pub use state::{Registers, State};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     ProgramLength(usize),
-    InvalidTarget { pc: usize, target: usize },
-    Syntax { line: usize, message: &'static str },
+    InvalidTarget {
+        pc: usize,
+        target: usize,
+    },
+    Syntax {
+        line: usize,
+        message: &'static str,
+    },
     InvalidLimit(u32),
     StepLimit,
     Halted,
     InvalidPc(usize),
+    InvalidTrace,
+    Violation {
+        row: usize,
+        constraint: &'static str,
+    },
 }
 
 impl std::fmt::Display for Error {
@@ -26,6 +37,8 @@ impl std::fmt::Display for Error {
             Self::InvalidTarget { pc, target } => write!(f, "invalid target {target} at pc {pc}"),
             Self::InvalidLimit(n) => write!(f, "invalid clock limit {n}"),
             Self::StepLimit => f.write_str("execution limit reached"),
+            Self::InvalidTrace => f.write_str("invalid CPU trace dimensions"),
+            Self::Violation { row, constraint } => write!(f, "row {row}: {constraint}"),
             Self::Halted => f.write_str("machine already halted"),
             Self::InvalidPc(pc) => write!(f, "no instruction at pc {pc}"),
         }
@@ -38,3 +51,6 @@ pub use interpreter::Interpreter;
 
 mod trace;
 pub use trace::{Row, Trace};
+
+mod air;
+pub use air::CpuAir;
