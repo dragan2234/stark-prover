@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+rayon = { version = "=1.12.0", optional = true }
 blake3 = "1.8.3"
 
 [[bench]]
@@ -21,3 +22,18 @@ harness = false
 [[bench]]
 name = "fft_experiment"
 harness = false
+
+[features]
+metal = []
+research = []
+low-memory = []
+compact = []
+parallel = ["dep:rayon"]
+
+[[example]]
+name = "parallel"
+required-features = ["parallel"]
+
+[[example]]
+name = "metal"
+required-features = ["metal"]

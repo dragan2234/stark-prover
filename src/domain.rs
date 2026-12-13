@@ -155,6 +155,23 @@ pub(crate) fn trace_lde(
         setup: start.elapsed(),
         ..Default::default()
     };
+    #[cfg(feature = "parallel")]
+    if crate::parallel("columns") && d.size >= 16384 {
+        use rayon::prelude::*;
+        let run = |j: usize| {
+            let mut out = Vec::new();
+            let mut t = TransformTimes::default();
+            plan.extend(&columns[j], &mut out, &mut t);
+            (out, t)
+        };
+        let ((a, t), (b, u)) = rayon::join(|| run(0), || run(1));
+        times.inverse = t.inverse.max(u.inverse);
+        times.forward = t.forward.max(u.forward);
+        return (
+            a.into_par_iter().zip(b).map(|(x, y)| [x, y]).collect(),
+            times,
+        );
+    }
     let mut work = Vec::new();
     let rows = if variant.reuses_buffer() {
         let mut rows = vec![[F::ZERO; 2]; d.size];

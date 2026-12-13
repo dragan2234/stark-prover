@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="375" viewBox="0 0 800 375" font-size="15" font-family="sans-serif" fill="#193052"><rect width="100%" height="100%" fill="white"/>
+<text x="20" y="28">007 · Median proving time vs peak RSS · lower left is better</text>
+<path d="M80 70H760" stroke="#dbe3ea"/><text x="12" y="75">3.444s</text>
+<path d="M80 125H760" stroke="#dbe3ea"/><text x="12" y="130">3.416s</text>
+<path d="M80 180H760" stroke="#dbe3ea"/><text x="12" y="185">3.388s</text>
+<path d="M80 235H760" stroke="#dbe3ea"/><text x="12" y="240">3.361s</text>
+<path d="M80 290H760" stroke="#dbe3ea"/><text x="12" y="295">3.333s</text>
+<circle cx="160.31953125" cy="109.83838292382049" r="6" fill="#28558c"/><text x="138.31953125" y="97.83838292382049">256 leaves</text>
+<circle cx="221.95234374999998" cy="248.92924259538046" r="6" fill="#28558c"/><text x="227.95234374999998" y="236.92924259538046">8 leaves</text>
+<circle cx="695.8796874999999" cy="250.1616170761795" r="6" fill="#28558c"/><text x="673.8796874999999" y="238.1616170761795">Full tree</text>
+<text x="70.0" y="315">0</text>
+<text x="140.0" y="315">100</text>
+<text x="210.0" y="315">200</text>
+<text x="280.0" y="315">300</text>
+<text x="350.0" y="315">400</text>
+<text x="420.0" y="315">500</text>
+<text x="490.0" y="315">600</text>
+<text x="560.0" y="315">700</text>
+<text x="630.0" y="315">800</text>
+<text x="700.0" y="315">900</text>
+<polyline points="160.31953125,109.83838292382049 221.95234374999998,248.92924259538046 695.8796874999999,250.1616170761795" stroke="#00776a" stroke-width="2" fill="none"/>
+<text x="245" y="357">Peak process memory (MiB)</text></svg>

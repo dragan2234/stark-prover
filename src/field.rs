@@ -124,6 +124,16 @@ impl Mul for BabyBear {
         counts::MULTIPLIES.set(counts::MULTIPLIES.get() + 1);
         let product = self.0 as u64 * rhs.0 as u64;
 
+        // Barrett reduction. Truncating the reciprocal loses less than
+        // product / 2^64 < 1 in the quotient, so at most one correction.
+        #[cfg(target_arch = "aarch64")]
+        {
+            const RECIPROCAL: u128 = (1u128 << 64) / MODULUS as u128;
+            let q = ((product as u128 * RECIPROCAL) >> 64) as u64;
+            let r = (product - q * MODULUS as u64) as u32;
+            Self(if r >= MODULUS { r - MODULUS } else { r })
+        }
+        #[cfg(not(target_arch = "aarch64"))]
         Self((product % MODULUS as u64) as u32)
     }
 }
@@ -287,5 +297,17 @@ mod tests {
     #[should_panic(expected = "exceeds 2^27")]
     fn rejects_oversized_order() {
         BabyBear::root_of_unity(1 << 28);
+    }
+}
+
+#[test]
+fn differential_products() {
+    for i in 0..10000u32 {
+        let a = i.wrapping_mul(1234567891) % MODULUS;
+        let b = MODULUS - 1 - i;
+        assert_eq!(
+            u32::from_le_bytes((BabyBear::new(a) * BabyBear::new(b)).to_bytes()) as u64,
+            a as u64 * b as u64 % MODULUS as u64
+        );
     }
 }

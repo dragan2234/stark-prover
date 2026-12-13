@@ -143,3 +143,19 @@ fn prove_inner(
         },
     ))
 }
+
+#[cfg(all(test, feature = "parallel"))]
+#[test]
+fn pool_preserves_proof() {
+    let x = FibonacciTrace::generate(crate::BabyBear::ONE, crate::BabyBear::ONE, 8192).unwrap();
+    let p = x.public_inputs();
+    let run = || prove(&x, &p, &StarkConfig::default()).unwrap().to_bytes();
+    let reference = run();
+    for threads in [1, 3] {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
+        assert_eq!(reference, pool.install(run));
+    }
+}

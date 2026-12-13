@@ -1,0 +1,45 @@
+# Apple Silicon research history
+
+The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
+
+## Decisions
+
+The reference 013 blocks measured 6.282 s original, 3.676 s for 003, 3.283 s optimized serial, 591.009 ms compact CPU and 327.237 ms hybrid. Accepted default changes are 005 indexed one-shot BLAKE3 with contiguous levels and 008 AArch64 Barrett reduction. Optional features are compact, low-memory, parallel and metal. Rejected or inconclusive paths include 006 alternative folds, 007 FRI replay, 008 Montgomery storage, 009 alternative FFT layouts, 011 explicit SIMD and 012 GPU transforms. Plonky3's small-batch transform changes the competitive picture. A reliable hybrid win over that backend remains unresolved.
+
+The offline Metal compiler component was unavailable. Runtime compilation worked. The GPU helper and Rust process have distinct peak RSS measurements. No simultaneous unified-memory peak was measured. The Winterfell adapter uses a different field. There is no security-equivalence claim.
+
+## Validation record
+
+The default suite passed 58 tests per profile and the all-feature suite passed 59. Five configurations produced proofs byte-identical to the reference at 1,048,576 rows. The study recorded 912 process observations with proof digests, including 676 local matches against the archived baseline. The supplementary capacity check recorded 126 vector observations.
+
+## Research commits
+
+
+- `b9326d5` 004: Pin Plonky3 and add equivalent six-constraint AIR and process driver
+- `2617a7a` 004: Measure native and portable STARK systems and verify primitive equivalence
+- `3f632e1` 005: Isolate indexed leaf encoding, contiguous levels and tree profiles
+- `2c318a1` 005: Adopt compact one-shot indexed hashing and contiguous levels
+- `3b65df5` 006: Profile FRI rounds and compare inverse schedules and folding storage
+- `e950860` 006: Retain geometric FRI after paired tests and publish local round profiles
+- `8c48fc2` 007: Stream indexed subtrees and screen FRI replay for reduced peak memory
+- `0bfa7c8` 007: Offer compact and low-memory checkpoint backends with measured frontier
+- `d688c6a` 008: Compare canonical, Montgomery and reciprocal field representations
+- `32b97d0` 008: Check canonical encoding across internal representations
+- `0dd759c` 008: Use measured AArch64 reciprocal reduction with canonical residues
+- `f6fb0ee` 009: Fuse DIT butterfly stages and test blocking, layouts and normalization
+- `365cee7` 009: Keep existing transform after blocked FFT fails to improve proof time
+- `014a8a8` 010: Partition commitments, transforms, AIR and folds inside a bounded Rayon pool
+- `492ad3e` 010: Retain compact eight-worker prover as opt-in and record thread scaling
+- `a3785de` 011: Test safe four-lane arithmetic in FFT, FRI and bounded parallel execution
+- `3daa3dc` 011: Ensure copied benchmark binaries are executable and retain partial control run
+- `39fa549` 011: Retain compiler vectorization after packed arithmetic and proof screens
+- `1b6f012` 012: Verify Metal BabyBear, FFT, fold and indexed BLAKE3 kernels against Rust
+- `bebf584` 012: Integrate checkpointed Metal commitments and compare hybrid FFT transfer costs
+- `27ea56c` 012: Keep optional Metal commitments with measured CPU crossover and safe Rust transport
+- `6f94a5d` 013: Pin Winterfell and rebuild historical controls for alternating cross-system runs
+- `cee203a` 013: Record ten-system paired results, primitive comparisons and cumulative charts
+- `b235b5d` 014: Test upstream DFT selection for single-column workloads
+- `7c3a82a` 014: Check whether Plonky3 small-batch transforms change system rankings
+- `d6b5e4c` 014: Bound FFT claims with small-batch reproductions and document research opportunities
+- `ec96c89` Validate full-size proof bytes, isolate the Metal CPU oracle and measure actual buffer capacities
+- `d3e9f1e` Complete Apple Silicon research report, limitations, reproduction matrix and experiment log

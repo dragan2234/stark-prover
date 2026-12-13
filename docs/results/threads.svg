@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="614" viewBox="0 0 860 614" font-family="sans-serif" font-size="15" fill="#172f47">
+<rect width="100%" height="100%" fill="#fafbfc"/>
+<text x="16" y="30" font-size="18">010 · Speedup over each one-worker run · exploratory scan</text>
+<text x="16" y="66">Local · 1 worker</text>
+<rect x="234" y="50" width="99.78" height="21" fill="#28558c"/>
+<text x="341.8" y="66">1.000×</text>
+<text x="16" y="100">Plonky3 · 1 worker</text>
+<rect x="234" y="84" width="99.78" height="21" fill="#00776a"/>
+<text x="341.8" y="100">1.000×</text>
+<text x="16" y="134">Local · 2 workers</text>
+<rect x="234" y="118" width="192.65" height="21" fill="#28558c"/>
+<text x="434.7" y="134">1.931×</text>
+<text x="16" y="168">Plonky3 · 2 workers</text>
+<rect x="234" y="152" width="202.19" height="21" fill="#00776a"/>
+<text x="444.2" y="168">2.026×</text>
+<text x="16" y="202">Local · 3 workers</text>
+<rect x="234" y="186" width="250.76" height="21" fill="#28558c"/>
+<text x="492.8" y="202">2.513×</text>
+<text x="16" y="236">Plonky3 · 3 workers</text>
+<rect x="234" y="220" width="273.70" height="21" fill="#00776a"/>
+<text x="515.7" y="236">2.743×</text>
+<text x="16" y="270">Local · 4 workers</text>
+<rect x="234" y="254" width="338.97" height="21" fill="#28558c"/>
+<text x="581.0" y="270">3.397×</text>
+<text x="16" y="304">Plonky3 · 4 workers</text>
+<rect x="234" y="288" width="377.05" height="21" fill="#00776a"/>
+<text x="619.0" y="304">3.779×</text>
+<text x="16" y="338">Local · 5 workers</text>
+<rect x="234" y="322" width="413.49" height="21" fill="#28558c"/>
+<text x="655.5" y="338">4.144×</text>
+<text x="16" y="372">Plonky3 · 5 workers</text>
+<rect x="234" y="356" width="422.73" height="21" fill="#00776a"/>
+<text x="664.7" y="372">4.236×</text>
+<text x="16" y="406">Local · 6 workers</text>
+<rect x="234" y="390" width="478.02" height="21" fill="#28558c"/>
+<text x="720.0" y="406">4.791×</text>
+<text x="16" y="440">Plonky3 · 6 workers</text>
+<rect x="234" y="424" width="463.86" height="21" fill="#00776a"/>
+<text x="705.9" y="440">4.649×</text>
+<text x="16" y="474">Local · 7 workers</text>
+<rect x="234" y="458" width="467.70" height="21" fill="#28558c"/>
+<text x="709.7" y="474">4.687×</text>
+<text x="16" y="508">Plonky3 · 7 workers</text>
+<rect x="234" y="492" width="501.99" height="21" fill="#00776a"/>
+<text x="744.0" y="508">5.031×</text>
+<text x="16" y="542">Local · 8 workers</text>
+<rect x="234" y="526" width="510.00" height="21" fill="#28558c"/>
+<text x="752.0" y="542">5.111×</text>
+<text x="16" y="576">Plonky3 · 8 workers</text>
+<rect x="234" y="560" width="488.54" height="21" fill="#00776a"/>
+<text x="730.5" y="576">4.896×</text>
+</svg>

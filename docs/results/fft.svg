@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="546" viewBox="0 0 860 546" font-family="sans-serif" font-size="15" fill="#172f47">
+<rect width="100%" height="100%" fill="#fafbfc"/>
+<text x="16" y="30" font-size="18">004 · Forward FFT · million inputs/s · Plonky3 Radix2DitParallel</text>
+<text x="16" y="66">2^10 · Local</text>
+<rect x="234" y="50" width="510.00" height="21" fill="#28558c"/>
+<text x="752.0" y="66">129.358</text>
+<text x="16" y="100">2^10 · Plonky3</text>
+<rect x="234" y="84" width="265.45" height="21" fill="#00776a"/>
+<text x="507.4" y="100">67.329</text>
+<text x="16" y="134">2^12 · Local</text>
+<rect x="234" y="118" width="426.84" height="21" fill="#28558c"/>
+<text x="668.8" y="134">108.265</text>
+<text x="16" y="168">2^12 · Plonky3</text>
+<rect x="234" y="152" width="241.78" height="21" fill="#00776a"/>
+<text x="483.8" y="168">61.326</text>
+<text x="16" y="202">2^14 · Local</text>
+<rect x="234" y="186" width="377.47" height="21" fill="#28558c"/>
+<text x="619.5" y="202">95.743</text>
+<text x="16" y="236">2^14 · Plonky3</text>
+<rect x="234" y="220" width="226.75" height="21" fill="#00776a"/>
+<text x="468.7" y="236">57.513</text>
+<text x="16" y="270">2^16 · Local</text>
+<rect x="234" y="254" width="306.83" height="21" fill="#28558c"/>
+<text x="548.8" y="270">77.826</text>
+<text x="16" y="304">2^16 · Plonky3</text>
+<rect x="234" y="288" width="214.02" height="21" fill="#00776a"/>
+<text x="456.0" y="304">54.285</text>
+<text x="16" y="338">2^18 · Local</text>
+<rect x="234" y="322" width="254.17" height="21" fill="#28558c"/>
+<text x="496.2" y="338">64.470</text>
+<text x="16" y="372">2^18 · Plonky3</text>
+<rect x="234" y="356" width="195.30" height="21" fill="#00776a"/>
+<text x="437.3" y="372">49.536</text>
+<text x="16" y="406">2^20 · Local</text>
+<rect x="234" y="390" width="220.73" height="21" fill="#28558c"/>
+<text x="462.7" y="406">55.986</text>
+<text x="16" y="440">2^20 · Plonky3</text>
+<rect x="234" y="424" width="177.79" height="21" fill="#00776a"/>
+<text x="419.8" y="440">45.095</text>
+<text x="16" y="474">2^22 · Local</text>
+<rect x="234" y="458" width="197.37" height="21" fill="#28558c"/>
+<text x="439.4" y="474">50.061</text>
+<text x="16" y="508">2^22 · Plonky3</text>
+<rect x="234" y="492" width="143.65" height="21" fill="#00776a"/>
+<text x="385.6" y="508">36.436</text>
+</svg>

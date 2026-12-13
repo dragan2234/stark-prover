@@ -136,6 +136,58 @@ impl Composition {
         let n = self.public.length as u32;
         let r = d.generator();
         let period = d.size() / self.public.length;
+        #[cfg(feature = "parallel")]
+        if method == DomainPowers::Periodic
+            && crate::parallel("air")
+            && rows.len() >= 16384
+            && batch_size == 1024
+        {
+            use rayon::prelude::*;
+            let mut output = vec![[F::ZERO]; rows.len()];
+            let mut table = Vec::with_capacity(period);
+            let mut z = d.offset().pow(n);
+            let step = r.pow(n);
+            for _ in 0..period {
+                table.push(z - F::ONE);
+                z *= step;
+            }
+            let ratio = r.pow(n - 1);
+            output
+                .par_chunks_mut(16384)
+                .enumerate()
+                .try_for_each(|(i, out)| -> Result<()> {
+                    let mut at = i * 16384;
+                    let mut x = d.point(at);
+                    let mut high = x.pow(n - 1);
+                    let mut inv = Vec::with_capacity(1024);
+                    let mut scratch = Vec::with_capacity(1024);
+                    for chunk in out.chunks_mut(1024) {
+                        inv.clear();
+                        let mut y = x;
+                        for j in 0..chunk.len() {
+                            inv.push(table[(at + j) % period] * (y - F::ONE) * (y - self.last));
+                            y *= r;
+                        }
+                        F::batch_inverse(&mut inv, &mut scratch).ok_or("point on trace domain")?;
+                        for (dst, &u) in chunk.iter_mut().zip(&inv) {
+                            let q = self.scale_constraints(
+                                rows[at],
+                                rows[(at + period) % rows.len()],
+                                table[at % period],
+                                x - F::ONE,
+                                x - self.last,
+                                u,
+                            );
+                            *dst = [self.combine_with_high(x, q, high)];
+                            at += 1;
+                            x *= r;
+                            high *= ratio;
+                        }
+                    }
+                    Ok(())
+                })?;
+            return Ok(output);
+        }
         match method {
             DomainPowers::Direct => self.chunks::<false>(
                 d,

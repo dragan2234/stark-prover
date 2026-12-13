@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1090" viewBox="0 0 860 1090" font-family="sans-serif" font-size="15" fill="#172f47">
+<rect width="100%" height="100%" fill="#fafbfc"/>
+<text x="16" y="30" font-size="18">013 · Median stage times · 1,048,576 rows</text>
+<text x="16" y="66">Original serial / LDE</text>
+<rect x="292" y="50" width="465.00" height="21" fill="#28558c"/>
+<text x="765.0" y="66">1647.009 ms</text>
+<text x="16" y="100">Original serial / Trace tree</text>
+<rect x="292" y="84" width="304.79" height="21" fill="#28558c"/>
+<text x="604.8" y="100">1079.552 ms</text>
+<text x="16" y="134">Original serial / AIR</text>
+<rect x="292" y="118" width="388.87" height="21" fill="#28558c"/>
+<text x="688.9" y="134">1377.374 ms</text>
+<text x="16" y="168">Original serial / AIR tree</text>
+<rect x="292" y="152" width="294.10" height="21" fill="#28558c"/>
+<text x="594.1" y="168">1041.702 ms</text>
+<text x="16" y="202">Original serial / FRI</text>
+<rect x="292" y="186" width="321.54" height="21" fill="#28558c"/>
+<text x="621.5" y="202">1138.875 ms</text>
+<text x="16" y="236">Experiment 003 / LDE</text>
+<rect x="292" y="220" width="65.06" height="21" fill="#28558c"/>
+<text x="365.1" y="236">230.428 ms</text>
+<text x="16" y="270">Experiment 003 / Trace tree</text>
+<rect x="292" y="254" width="304.52" height="21" fill="#28558c"/>
+<text x="604.5" y="270">1078.589 ms</text>
+<text x="16" y="304">Experiment 003 / AIR</text>
+<rect x="292" y="288" width="39.46" height="21" fill="#28558c"/>
+<text x="339.5" y="304">139.782 ms</text>
+<text x="16" y="338">Experiment 003 / AIR tree</text>
+<rect x="292" y="322" width="294.26" height="21" fill="#28558c"/>
+<text x="594.3" y="338">1042.253 ms</text>
+<text x="16" y="372">Experiment 003 / FRI</text>
+<rect x="292" y="356" width="325.86" height="21" fill="#28558c"/>
+<text x="625.9" y="372">1154.173 ms</text>
+<text x="16" y="406">Optimized serial / LDE</text>
+<rect x="292" y="390" width="41.62" height="21" fill="#28558c"/>
+<text x="341.6" y="406">147.399 ms</text>
+<text x="16" y="440">Optimized serial / Trace tree</text>
+<rect x="292" y="424" width="278.24" height="21" fill="#28558c"/>
+<text x="578.2" y="440">985.508 ms</text>
+<text x="16" y="474">Optimized serial / AIR</text>
+<rect x="292" y="458" width="41.49" height="21" fill="#28558c"/>
+<text x="341.5" y="474">146.972 ms</text>
+<text x="16" y="508">Optimized serial / AIR tree</text>
+<rect x="292" y="492" width="277.42" height="21" fill="#28558c"/>
+<text x="577.4" y="508">982.624 ms</text>
+<text x="16" y="542">Optimized serial / FRI</text>
+<rect x="292" y="526" width="287.84" height="21" fill="#28558c"/>
+<text x="587.8" y="542">1019.502 ms</text>
+<text x="16" y="576">Low-memory serial / LDE</text>
+<rect x="292" y="560" width="41.85" height="21" fill="#28558c"/>
+<text x="341.9" y="576">148.241 ms</text>
+<text x="16" y="610">Low-memory serial / Trace tree</text>
+<rect x="292" y="594" width="278.07" height="21" fill="#28558c"/>
+<text x="578.1" y="610">984.903 ms</text>
+<text x="16" y="644">Low-memory serial / AIR</text>
+<rect x="292" y="628" width="41.79" height="21" fill="#28558c"/>
+<text x="341.8" y="644">148.009 ms</text>
+<text x="16" y="678">Low-memory serial / AIR tree</text>
+<rect x="292" y="662" width="277.81" height="21" fill="#28558c"/>
+<text x="577.8" y="678">983.996 ms</text>
+<text x="16" y="712">Low-memory serial / FRI</text>
+<rect x="292" y="696" width="305.52" height="21" fill="#28558c"/>
+<text x="605.5" y="712">1082.135 ms</text>
+<text x="16" y="746">Compact CPU / LDE</text>
+<rect x="292" y="730" width="16.21" height="21" fill="#28558c"/>
+<text x="316.2" y="746">57.402 ms</text>
+<text x="16" y="780">Compact CPU / Trace tree</text>
+<rect x="292" y="764" width="45.00" height="21" fill="#28558c"/>
+<text x="345.0" y="780">159.391 ms</text>
+<text x="16" y="814">Compact CPU / AIR</text>
+<rect x="292" y="798" width="7.41" height="21" fill="#28558c"/>
+<text x="307.4" y="814">26.229 ms</text>
+<text x="16" y="848">Compact CPU / AIR tree</text>
+<rect x="292" y="832" width="45.87" height="21" fill="#28558c"/>
+<text x="345.9" y="848">162.477 ms</text>
+<text x="16" y="882">Compact CPU / FRI</text>
+<rect x="292" y="866" width="51.22" height="21" fill="#28558c"/>
+<text x="351.2" y="882">181.417 ms</text>
+<text x="16" y="916">Metal hybrid / LDE</text>
+<rect x="292" y="900" width="16.20" height="21" fill="#00776a"/>
+<text x="316.2" y="916">57.395 ms</text>
+<text x="16" y="950">Metal hybrid / Trace tree</text>
+<rect x="292" y="934" width="31.50" height="21" fill="#00776a"/>
+<text x="331.5" y="950">111.568 ms</text>
+<text x="16" y="984">Metal hybrid / AIR</text>
+<rect x="292" y="968" width="7.45" height="21" fill="#00776a"/>
+<text x="307.5" y="984">26.389 ms</text>
+<text x="16" y="1018">Metal hybrid / AIR tree</text>
+<rect x="292" y="1002" width="12.87" height="21" fill="#00776a"/>
+<text x="312.9" y="1018">45.581 ms</text>
+<text x="16" y="1052">Metal hybrid / FRI</text>
+<rect x="292" y="1036" width="24.22" height="21" fill="#00776a"/>
+<text x="324.2" y="1052">85.802 ms</text>
+</svg>
