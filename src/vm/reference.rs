@@ -150,3 +150,28 @@ fn polynomial_identities() {
         }
     }
 }
+
+#[test]
+fn nonzero_remainders_on_inconsistent_rows() {
+    let program = "NOP\nHALT".parse().unwrap();
+    let initial = [F::ZERO; 8];
+    let air = CpuAir {
+        program: &program,
+        initial,
+        final_registers: initial,
+        limit: 2,
+    };
+    let mut t = Trace::generate(&program, initial, 2).unwrap();
+    t.rows[0].pc += F::ONE;
+    let bad: Vec<_> = coefficients(&air, &t)
+        .into_iter()
+        .filter_map(|(scope, p)| {
+            p.exact_div(&divisor(scope, t.rows.len(), 2))
+                .is_err()
+                .then_some(scope)
+        })
+        .collect();
+    for scope in [Scope::First, Scope::All, Scope::Step] {
+        assert!(bad.contains(&scope));
+    }
+}

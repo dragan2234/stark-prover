@@ -149,3 +149,15 @@ fn separate_processes() {
     assert!(!run("verify", "7"));
     std::fs::remove_file(file).unwrap();
 }
+
+#[test]
+fn maximal_program_and_canonical_encoding() {
+    let prefix = "JMP 255\n".to_owned() + &"NOP\n".repeat(254);
+    let (program, p) = sample(&(prefix + "HALT"));
+    let c = StarkConfig::default();
+    let bytes = vm_prove(&program, &p, &c).unwrap().to_bytes();
+    vm_verify(&program, &p, &VmProof::from_bytes(&bytes).unwrap(), &c).unwrap();
+    let mut bad = bytes;
+    bad[12..16].copy_from_slice(&stark_prover::MODULUS.to_le_bytes());
+    assert!(VmProof::from_bytes(&bad).is_err());
+}

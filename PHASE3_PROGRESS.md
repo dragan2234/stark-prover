@@ -21,3 +21,6 @@ Validation passed with 69 tests in each default profile and 73 in all-feature re
 - 035 · Timed CPU prover with wide commitments, random projections and existing coordinate FRI. Deterministic proving passed.
 - 036 · Independent sampled verifier passed all ten opcodes, three blowups, statement binding and CPU pool equality.
 - 037 · Versioned binary codec and [CLI examples](docs/vm/examples.md). Five programs verified in separate processes.
+- 038 · [Benchmarks](docs/vm/benchmarks.md) and [72 observations](docs/vm/038.csv) through 262144 padded VM rows. Largest execution verified 163836 steps in a 43-column trace. Median proving 3.256 s, verification 2.958 ms, 562268 bytes, median peak 636.62 MiB. Paired overhead 32.73× for 32767 Fibonacci iterations.
+
+Phase 3B complete locally. Formatting, all-target check, 77 default tests in each profile, 82 all-feature release tests including doctests and all-target all-feature Clippy with warnings denied passed. See [proving](docs/vm/proving.md) and [verification limits](docs/vm/verification.md). No publication.
