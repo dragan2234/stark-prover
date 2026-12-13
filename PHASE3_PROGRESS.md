@@ -1,0 +1,5 @@
+# Phase 3A · Bounded algebraic VM
+
+Base `2835a4d`. Local development only. No performance runs, RAM or proof integration.
+
+- 026 · Defined the [machine](docs/vm/architecture.md), typed operands, validated public program and initial state.
