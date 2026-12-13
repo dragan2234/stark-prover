@@ -1,6 +1,8 @@
 # Phase 2 research log
 
-Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to merged origin/main b0376ad. Phase 1 reference 327.237 ms hybrid at 2²⁰. No remote writes. Active 015. Hypothesis: threadgroup reduction cuts intermediate storage and wall time. Next build with sh benches/phase2/build.sh and compare checkpoint digests. Remaining 016–025. See docs/phase-2-reproduction.md for reruns.
+Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to merged origin/main b0376ad. Phase 1 reference 327.237 ms hybrid at 2²⁰. No remote writes. Chronological ledger below. Each result commit follows its recorded code revision. See docs/phase-2-reproduction.md for reruns.
+
+- 6c97a67 015 confirmed f4 at 292.534 ms vs 312.481, 29/30 wins. Reject maximum fusion. Next 016 amortize setup and reuse buffers. Remaining through 025.
 
 # Apple Silicon research history
 
