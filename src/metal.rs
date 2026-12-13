@@ -178,12 +178,25 @@ pub(crate) fn dispatch<const W: usize>(
             stdin.write_all(&(x as u32).to_le_bytes())?;
         }
         let fields = rows.as_flattened();
-        let mut buf = vec![[0u8; 4]; chunk.min(fields.len())];
-        for part in fields.chunks(buf.len()) {
-            for (d, x) in buf.iter_mut().zip(part) {
-                *d = x.to_bytes();
+        let specialized = W == 3 && std::env::var("P2_PACK").is_ok();
+        if specialized {
+            let mut packets = vec![[0u8; 12]; (chunk / 3).clamp(1, n)];
+            for part in rows.chunks(packets.len()) {
+                for (packet, row) in packets.iter_mut().zip(part) {
+                    packet[..4].copy_from_slice(&row[0].to_bytes());
+                    packet[4..8].copy_from_slice(&row[1].to_bytes());
+                    packet[8..].copy_from_slice(&row[2].to_bytes());
+                }
+                stdin.write_all(packets[..part.len()].as_flattened())?;
             }
-            stdin.write_all(buf[..part.len()].as_flattened())?;
+        } else {
+            let mut buf = vec![[0u8; 4]; chunk.min(fields.len())];
+            for part in fields.chunks(buf.len()) {
+                for (d, x) in buf.iter_mut().zip(part) {
+                    *d = x.to_bytes();
+                }
+                stdin.write_all(buf[..part.len()].as_flattened())?;
+            }
         }
         let stdout = device.0.stdout.as_mut().unwrap();
         stdout.read_exact(&mut [0u8; 48])?;

@@ -35,6 +35,7 @@ g = table(
     "-trees",
     "request,leaves,width,block,factor,dispatches,shared,input,output,returned,peak,setup,alloc,encode,wait,gpu,storage,read,write",
 )
+rounds = None
 for log in logs.split(","):
     n = 1 << int(log)
     for rep in range(int(reps) + 1):
@@ -109,4 +110,9 @@ for log in logs.split(","):
                 t for t in r.stderr.splitlines() if t.startswith("TREE,")
             ):
                 g.writerow(key + [j, *line.split(",")[1:]])
+            for line in r.stderr.splitlines():
+                if line.startswith("FRI,"):
+                    if rounds is None:
+                        rounds = table("-rounds", "size,stage,ns")
+                    rounds.writerow(key + line.split(",")[1:])
         print(log, rep, flush=True)

@@ -110,15 +110,33 @@ pub(crate) fn prove_with_fft(
     if trace.rows().len() != d.size() || composition.rows().len() != d.size() {
         return Err("FRI input length");
     }
+    #[cfg(feature = "research")]
+    let timer = std::env::var_os("P2_ROUNDS").map(|_| std::time::Instant::now());
+    #[cfg(feature = "research")]
+    let mut last = 0;
+    #[cfg(feature = "research")]
+    let mut mark = |n: usize, kind: &str| {
+        if let Some(t) = timer {
+            let now = t.elapsed().as_nanos();
+            eprintln!("FRI,{n},{kind},{}", now - last);
+            last = t.elapsed().as_nanos();
+        }
+    };
     let mut trees: Vec<Tree<3>> = Vec::new();
     let mut values = fold_layer(d, t.field(), |i| {
         join(trace.rows()[i], composition.rows()[i])
     });
+    #[cfg(feature = "research")]
+    mark(d.size(), "fold");
     d = d.square()?;
     for _ in 1..params.rounds {
         let tree = Tree::new(values)?;
+        #[cfg(feature = "research")]
+        mark(d.size(), "tree");
         t.absorb(5, &tree.root());
         values = fold_layer(d, t.field(), |i| tree.rows()[i]);
+        #[cfg(feature = "research")]
+        mark(d.size(), "fold");
         trees.push(tree);
         d = d.square()?;
     }
@@ -134,9 +152,13 @@ pub(crate) fn prove_with_fft(
         }
     }
     absorb_terminal(t, &terminal);
+    #[cfg(feature = "research")]
+    mark(d.size(), "terminal");
     let indices: Vec<_> = (0..params.queries)
         .map(|_| t.index(params.domain.size()))
         .collect();
+    #[cfg(feature = "research")]
+    mark(params.domain.size(), "indices");
     let mut queries = Vec::with_capacity(params.queries);
     for &i in &indices {
         let layers = trees
@@ -149,6 +171,8 @@ pub(crate) fn prove_with_fft(
             layers,
         });
     }
+    #[cfg(feature = "research")]
+    mark(params.domain.size(), "open");
     Ok((
         FriProof {
             roots: trees.iter().map(Tree::root).collect(),

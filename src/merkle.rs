@@ -124,7 +124,17 @@ impl<const W: usize> Tree<W> {
         #[cfg(feature = "research")]
         let block = planned(n, W).unwrap_or(block);
         #[cfg(feature = "metal")]
-        if W <= 3 && (16384..=4194304).contains(&n) && crate::metal::active() {
+        let threshold = if W == 3 {
+            std::env::var("P2_FRI")
+                .ok()
+                .and_then(|v| v.parse::<usize>().ok())
+                .unwrap_or(16384)
+                .max(128)
+        } else {
+            16384
+        };
+        #[cfg(feature = "metal")]
+        if W <= 3 && (threshold..=4194304).contains(&n) && crate::metal::active() {
             let digests = crate::metal::dispatch(&rows, block).map_err(|_| "Metal tree failed")?;
             return Ok(Self {
                 rows,
