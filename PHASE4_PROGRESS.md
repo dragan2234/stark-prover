@@ -13,3 +13,5 @@ Base 26f4956, nine packages. Workspace PR #4 is separate. See the [plan](docs/ph
 - [044](docs/experiments/044-soundness.md) Exact membership union bound and 256 configurations checked. No end-to-end target supported. Analytic study only.
 
 - [045](docs/experiments/045-deep.md) Quadratic and integration checks passed. One DEEP claim adds 16 bytes and latency. No full DEEP-FRI theorem.
+
+- [046](docs/experiments/046-multiproofs.md) All extension commitments use canonical optional frontiers. CPU and Metal checks passed. 585128 → 303220 B. Pilot latency uncertain.

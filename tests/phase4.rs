@@ -4,7 +4,7 @@ use stark_prover::{
     experimental::{Mode, prove, verify},
     vm::*,
 };
-const MODES: &[Mode] = &[Mode::Ext, Mode::Deep];
+const MODES: &[Mode] = &[Mode::Ext, Mode::Deep, Mode::Extmp, Mode::Deepmp];
 #[test]
 fn fibonacci_versions() {
     for &mode in MODES {
@@ -103,5 +103,22 @@ fn independent_cli() {
             }
             std::fs::remove_file(path).unwrap();
         }
+    }
+}
+
+#[test]
+fn same_queries_and_roots() {
+    let p = FibonacciTrace::generate(F::ONE, F::ONE, 4096)
+        .unwrap()
+        .public_inputs();
+    let c = StarkConfig::default();
+    for (plain, mp, claim) in [(Mode::Ext, Mode::Extmp, 0), (Mode::Deep, Mode::Deepmp, 16)] {
+        let (a, s) = prove(&p, c, plain).unwrap();
+        let (b, t) = prove(&p, c, mp).unwrap();
+        // Two roots, nine intermediate roots, four terminal coefficients.
+        let end = 8 + 11 * 32 + claim + 4 * 16;
+        assert_eq!(a[4..end], b[4..end]);
+        assert!(s.hashes > t.hashes && a.len() > b.len());
+        verify(&p, c, mp, &b).unwrap();
     }
 }

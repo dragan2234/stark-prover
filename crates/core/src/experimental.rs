@@ -1,4 +1,5 @@
 //! Explicitly selected experimental protocol. The verifier never infers the AIR.
+use crate::merkle::shared;
 use crate::{
     BabyBear as F, BabyBearExt4 as E, Domain, Result, StarkConfig,
     challenge::Challenges,
@@ -11,17 +12,24 @@ use std::time::{Duration, Instant};
 pub enum Mode {
     Ext,
     Deep,
+    Extmp,
+    Deepmp,
 }
 impl Mode {
+    fn compact(self) -> bool {
+        matches!(self, Self::Extmp | Self::Deepmp)
+    }
     fn version(self) -> u8 {
         match self {
-            Self::Ext => 2,
-            Self::Deep => 3,
+            Self::Ext | Self::Extmp => 2,
+            Self::Deep | Self::Deepmp => 3,
         }
     }
     pub fn parse(s: &str) -> Result<Self> {
         match s {
             "ext" => Ok(Self::Ext),
+            "extmp" => Ok(Self::Extmp),
+            "deepmp" => Ok(Self::Deepmp),
             "deep" => Ok(Self::Deep),
             _ => Err("unknown experimental mode"),
         }
@@ -45,7 +53,16 @@ fn start<const W: usize, A: Air<W>>(
     let n = a.height();
     let d = c.domain(n)?;
     let mut t = Challenges::new(A::KIND, mode.version());
-    let header = [b"STK4".as_slice(), &[mode.version()], A::KIND].concat();
+    let header = [
+        if mode.compact() {
+            b"STK5".as_slice()
+        } else {
+            b"STK4".as_slice()
+        },
+        &[mode.version()],
+        A::KIND,
+    ]
+    .concat();
     let params = [
         c.version,
         c.blowup as u32,
@@ -114,11 +131,22 @@ fn trace_positions(indices: &[usize], size: usize, b: usize) -> Vec<usize> {
     pos
 }
 fn write_rows<const W: usize>(
+    compact: bool,
     out: &mut Vec<u8>,
     tree: &Tree<W>,
     pos: &[usize],
     row: impl Fn(usize) -> Vec<F>,
 ) -> Result<usize> {
+    if compact {
+        let keys = shared::canonical(tree.rows().len(), pos)?;
+        for &i in &keys {
+            out.extend(row(i).into_iter().flat_map(F::to_bytes));
+        }
+        let frontier = tree.frontier(&keys)?;
+        out.extend((frontier.len() as u32).to_le_bytes());
+        out.extend_from_slice(frontier.as_flattened());
+        return Ok(frontier.len());
+    }
     let mut count = 0;
     for &i in pos {
         out.extend(row(i).into_iter().flat_map(F::to_bytes));
@@ -130,7 +158,7 @@ fn write_rows<const W: usize>(
     }
     Ok(count)
 }
-struct Reader<'a>(&'a [u8]);
+struct Reader<'a>(&'a [u8], bool);
 impl Reader<'_> {
     fn read<const N: usize>(&mut self) -> Result<[u8; N]> {
         let (v, rest) = self
@@ -151,6 +179,27 @@ impl Reader<'_> {
         width: usize,
         leaf: impl Fn(&[F]) -> [F; W],
     ) -> Result<Vec<Vec<F>>> {
+        if self.1 {
+            let keys = shared::canonical(size, pos)?;
+            let mut rows = std::collections::BTreeMap::new();
+            let mut leaves = vec![];
+            for &i in &keys {
+                let r = (0..width)
+                    .map(|_| F::from_bytes(self.read()?).ok_or("bad field"))
+                    .collect::<Result<Vec<_>>>()?;
+                leaves.push(leaf(&r));
+                rows.insert(i, r);
+            }
+            let count = u32::from_le_bytes(self.read()?) as usize;
+            if count > keys.len() * size.ilog2() as usize {
+                return Err("oversized frontier");
+            }
+            let hashes = (0..count)
+                .map(|_| self.read())
+                .collect::<Result<Vec<_>>>()?;
+            shared::verify(root, size, &keys, &leaves, &hashes)?;
+            return Ok(pos.iter().map(|i| rows[i].clone()).collect());
+        }
         let mut out = Vec::with_capacity(pos.len());
         for &i in pos {
             let r = (0..width)
@@ -209,7 +258,7 @@ pub fn prove<const W: usize, A: Air<W>>(
         .zip(composition.rows())
         .map(|(r, &v)| mix(r.as_ref(), &projection, E::new(v)))
         .collect::<Vec<_>>();
-    if mode == Mode::Deep {
+    if mode.version() == 3 {
         let claim = crate::deep::transform(&mut t, domain, c.blowup, &mut values)?;
         bytes.extend(claim.to_bytes());
     }
@@ -237,6 +286,7 @@ pub fn prove<const W: usize, A: Air<W>>(
     let now = Instant::now();
     bytes.extend(coeffs.iter().flat_map(|x| x.to_bytes()));
     stats.hashes = write_rows(
+        mode.compact(),
         &mut bytes,
         &trace,
         &trace_positions(&indices, domain.size(), c.blowup),
@@ -244,6 +294,7 @@ pub fn prove<const W: usize, A: Air<W>>(
     )?;
     for tree in std::iter::once(&composition).chain(&layers) {
         stats.hashes += write_rows(
+            mode.compact(),
             &mut bytes,
             tree,
             &positions(&indices, tree.rows().len()),
@@ -265,6 +316,7 @@ pub fn verify<const W: usize, A: Air<W>>(
         bytes
             .strip_prefix(header.as_slice())
             .ok_or("wrong proof kind or version")?,
+        mode.compact(),
     );
     let trace: Digest = reader.read()?;
     t.bind(b"trace", 0, &trace);
@@ -273,7 +325,7 @@ pub fn verify<const W: usize, A: Air<W>>(
     t.bind(b"composition", 0, &comp);
     let projection = projection(&mut t, air.width());
     let mut d = domain;
-    let mask = if mode == Mode::Deep {
+    let mask = if mode.version() == 3 {
         let z = crate::deep::outside(&mut t);
         Some(crate::deep::Mask::bind(&mut t, z, reader.ext()?))
     } else {
