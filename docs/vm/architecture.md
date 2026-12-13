@@ -46,4 +46,4 @@ row clk pc halted op dst a b result taken | R0 R1 R2 R3 R4 R5 R6 R7
 
 From the repository root, run `cargo run --example vm -- fibonacci`. Replace `fibonacci` with `addition`, `exponentiation` or `polynomial`. Append `--trace` to print the rows. See the [assembly](../../examples/programs/) and [constraint derivation](constraints.md).
 
-The example declares the observed endpoint and checks the supplied trace directly. The [tests](../../tests/vm.rs) instead compute expected endpoints using independent integer arithmetic. No cryptographic proof is produced.
+The example declares the observed endpoint and checks the supplied trace directly. The [tests](../../tests/vm.rs) instead compute expected endpoints using independent integer arithmetic. For cryptographic proofs use the [VM CLI](examples.md).

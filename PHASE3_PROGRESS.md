@@ -1,6 +1,6 @@
 # Phase 3A · Bounded algebraic VM
 
-Base `2835a4d`. Local development only. No performance runs, RAM or proof integration.
+Base `2835a4d`. Direct evaluation precedes proof integration in Phase 3B. See the [complete report](docs/phase-3-research-findings.md).
 
 - 026 · Defined the [machine](docs/vm/architecture.md), typed operands, validated public program and initial state.
 - 027 · Two-pass assembly, deterministic step/run and atomic errors. Parser, arithmetic and clock-limit tests in tests/vm.rs.
@@ -23,4 +23,4 @@ Validation passed with 69 tests in each default profile and 73 in all-feature re
 - 037 · Versioned binary codec and [CLI examples](docs/vm/examples.md). Five programs verified in separate processes.
 - 038 · [Benchmarks](docs/vm/benchmarks.md) and [72 observations](docs/vm/038.csv) through 262144 padded VM rows. Largest execution verified 163836 steps in a 43-column trace. Median proving 3.256 s, verification 2.958 ms, 562268 bytes, median peak 636.62 MiB. Paired overhead 32.73× for 32767 Fibonacci iterations.
 
-Phase 3B complete locally. Formatting, all-target check, 77 default tests in each profile, 82 all-feature release tests including doctests and all-target all-feature Clippy with warnings denied passed. See [proving](docs/vm/proving.md) and [verification limits](docs/vm/verification.md). No publication.
+Phase 3B complete. Formatting, all-target check, 77 default tests in each profile, 82 all-feature release tests including doctests and all-target all-feature Clippy with warnings denied passed. See [proving](docs/vm/proving.md) and [verification limits](docs/vm/verification.md).

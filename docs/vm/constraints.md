@@ -18,7 +18,7 @@ For every address i require a boolean fetch weight fᵢ. Require Σfᵢ = 1 and 
 
 For each source, expand the public operand of entry i into a constant, zero for an unused input, or the corresponding current register. Require the operand column to equal the sum of those expressions weighted by fᵢ. The register case has degree two. The evaluator never indexes the instruction table with a witness value.
 
-This binds the executed path to a supplied program. Changing only unreachable code can leave a valid execution unchanged. A future proof must bind the canonical program and public inputs into its transcript. Address selectors cost O(P) columns and O(nP) work. A future lookup could replace them with a fixed instruction table.
+This binds the executed path to a supplied program. Changing only unreachable code can leave a valid execution unchanged. The [VM proof](proving.md) binds the canonical program and public inputs into its transcript and adds a final clock constraint, giving P+75 relations. Address selectors cost O(P) columns and O(nP) work. A future lookup could replace them with a fixed instruction table.
 
 ## Control flow
 
@@ -52,4 +52,4 @@ A degree-d relation on m points has quotient degree at most d(n−1)−m after d
 - Edges, m=n−1, divisor (Xⁿ−1)/(X−ωⁿ⁻¹) for trace generator ω. Quadratic quotients have degree ≤ n−1 and linear quotients are constant.
 - One boundary at index i, divisor X−ωⁱ. Linear quotients have degree ≤ n−2.
 
-An unshifted linear combination therefore has strict degree bound n. Interpolating the divided quotient needs n disjoint coset samples at minimum. To interpolate the undivided residuals without aliasing requires 2n−1 points, hence **2n** for radix two. A 2n coset also provides the smallest power-of-two expansion with redundancy for a degree-<n codeword. It requires n ≤ 2²⁶ in BabyBear. A future 4n choice would require n ≤ 2²⁵. These are algebraic capacity bounds only. No blowup, challenge field or soundness level has been selected for a VM proof.
+An unshifted linear combination therefore has strict degree bound n. Interpolating the divided quotient needs n disjoint coset samples at minimum. To interpolate the undivided residuals without aliasing requires 2n−1 points, hence **2n** for radix two. A 2n coset also provides the smallest power-of-two expansion with redundancy for a degree-<n codeword. It requires n ≤ 2²⁶ in BabyBear. The default 4n choice would require n ≤ 2²⁵. These are algebraic capacity bounds only. VM v1 uses base-field challenges and a default extended domain cap of 2²². No formal soundness level is claimed.
