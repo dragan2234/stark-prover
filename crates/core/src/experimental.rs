@@ -38,6 +38,7 @@ impl Mode {
 #[derive(Default, Debug)]
 pub struct Stats {
     pub trace_lde: Duration,
+    pub lde: Duration,
     pub composition: Duration,
     pub commit: Duration,
     pub fold: Duration,
@@ -235,7 +236,8 @@ pub fn prove<const W: usize, A: Air<W>>(
     let (domain, mut t, mut bytes) = start(air, c, mode)?;
     let mut stats = Stats::default();
     let now = Instant::now();
-    let rows = air.extend(domain)?;
+    let (rows, lde) = air.extend_timed(domain)?;
+    stats.lde = lde;
     stats.trace_lde = now.elapsed();
     let now = Instant::now();
     let trace = Tree::new(rows.iter().map(|r| air.leaf(r.as_ref())).collect())?;

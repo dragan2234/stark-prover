@@ -24,7 +24,10 @@ pub trait Air<const W: usize> {
     fn deadline(&self) -> usize {
         0
     }
-    fn extend(&self, d: Domain) -> Result<Vec<Self::Row>>;
+    fn extend(&self, d: Domain) -> Result<Vec<Self::Row>> {
+        Ok(self.extend_timed(d)?.0)
+    }
+    fn extend_timed(&self, d: Domain) -> Result<(Vec<Self::Row>, std::time::Duration)>;
     fn leaf(&self, r: &[F]) -> [F; W];
     fn residuals(&self, r: &[F], s: &[F], emit: impl FnMut(Scope, F));
 }
@@ -47,10 +50,14 @@ impl Air<2> for PublicInputs {
             .flat_map(F::to_bytes)
             .collect()
     }
-    fn extend(&self, d: Domain) -> Result<Vec<Self::Row>> {
+    fn extend_timed(&self, d: Domain) -> Result<(Vec<Self::Row>, std::time::Duration)> {
         let t = FibonacciTrace::generate(self.initial[0], self.initial[1], self.length)?;
         t.validate(self)?;
-        Ok(crate::domain::trace_lde(d, t.columns(), crate::fft::DEFAULT_FFT).0)
+        let now = std::time::Instant::now();
+        Ok((
+            crate::domain::trace_lde(d, t.columns(), crate::fft::DEFAULT_FFT).0,
+            now.elapsed(),
+        ))
     }
     fn leaf(&self, r: &[F]) -> [F; 2] {
         [r[0], r[1]]

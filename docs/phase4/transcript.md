@@ -39,3 +39,26 @@ Test vector for fib, version 2, statement event 0 with ASCII abc, fold 0:
 1. The source range is not divisible by p.
 2. Different rounds have distinct input frames even for identical payloads.
 3. No. Uniformity in the analysis requires a hash model.
+
+## Replay checklist
+
+For the exact schedule see [start, prove and verify](../../crates/core/src/experimental.rs)
+and [the challenge wrapper](../../crates/core/src/challenge.rs). The event labels
+below are literal ASCII. Ordinals start at zero.
+
+| Event | Ordinal | Payload or draw |
+|---|---|---|
+| parameters, statement, trace | 0 each | settings, statement, root |
+| air, shift | constraint index | two draws per residual even for unused shifts |
+| composition | 0 | root |
+| column | packed column index | one draw per column |
+| outside, claim, mask | 0 each, only protocol 3 | draw until non-base, absorb value, draw |
+| fold | round | draw before folding |
+| layer | round | next root unless terminal |
+| terminal | 0 | low coefficients first, no padding beyond the degree budget |
+| query | sample number | domain size then masked draw |
+
+Fibonacci quotients are ordered as the two transitions, two initial then two
+final conditions. VM follows [identities](../../crates/vm/src/polynomial.rs).
+The program encoding is [shared with v1](../vm/proving.md). VM projections
+use the packed scalar prefix, registers, opcodes, destinations and fetch bits.

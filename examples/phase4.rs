@@ -46,8 +46,14 @@ fn run() {
         let bytes = match (kind.as_str(), mode.as_str()) {
             ("fib", "legacy") => {
                 let trace = FibonacciTrace::generate(F::ONE, F::ONE, n).unwrap();
+                let trace_elapsed = now.elapsed();
                 let (proof, s) = prove_timed(&trace, &fib, &c).unwrap();
-                t.trace_lde = s.lde;
+                t.trace_lde = trace_elapsed + s.lde;
+                t.lde = s.lde;
+                let depth = (n * c.blowup).ilog2() as usize;
+                let path_layers = (c.final_size.ilog2() as usize + 1..depth).sum::<usize>();
+                t.hashes =
+                    c.queries * ((if kind == "vm" { 8 } else { 5 }) * depth + 2 * path_layers);
                 t.composition = s.composition;
                 t.commit = s.trace_tree + s.composition_tree;
                 t.fri = s.fri;
@@ -59,6 +65,11 @@ fn run() {
             ("vm", "legacy") => {
                 let (proof, s) = vm_prove_timed(&program, &p, &c).unwrap();
                 t.trace_lde = s.trace + s.lde;
+                t.lde = s.lde;
+                let depth = (n * c.blowup).ilog2() as usize;
+                let path_layers = (c.final_size.ilog2() as usize + 1..depth).sum::<usize>();
+                t.hashes =
+                    c.queries * ((if kind == "vm" { 8 } else { 5 }) * depth + 2 * path_layers);
                 t.composition = s.composition;
                 t.commit = s.commitments;
                 t.fri = s.fri;
@@ -91,7 +102,8 @@ fn run() {
         .unwrap();
         let verify = check.elapsed();
         println!(
-            "{kind},{n},{mode},{rep},{},{},{},{},{:.2},{},{},{},{},{},{}",
+            "{kind},{n},{mode},{rep},{},{},{},{},{},{:.2},{},{},{},{},{},{}",
+            t.lde.as_nanos(),
             prove.as_nanos(),
             verify.as_nanos(),
             bytes.len(),

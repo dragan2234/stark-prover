@@ -6,7 +6,7 @@ import sys
 kind, powers, modes, pairs, repeats = sys.argv[1:]
 assert sys.platform == "darwin"
 names = modes.split(",")
-print("pair,order,kind,n,mode,rep,prove_ns,verify_ns,bytes,hashes,units_s,trace_lde_ns,composition_ns,commit_ns,fri_ns,fold_ns,encode_ns,rss_bytes", flush=True)
+print("pair,order,kind,n,mode,rep,lde_ns,prove_ns,verify_ns,bytes,hashes,units_s,trace_lde_ns,composition_ns,commit_ns,fri_ns,fold_ns,encode_ns,rss_bytes", flush=True)
 
 
 def swapouts():

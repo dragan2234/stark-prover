@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" font-family="Helvetica,Arial,sans-serif" role="img">
+<title>Fibonacci · verification time (ms)</title><rect width="920" height="470" fill="#fbfcfe"/>
+<text x="34" y="39" fill="#10293d" text-anchor="start" font-size="26">Fibonacci · verification time (ms)</text>
+<text x="34" y="66" fill="#10293d" text-anchor="start" font-size="15">M1 Pro · one thread · first proof · median of ten observations</text>
+<text x="110" y="101" fill="#506582" text-anchor="start" font-size="17">● legacy</text>
+<text x="295" y="101" fill="#146da1" text-anchor="start" font-size="17">● ext</text>
+<text x="480" y="101" fill="#087865" text-anchor="start" font-size="17">● extmp</text>
+<text x="665" y="101" fill="#be5b23" text-anchor="start" font-size="17">● deep</text>
+<path d="M100 391.0 H870" stroke="#dae3ec"/>
+<text x="89" y="396.0" fill="#10293d" text-anchor="end" font-size="14">0</text>
+<path d="M100 339.0 H870" stroke="#dae3ec"/>
+<text x="89" y="344.0" fill="#10293d" text-anchor="end" font-size="14">0.8</text>
+<path d="M100 287.0 H870" stroke="#dae3ec"/>
+<text x="89" y="292.0" fill="#10293d" text-anchor="end" font-size="14">1.6</text>
+<path d="M100 235.0 H870" stroke="#dae3ec"/>
+<text x="89" y="240.0" fill="#10293d" text-anchor="end" font-size="14">2.4</text>
+<path d="M100 183.0 H870" stroke="#dae3ec"/>
+<text x="89" y="188.0" fill="#10293d" text-anchor="end" font-size="14">3.2</text>
+<path d="M100 131.0 H870" stroke="#dae3ec"/>
+<text x="89" y="136.0" fill="#10293d" text-anchor="end" font-size="14">4</text>
+<text x="110.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">4,096</text>
+<text x="482.5" y="418" fill="#10293d" text-anchor="middle" font-size="15">65,536</text>
+<text x="668.75" y="418" fill="#10293d" text-anchor="middle" font-size="15">262,144</text>
+<text x="855.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">1,048,576</text>
+<text x="480" y="451" fill="#10293d" text-anchor="middle" font-size="16">Trace rows (log scale)</text>
+<polyline points="110.0,296.32 482.5,241.36 668.75,203.55 855.0,171.84" fill="none" stroke="#506582" stroke-width="3"/>
+<circle cx="110.0" cy="296.32" r="5" fill="#506582"><title>legacy 1.457</title></circle>
+<circle cx="482.5" cy="241.36" r="5" fill="#506582"><title>legacy 2.302</title></circle>
+<circle cx="668.75" cy="203.55" r="5" fill="#506582"><title>legacy 2.884</title></circle>
+<circle cx="855.0" cy="171.84" r="5" fill="#506582"><title>legacy 3.372</title></circle>
+<polyline points="110.0,291.31 482.5,236.5 668.75,199.95 855.0,169.01" fill="none" stroke="#146da1" stroke-width="5"/>
+<circle cx="110.0" cy="291.31" r="7" fill="#146da1"><title>ext 1.534</title></circle>
+<circle cx="482.5" cy="236.5" r="7" fill="#146da1"><title>ext 2.377</title></circle>
+<circle cx="668.75" cy="199.95" r="7" fill="#146da1"><title>ext 2.939</title></circle>
+<circle cx="855.0" cy="169.01" r="7" fill="#146da1"><title>ext 3.415</title></circle>
+<polyline points="110.0,323.55 482.5,280.38 668.75,247.17 855.0,222.19" fill="none" stroke="#087865" stroke-width="2.5"/>
+<circle cx="110.0" cy="323.55" r="4" fill="#087865"><title>extmp 1.038</title></circle>
+<circle cx="482.5" cy="280.38" r="4" fill="#087865"><title>extmp 1.702</title></circle>
+<circle cx="668.75" cy="247.17" r="4" fill="#087865"><title>extmp 2.213</title></circle>
+<circle cx="855.0" cy="222.19" r="4" fill="#087865"><title>extmp 2.597</title></circle>
+<polyline points="110.0,290.13 482.5,231.35 668.75,199.88 855.0,165.9" fill="none" stroke="#be5b23" stroke-width="1.75"/>
+<circle cx="110.0" cy="290.13" r="2.75" fill="#be5b23"><title>deep 1.552</title></circle>
+<circle cx="482.5" cy="231.35" r="2.75" fill="#be5b23"><title>deep 2.456</title></circle>
+<circle cx="668.75" cy="199.88" r="2.75" fill="#be5b23"><title>deep 2.940</title></circle>
+<circle cx="855.0" cy="165.9" r="2.75" fill="#be5b23"><title>deep 3.463</title></circle>
+</svg>

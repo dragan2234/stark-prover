@@ -164,14 +164,15 @@ impl stark_core::quartic::Air<16> for CpuAir<'_> {
         );
         bytes
     }
-    fn extend(&self, d: Domain) -> Result<Vec<Vec<F>>> {
+    fn extend_timed(&self, d: Domain) -> Result<(Vec<Self::Row>, std::time::Duration)> {
         let t = Trace::generate(self.program, self.initial, self.limit)
             .map_err(|_| "execution failed")?;
         if t.rows.len() != self.height() || t.rows[self.height() - 1].clock != F::new(self.limit) {
             return Err("wrong execution length");
         }
         self.check(&t).map_err(|_| "invalid CPU witness")?;
-        extend(&t, d)
+        let now = std::time::Instant::now();
+        Ok((extend(&t, d)?, now.elapsed()))
     }
     fn leaf(&self, r: &[F]) -> [F; 16] {
         super::proving::digest(r)

@@ -2,11 +2,11 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[39 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md)
+[47 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program.
 
-> **Educational research.** The protocols reveal witness evaluations. There is no zero-knowledge masking, extension-field challenge implementation, formal soundness analysis or independent cryptographic audit.
+> **Educational research.** The protocols reveal witness evaluations. There is no zero-knowledge masking, complete soundness proof or independent cryptographic audit. The experimental quartic protocols have no certified bit-security level.
 
 ## Quick start
 
@@ -36,6 +36,18 @@ loop:
     JNZ R2, loop
 HALT
 ```
+
+## Experimental quartic protocols
+
+The legacy CLI and proof APIs still use v1. The separate `stark4` executable takes the full public statement and requires an explicit mode. `ext` uses quartic challenges and FRI. `extmp` authenticates the same values with shared Merkle paths. `deep` and `deepmp` add one out-of-domain claim before FRI.
+
+```sh
+cargo build --release --bin stark4
+target/release/stark4 prove extmp target/fib4.bin fib 8 1 1 21 34
+target/release/stark4 verify extmp target/fib4.bin fib 8 1 1 21 34
+```
+
+See [VM and Fibonacci commands](docs/phase4/reproduction.md), [soundness assumptions](docs/phase4/soundness-analysis.md) and [performance tables](docs/phase-4-performance-summary.md). The original pipeline diagram below describes VM v1.
 
 ## Cargo workspace
 
@@ -300,13 +312,26 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 |---|---|
 | [039 · Cargo workspace modularization](docs/experiments/039-workspace-modularization.md) | Crate boundaries, proof compatibility and paired regression checks |
 
+### Phase 4 · Experimental protocol research
+
+| Study | Scope |
+|---|---|
+| [040 · Quartic field](docs/experiments/040-extension-fields.md) | Frobenius and norm inversion |
+| [041 · Transcript](docs/experiments/041-transcript.md) | Framing and canonical sampling |
+| [042 · Composition](docs/experiments/042-composition.md) | Degree-adjusted extension weights |
+| [043 · Extension FRI](docs/experiments/043-extension-fri.md) | Mixed trace and composition test |
+| [044 · Soundness](docs/experiments/044-soundness.md) | Conditional bounds and unresolved assumptions |
+| [045 · DEEP preconditioning](docs/experiments/045-deep.md) | One off-domain quotient |
+| [046 · Multiproofs](docs/experiments/046-multiproofs.md) | Canonical authentication frontiers |
+| [047 · Final comparison](docs/experiments/047-benchmarks.md) | Serial and accelerated measurements |
+
 ## Current limitations
 
 This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
 ## Future research
 
-Measure wide-row hashing and tree construction separately, compare alternative program binding strategies and evaluate specialized constraints on more workloads. Extension-field challenges and zero-knowledge masking require separate protocol work.
+Measure wide-row hashing and tree construction separately, compare alternative program binding strategies and evaluate specialized constraints on more workloads. A joint proximity analysis and zero-knowledge masking remain open.
 
 ## References
 

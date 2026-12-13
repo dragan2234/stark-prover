@@ -122,3 +122,62 @@ fn same_queries_and_roots() {
         verify(&p, c, mp, &b).unwrap();
     }
 }
+
+#[test]
+fn binding_and_canonical_terminal() {
+    let c = StarkConfig::default();
+    let p = FibonacciTrace::generate(F::ONE, F::ONE, 8)
+        .unwrap()
+        .public_inputs();
+    let a: Program = "JMP 2\nNOP\nHALT".parse().unwrap();
+    let b: Program = "JMP 2\nHALT\nHALT".parse().unwrap();
+    let statement = CpuAir {
+        program: &a,
+        initial: [F::ZERO; 8],
+        final_registers: [F::ZERO; 8],
+        limit: 2,
+    };
+    for &mode in MODES {
+        let (mut proof, _) = prove(&p, c, mode).unwrap();
+        let other = StarkConfig {
+            max_domain: 1 << 21,
+            ..c
+        };
+        assert!(verify(&p, other, mode, &proof).is_err());
+        // One fold. The terminal starts after the two roots and optional claim.
+        let offset = 72
+            + if matches!(mode, Mode::Deep | Mode::Deepmp) {
+                16
+            } else {
+                0
+            };
+        proof[offset..offset + 4].copy_from_slice(&stark_prover::MODULUS.to_le_bytes());
+        assert!(verify(&p, c, mode, &proof).is_err());
+        let (proof, _) = prove(&statement, c, mode).unwrap();
+        let changed = CpuAir {
+            program: &b,
+            ..statement
+        };
+        assert!(verify(&changed, c, mode, &proof).is_err());
+        assert!(verify(&p, c, mode, &proof).is_err());
+    }
+}
+
+#[cfg(feature = "parallel")]
+#[test]
+fn quartic_pool_bytes() {
+    let c = StarkConfig::default();
+    let p = FibonacciTrace::generate(F::ONE, F::ONE, 4096)
+        .unwrap()
+        .public_inputs();
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(2)
+        .build()
+        .unwrap();
+    for &mode in &[Mode::Extmp, Mode::Deepmp] {
+        let (serial, _) = prove(&p, c, mode).unwrap();
+        let (parallel, _) = pool.install(|| prove(&p, c, mode)).unwrap();
+        assert_eq!(serial, parallel);
+        verify(&p, c, mode, &parallel).unwrap();
+    }
+}

@@ -130,3 +130,96 @@ mask can map an invalid exact instance into the code by the two-mask
 subtraction argument. Add 1/Q to the interactive full-consistency term.
 The failure-fraction limitation remains. No DEEP proximity theorem is
 imported and there is no demonstrated bit gain.
+
+## A conservative distance argument for the measured schedules
+
+This is a separate elementary derivation for the interactive model above,
+included to expose the losses in moving from proximity to a statement.
+It is deliberately weaker than the proximity results one might hope to use.
+It has not received independent review. It needs b>2. Write w for the trace
+width and use relative Hamming distances. Set
+
+    ρ = 1/b,  t = (1−2ρ)/(4(w+1)),  η = (w+1)t,
+    s = t for protocol 2 or t/2 for protocol 3,
+    ε = s/(10r),  δ = 9ε.
+
+Here a passing *position* requires all its local checks to pass. This
+includes the sampled AIR equality, both initial signs and every later
+fold. We bound the probability that a false claim has at most δ failing
+positions, then apply the exact independent query calculation.
+
+### Decoding several tables
+
+For fixed trace and C, consider the set of projection vectors making
+the mixed word t-close to some degree-below-n polynomial. If the set
+does not affinely span the w-dimensional space, it lies in an affine
+hyperplane and the probability of such a draw is at most 1/Q.
+Otherwise choose w+1 affinely independent good vectors. Their polynomials
+simultaneously agree with the corresponding mixtures except on a union
+of at most ηm points. Inverting the matrix whose rows are (1, vector)
+recovers polynomials for C and all columns on this same good set.
+
+Each trace polynomial is uniquely determined by the trace **before**
+composition weights are drawn, whenever such a decoding exists. Indeed
+2η < 1−ρ, so distinct nearby codewords would contradict minimum distance.
+The trace coefficients are base-field elements because any n agreeing
+base points determine them. Conditioning on the existence of the later
+mixtures could bias the weights. Instead define the trace decoder from
+the first commitment alone, and bound cancellation for that fixed output.
+
+For a false statement the decoded trace violates a relation. Except with
+probability 1/Q the cleared numerator test above gives a nonzero polynomial.
+On all but at most 2ηm positions, decoded C and both trace rows match
+the tables (the shift permutes positions). At most 2n−1 remaining
+positions can satisfy the polynomial equality. Thus the failing fraction
+is at least 1−2η−(2n−1)/m > δ. Consequently, outside the two exceptional
+events, either more than δ positions fail or the mixed word is farther
+than t.
+
+For protocol 3, if two distinct masks give s-close words, subtract their
+polynomials and divide by the mask difference to recover a polynomial
+for D. Subtract the corresponding constant multiple of D to recover one
+for XD. Both match off a common exceptional set of fraction at most 2s.
+The identity XD holds as polynomials since the difference has degree at
+most n and agreement exceeds n points. Thus D has degree ≤n−2 and
+v+(X−z)D is t-close to the mixed word. This contradicts distance above t.
+Charge at most another 1/Q for the single possible good mask.
+
+### Tracking distances through adaptive folds
+
+At a round with input farther than a, where ε < a ≤ s, consider challenges
+whose **true fold** is within a−ε of a codeword. Suppose there are L≥2.
+Pick two of the corresponding nearby polynomials. Interpolating them
+affinely in β gives A+βB, both coefficients polynomials within the next
+degree budget. Every other nearby polynomial must equal this prediction:
+the three good sets overlap on fraction at least 1−3(a−ε)>ρ, and the
+true folds depend affinely on β. This proves equality by the root bound.
+
+At a squared position where the even/odd values of the input differ as
+a pair from (A,B), at most one of the L challenges can agree. The fraction
+of such positions is greater than a, since otherwise A(X²)+XB(X²) would
+approximate the input within a. Counting disagreements in the L folds
+therefore gives a(L−1) < L(a−ε), hence L < a/ε ≤ 10r. The conditional
+probability of an exceptional draw is at most 10r/Q. The same bound covers
+L≤1. This reasoning fixes the incoming table before β and makes no
+assumption about how the next table is chosen.
+
+If at most δ original positions fail globally, each committed next word
+(or terminal polynomial evaluation) differs from its true fold on at most
+fraction δ. Indeed the index map to every squared domain is uniform.
+Outside exceptional draws the distance remains strictly above
+a−ε−δ by the triangle inequality. Start at s and decrease a by ε+δ
+per round. After r rounds the distance would be strictly positive, yet
+the terminal polynomial is a codeword. Taking the union bound gives
+
+    Pr[false acceptance] ≤ min(1, (2 + I_deep + 10r²)/Q + (1−δ)^q).
+
+This bound concerns one ideal interaction with binding oracles. At b=4,
+n=4096, r=10 and q=32, protocol 2 gives δ=0.00375 for width 2 and
+about 0.000256 for width 43. The query terms are about 0.887 and 0.992.
+These weak upper bounds do not estimate attack cost. They identify
+the width loss from the union of decoding sets and the round loss from
+adding local distances. Improving these two steps would be more useful
+than increasing the field size alone. At b=2 use the earlier weak bound.
+
+The [distance calculator](../../scripts/phase4/distance.py) reproduces the [numerical grid](../results/phase4/047-distance.csv).
