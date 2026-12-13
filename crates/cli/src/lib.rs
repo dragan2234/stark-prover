@@ -92,3 +92,57 @@ pub fn run() -> Result<()> {
     }
     Ok(())
 }
+
+/// Experimental CLI always takes the complete public statement from the caller.
+pub fn phase4() -> Result<()> {
+    use stark_core::{
+        PublicInputs,
+        experimental::{Mode, prove, verify},
+        quartic::Air,
+    };
+    fn process<const W: usize>(
+        air: &impl Air<W>,
+        action: &str,
+        mode: Mode,
+        file: &str,
+    ) -> Result<()> {
+        let c = StarkConfig::default();
+        match action {
+            "prove" => fs::write(file, prove(air, c, mode)?.0)?,
+            "verify" => {
+                let mut bytes = vec![];
+                fs::File::open(file)?
+                    .take(32 << 20)
+                    .read_to_end(&mut bytes)?;
+                verify(air, c, mode, &bytes)?;
+                println!("verified");
+            }
+            _ => return Err("expected prove or verify".into()),
+        }
+        Ok(())
+    }
+    let args: Vec<_> = env::args().skip(1).collect();
+    match args.as_slice() {
+        [cmd, m, file, kind, n, a, b, x, y] if kind == "fib" => {
+            let p = PublicInputs {
+                length: n.parse()?,
+                initial: [field(a)?, field(b)?],
+                final_state: [field(x)?, field(y)?],
+            };
+            process(&p, cmd, Mode::parse(m)?, file)
+        }
+        [cmd, m, file, kind, source, steps, initial, outputs] if kind == "vm" => {
+            let program = fs::read_to_string(source)?.parse()?;
+            let air = CpuAir {
+                program: &program,
+                initial: registers(initial)?,
+                final_registers: registers(outputs)?,
+                limit: steps.parse()?,
+            };
+            process(&air, cmd, Mode::parse(m)?, file)
+        }
+        _ => Err(
+            "stark4 prove|verify MODE FILE (fib N A B X Y | vm SOURCE STEPS INPUTS OUTPUTS)".into(),
+        ),
+    }
+}

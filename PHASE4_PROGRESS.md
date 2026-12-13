@@ -7,3 +7,5 @@ Base 26f4956, nine packages. Workspace PR #4 is separate. See the [plan](docs/ph
 - [041](docs/experiments/041-transcript.md) Versioned framed draws. Pinned vector and legacy replay passed. No timing claim or random-oracle proof.
 
 - [042](docs/experiments/042-composition.md) Coefficient checks passed for both AIRs. Quartic batching helps but costs more than legacy. Small 4096-row sample.
+
+- [043](docs/experiments/043-extension-fri.md) Ext passes coefficient, CLI and both AIR checks. Warm pilot 18.224/67.299 ms at 4096 rows. No security estimate.
