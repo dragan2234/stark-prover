@@ -14,6 +14,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 74efa2d 020 1 MiB streaming accepted, 209.276 ms and 142.49 MiB. Next profile 021 FRI rounds, thresholds and triple packets.
 
+- c4820f1 021 c4820f1 isolated timing rerun after mixed stderr. Retain 020, thresholds and triple packing inconclusive. Next 022 versioned AIR using pair segments, lifted quotient checks and FRI.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
