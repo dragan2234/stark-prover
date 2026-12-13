@@ -72,3 +72,36 @@ impl Instruction {
         }
     }
 }
+
+pub(super) struct Decoded {
+    pub op: Opcode,
+    pub dst: Option<Register>,
+    pub a: Operand,
+    pub b: Operand,
+    pub target: usize,
+}
+impl Instruction {
+    pub(super) fn decode(self) -> Decoded {
+        use Operand::{Imm, Reg};
+        let zero = Imm(F::ZERO);
+        let (op, dst, a, b) = match self {
+            Self::Nop => (Opcode::Nop, None, zero, zero),
+            Self::Set(d, k) => (Opcode::Set, Some(d), Imm(k), zero),
+            Self::Mov(d, x) => (Opcode::Mov, Some(d), Reg(x), zero),
+            Self::Add(d, x, y) => (Opcode::Add, Some(d), Reg(x), y),
+            Self::Sub(d, x, y) => (Opcode::Sub, Some(d), Reg(x), y),
+            Self::Mul(d, x, y) => (Opcode::Mul, Some(d), Reg(x), y),
+            Self::Jmp(_) => (Opcode::Jmp, None, zero, zero),
+            Self::Jz(x, _) => (Opcode::Jz, None, Reg(x), zero),
+            Self::Jnz(x, _) => (Opcode::Jnz, None, Reg(x), zero),
+            Self::Halt => (Opcode::Halt, None, zero, zero),
+        };
+        Decoded {
+            op,
+            dst,
+            a,
+            b,
+            target: self.target().unwrap_or(0),
+        }
+    }
+}

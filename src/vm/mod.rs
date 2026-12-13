@@ -35,3 +35,6 @@ impl std::error::Error for Error {}
 
 mod interpreter;
 pub use interpreter::Interpreter;
+
+mod trace;
+pub use trace::{Row, Trace};

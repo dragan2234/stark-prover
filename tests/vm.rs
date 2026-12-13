@@ -77,3 +77,21 @@ fn limits_are_atomic() {
     assert_eq!(vm.step(), Err(Error::InvalidPc(1)));
     assert_eq!(vm.state(), before);
 }
+
+use stark_prover::vm::{Opcode, Row, Trace};
+#[test]
+fn padding_and_trace() {
+    let p: Program = "SET R2, 3\nHALT".parse().unwrap();
+    let t = Trace::generate(&p, ZERO, 2).unwrap();
+    assert_eq!(t.rows.len(), 4);
+    assert_eq!(Row::width(&p), 39);
+    assert_eq!(t.rows[0].dst[2], F::ONE);
+    assert_eq!(t.rows[1].ops[Opcode::Halt as usize], F::ONE);
+    assert_eq!(t.rows[1].registers[2], F::new(3));
+    assert_eq!(t.rows[1].halted, F::ZERO);
+    assert_eq!(t.rows[2].clock, F::new(2));
+    assert_eq!(t.rows[2].halted, F::ONE);
+    assert_eq!(t.rows[2], t.rows[3]);
+    assert!(t.to_string().contains("SET R2 3 0 3"));
+    assert_eq!(Trace::generate(&p, ZERO, 1), Err(Error::StepLimit));
+}
