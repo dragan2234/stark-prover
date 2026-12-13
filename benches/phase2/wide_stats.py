@@ -78,5 +78,5 @@ def summarize(name):
                 )
 
 
-for name in ["022-check", "023-pilot", "023-layout", "023-pairs"]:
+for name in ["022-check", "023-pilot", "023-layout", "023-pairs", "023-confirm"]:
     summarize(name)
