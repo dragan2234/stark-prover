@@ -11,3 +11,5 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 ## Phase 5B · Local review and formalization
 
 - [051](docs/experiments/051-independent-review.md) Reconstructed R1–R8 from fa66ac7. Conditional result retained. Clarified the version 3 mask exception and odd characteristic. AI-assisted, no external review.
+
+- [052](docs/experiments/052-lean-formalization.md) Lean 4.19.0 and Mathlib v4.19.0. All nine pilot items checked in ten theorems, including the rational fraction. Lake build and separate Lean source check passed. Standard axioms only. Eight main interactive work packages remain outside the pilot. [Guide](docs/phase5/lean-learning-guide.md) · [Reproduction](formal/README.md).

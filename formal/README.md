@@ -1,0 +1,32 @@
+# Lean pilot for the Phase 5A argument
+
+This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) keeps the ten short proofs in dependency order in one namespace. See the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
+
+## Reproduce
+
+Use Lean 4.19.0 through elan with the checked-in lean-toolchain or put the matching release bin directory on PATH. The [lockfile](lake-manifest.json) pins Mathlib v4.19.0 at c44e0c8ee63ca166450922a373c7409c5d26b00b and its transitive dependencies. Run from the repository root in a POSIX shell. A fresh checkout needs network access for dependencies.
+
+```sh
+cd formal
+lean --version
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake build cache
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get \
+  Mathlib.Algebra.Polynomial.Roots Mathlib.Data.Fintype.BigOperators \
+  Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs
+lake build
+lake env lean Stark.lean
+```
+
+The interpreter command avoids executing the compiled cache helper, which macOS rejected on the test machine. The final command rechecks the source and prints the axiom list even on a warm build. With dependencies already cached, only the last two commands are needed. Keep .lake/ untracked.
+
+For the local Apple Silicon toolchain installed during 052, use this from the repository root before entering formal/ if Lean is absent from PATH.
+
+```sh
+export PATH="$PWD/target/lean5b/lean-4.19.0-darwin_aarch64/bin:$PATH"
+export XDG_CACHE_HOME="$PWD/target/lean5b/cache"
+export LEAN_NUM_THREADS=3
+```
+
+## Reading the proof
+
+Lean checks a proposition by checking a term of that type. Mathlib supplies finite sets, polynomial roots, finite function spaces and arithmetic. The proofs use ordinary tactic scripts and the kernel checks the resulting terms. The finite domain is represented by a finite type for counting and by a finite set of field elements for polynomial evaluation. Neither representation includes a claim about the Rust code. The system has no formalized transcript, prover strategy, commitment assumptions or complete STARK soundness theorem.
