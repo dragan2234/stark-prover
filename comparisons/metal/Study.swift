@@ -16,6 +16,15 @@ for name in ["product","fold","permute","stage","leaves","parents","checkpoints"
 }
 let setup = now()-start
 let input = FileHandle.standardInput
+let reuse = env["P2_REUSE"] == "1"
+var sourcePool: MTLBuffer?
+var resultPool: MTLBuffer?
+func buffer(_ pool: inout MTLBuffer?, _ size: Int) -> MTLBuffer {
+    if let old = pool, old.length >= size { return old }
+    let new = device.makeBuffer(length:size, options:.storageModeShared)!
+    if reuse { pool = new }
+    return new
+}
 func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
     precondition((0...3).contains(op) && (1...3).contains(width))
     precondition(n >= 2 && n <= 4194304 && n.nonzeroBitCount == 1)
@@ -26,8 +35,15 @@ func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
     let data = input.readData(ofLength: words*4)
     precondition(data.count == words*4)
     let t = now()
-    let a = data.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: data.count, options:.storageModeShared)! }
-    let b = device.makeBuffer(length: op == 3 ? (2*(n/factor)-1)*32 : n*4, options:.storageModeShared)!
+    let a: MTLBuffer
+    if reuse {
+        a = buffer(&sourcePool, words*4)
+        data.copyBytes(to:a.contents().assumingMemoryBound(to:UInt8.self),count:words*4)
+    } else {
+        a = data.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: data.count, options:.storageModeShared)! }
+    }
+    let logical = op == 3 ? (2*(n/factor)-1)*32 : n*4
+    let b = buffer(&resultPool, logical)
     let allocated = now()
     let cmd = queue.makeCommandBuffer()!
     let enc = cmd.makeComputeCommandEncoder()!
@@ -67,13 +83,13 @@ func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
     let stats = [setup,allocated-t,encoded-allocated,end-encoded,UInt64(max(0,cmd.gpuEndTime-cmd.gpuStartTime)*1e9),UInt64(a.length+b.length)]
     let out = FileHandle.standardOutput
     out.write(stats.withUnsafeBytes { Data($0) })
-    out.write(Data(bytesNoCopy:b.contents().advanced(by:offset),count:b.length-offset,deallocator:.none))
+    out.write(Data(bytesNoCopy:b.contents().advanced(by:offset),count:logical-offset,deallocator:.none))
     withExtendedLifetime(b) {}
     if env["P2_METRICS"] != nil {
         let written=now()
         var usage=rusage()
         getrusage(RUSAGE_SELF,&usage)
-        let stat=[n,width,block,factor,dispatches,factor==1 ? 0 : kernels["checkpoints"]!.staticThreadgroupMemoryLength,words*4,b.length,b.length-offset,usage.ru_maxrss]
+        let stat=[n,width,block,factor,dispatches,factor==1 ? 0 : kernels["checkpoints"]!.staticThreadgroupMemoryLength,words*4,logical,logical-offset,usage.ru_maxrss]
         let counters=stat.map(String.init)+stats.map(String.init)+[String(t-beforeRead),String(written-end)]
         FileHandle.standardError.write(Data(("TREE,"+counters.joined(separator:",")+"\n").utf8))
     }
