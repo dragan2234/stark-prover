@@ -329,7 +329,19 @@ mod tests {
             c = c.add(&p.mul(&P::new(weight)).unwrap());
         }
         assert!(c.degree() <= Some(7));
+        use crate::{BabyBearExt4 as E, challenge::Challenges, quartic::Weights};
+        let weights = Weights::draw(&mut Challenges::new(b"fib", 2), 6);
         let row = |x| [a.evaluate(x), b.evaluate(x)];
+        let rows: Vec<_> = d.points().map(row).collect();
+        let values = weights.evaluate(&public, d, &rows, true).unwrap();
+        assert_eq!(values, weights.evaluate(&public, d, &rows, false).unwrap());
+        for (v, x) in values.iter().zip(d.points()) {
+            let mut expected = E::ZERO;
+            for (i, (poly, [u, v])) in q.iter().zip(&weights.0).enumerate() {
+                expected += (*u + *v * if i < 2 { x.pow(7) } else { x }) * poly.evaluate(x);
+            }
+            assert_eq!(*v, expected);
+        }
         for x in d.points() {
             let next = row(x * h.generator());
             assert_eq!(

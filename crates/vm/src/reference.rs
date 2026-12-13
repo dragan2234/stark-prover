@@ -119,6 +119,18 @@ fn polynomial_identities() {
             },
             [7; 32],
         );
+        use stark_core::{BabyBearExt4 as E, challenge::Challenges, quartic::Weights};
+        let weights = Weights::draw(&mut Challenges::new(b"vm", 2), polys.len());
+        let ext = weights.evaluate(&air, d, &extended, true).unwrap();
+        assert_eq!(ext, weights.evaluate(&air, d, &extended, false).unwrap());
+        for (v, x) in ext.iter().zip(d.points()) {
+            let mut expected = E::ZERO;
+            for (((scope, _), q), [a, b]) in polys.iter().zip(&quotients).zip(&weights.0) {
+                expected +=
+                    (*a + *b * if *scope == Scope::Step { F::ZERO } else { x }) * q.evaluate(x);
+            }
+            assert_eq!(*v, expected);
+        }
         let mut combined = Polynomial::new(vec![]);
         for (((scope, _), q), &[a, b]) in polys.iter().zip(&quotients).zip(&ch.weights) {
             let multiplier = if *scope == Scope::Step {
