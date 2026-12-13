@@ -1,70 +1,95 @@
 # STARK Prover
 
-A STARK prover and verifier built from scratch in Rust, with a reproducible performance study on Apple Silicon.
+A STARK prover and verifier built from scratch in Rust, exploring high-performance proving, adaptive Merkle commitments and GPU acceleration on Apple Silicon.
 
-[Research report](docs/research-findings.md) · [14 experiments](#experiment-index) · [Raw measurements](docs/results/) · [Reproduction guide](docs/reproduction.md)
+[25 experiments](#experiment-index) · [Phase 1 report](docs/research-findings.md) · [Phase 2 report](docs/phase-2-research-findings.md) · [Raw data](docs/results/phase2/) · [Reproduction](docs/phase-2-reproduction.md)
 
-## Key findings
+The project asks how much proving time and memory can be saved while keeping a small, inspectable protocol and byte-identical proofs. Phase 1 built the Fibonacci prover and compared serial, multicore and Metal implementations. Phase 2 studied which Merkle levels to keep, how to avoid unnecessary memory transfers and when GPU execution pays off. A separate research protocol tests wider computations.
 
-**327.237 ms to prove 1,048,576 Fibonacci rows** on an Apple M1 Pro with eight CPU workers and Metal commitments. The hybrid verified in **3.063 ms** and processed **3.20 million rows/s**. Its **19.20×** speedup over the original serial prover combines algorithmic improvements, multicore execution and GPU acceleration.
+> **Research software.** The local protocols use base-field challenges and reveal witness evaluations. They have no zero-knowledge masking, formal soundness analysis or independent cryptographic audit.
 
-The **low-memory serial** backend reached **114.76 MiB** peak RSS. All five retained configurations produced [byte-identical proofs](benches/check-bytes.sh) against the published reference.
+## Performance at one million rows
 
-> This educational implementation has no independent cryptographic audit, formal soundness analysis, extension-field challenges or zero-knowledge masking. Proofs reveal witness evaluations.
+**29.28× cumulative speedup** in the [30-block historical comparison](docs/results/phase2/024-controls.csv). The ratio uses fresh-process medians of 6,520.975 ms for the original serial prover and 222.696 ms for the Phase 2 hybrid. It combines algorithmic changes, multicore execution and GPU acceleration.
 
-## Performance results
+The local timings in this section use 1,048,576 Fibonacci rows over BabyBear, indexed BLAKE3 commitments and an Apple M1 Pro with 16 GB unified memory and 14 GPU cores. [Experiment 024](docs/experiments/024-competitive-benchmarking.md) measured two distinct groups. The competitive group used two sessions of 25 paired blocks with three proofs per process. Cold means the first proof with a fresh helper. It does not imply a cleared OS or shader cache.
 
-[Experiment 013](docs/experiments/013-final-comparison.md) used BabyBear, BLAKE3 and 1,048,576 rows on an M1 Pro with 16 GB unified memory and 14 GPU cores. The table gives medians from [ten measured blocks](docs/results/013-paired.csv) after warmup. Each proof ran in a new process. Execution order reversed between blocks.
+| Implementation | Median proving time | Experiment 024 sample |
+|---|---:|---|
+| Original serial | 6,520.975 ms | Historical · 30 blocks |
+| Experiment 003 | 3,755.966 ms | Historical · 30 blocks |
+| Phase 2 optimized serial | 3,310.155 ms | Historical · 30 blocks |
+| Low-memory serial | 3,374.388 ms | Historical · 30 blocks |
+| Metal hybrid, fresh control | 222.696 ms | Historical · 30 blocks |
+| Compact CPU, eight workers | 560.851 ms | Competitive · first proof |
+| Metal hybrid, cold | **216.061 ms** | Competitive · first proof |
+| Metal hybrid, repeated | **153.830 ms** | Competitive · third proof |
 
-| Implementation | Proving time | Peak RSS |
-|---|---:|---:|
-| Original serial | 6,281.893 ms | 877.29 MiB |
-| Experiment 003 | 3,676.415 ms | 875.38 MiB |
-| Optimized serial | 3,283.049 ms | 879.86 MiB |
-| Low-memory serial | 3,366.788 ms | 114.76 MiB |
-| Compact CPU, 8 workers | 591.009 ms | 207.52 MiB |
-| Metal hybrid, 8 workers | 327.237 ms | 265.36 MiB |
+In a [separate 30-proof process](docs/results/phase2/024-sustain.csv), proofs 3–30 had a median of **169.690 ms**. Across all 30 proofs, total rows divided by summed proving times gave **5.96 million rows/s**. These warm results are excluded from the cumulative speedup.
 
-Proving includes setup and synchronization. Trace generation, serialization and verification are separate. RSS covers the Rust process. The [Metal helper](docs/results/013-paired-profile.csv) had a separate median peak of **159.37 MiB**. Simultaneous unified-memory consumption was not measured.
-
-![Median proof times from 6.282 seconds for the original serial implementation to 0.327 seconds for the hybrid](docs/results/times.svg)
+![Historical medians from 6,521 ms original to 223 ms Phase 2 hybrid](docs/results/phase2/charts/time.svg)
 
 <details>
-<summary>Speedup and CPU thread scaling</summary>
+<summary>Historical speedup and memory charts</summary>
 
-![Median proving time ratios against the original serial implementation](docs/results/speedup.svg)
+![Ratios of original and variant medians, reaching 29.28 times for the hybrid](docs/results/phase2/charts/speedup.svg)
 
-The thread scan measures speedup against each system’s own one-worker run. It uses full tree retention for the local prover. The compact CPU measurements above come from a separate paired comparison.
-
-![Exploratory one-to-eight worker scaling for the local CPU prover and Plonky3](docs/results/threads.svg)
+![Peak host RSS fell to 118.78 MiB for low-memory serial and 142.17 MiB for the fresh hybrid control](docs/results/phase2/charts/memory.svg)
 
 </details>
 
-## Overview
+### Throughput, verification and memory
 
-This project proves a two-register Fibonacci recurrence. The verifier checks the claimed initial and final states without regenerating the trace. The default Rust library depends only on BLAKE3. Optional CPU parallelism uses Rayon.
+| Sample | Rows/s¹ | Median verification | Proof bytes | Median peak RSS |
+|---|---:|---:|---:|---:|
+| Historical · optimized serial | 316,776 | 3.083 ms | 580,008 | 879.86 MiB |
+| Historical · low-memory serial | 310,746 | 3.082 ms | 580,008 | **118.78 MiB** |
+| Competitive · compact CPU, first | 1,869,616 | 3.083 ms | 580,008 | 213.73 MiB |
+| Competitive · hybrid, first | 4,853,152 | 3.102 ms | 580,008 | 144.05 MiB |
+| Competitive · hybrid, third | 6,816,467 | 3.091 ms | 580,008 | 144.05 MiB |
 
-### Research motivation
+¹ Rows divided by median proving time. RSS is the Rust process high-water mark for the entire session. The separate Swift helper and shared Metal allocations have different lifetimes. Adding their peaks would not measure simultaneous unified-memory usage. Fresh hybrid P95 was 249.864 ms in the competitive sample and 862.576 ms in the historical sample. See the [latency distributions and stage breakdown](docs/phase-2-performance-summary.md).
 
-Fibonacci is easy to check independently by fast doubling. Its small constraint system makes it possible to isolate transform, commitment and opening costs while keeping the public statement fixed. These timings describe one workload on one machine.
+## Competitive benchmarking
 
-### Implemented features
+### Fibonacci · 1,048,576 rows, two columns
 
-- BabyBear arithmetic, polynomial interpolation, coset FFTs and low-degree extension (LDE)
-- A two-column algebraic intermediate representation (AIR), Fiat–Shamir transcript and coordinate-wise radix-2 FRI
-- Indexed Merkle openings, deterministic proof encoding and an independent verifier
-- Reference algorithms, optional memory and execution backends, and isolated Plonky3 and Winterfell comparisons
+Across [session A](docs/results/phase2/024-A.csv) and [session B](docs/results/phase2/024-B.csv), the [predeclared comparator](docs/experiments/024-preregistration.md) took the faster of two pinned Plonky3 DFT backends **in each block**. This gives Plonky3 hindsight. Its median was 472.216 ms. The Metal hybrid won **50/50** fresh comparisons and saved a median **53.84%** per pair (95% sign interval **53.35%–55.03%**). **Plonky3 won the CPU-only comparison** with 50/50 wins against our compact CPU.
+
+![First and third proof times for Plonky3 small, standard, local CPU and local hybrid](docs/results/phase2/charts/competitive.svg)
+
+### Wider AIRs · 65,536 rows, 32 columns
+
+**Plonky3 won both wider comparisons.** Each row is the median of [ten paired blocks](docs/results/phase2/024-wide.csv). AIR2 commits each independent pair separately and then commits a projection and quotient. The Plonky3 adapter uses one wider trace matrix with matching endpoint and transition constraints.
+
+| Computation | Local hybrid | Plonky3 small batch |
+|---|---:|---:|
+| Independent Fibonacci pairs | 232.720 ms | **53.725 ms** |
+| Quadratic pairs | 242.697 ms | **55.118 ms** |
+
+The hardware comparison differs from a comparison of proof systems at equal security. Local hybrid proving uses eight CPU workers and Metal commitments. Plonky3 uses eight CPU workers. The [pinned Plonky3 release](https://github.com/Plonky3/Plonky3/tree/fe5e46d755b8a7d9069778361e21b33e5978b377) keeps its high-arity preset unchanged.
+
+| Parameter | Local Fibonacci v1 | Plonky3 |
+|---|---|---|
+| Challenges and transcript | BabyBear base field, tagged BLAKE3 | Quartic extension, Poseidon2 duplex |
+| Commitments | Indexed binary BLAKE3, coordinate FRI | Binary Poseidon2 MMCS, two-adic FRI PCS |
+| Blowup / maximum fold arity | 4 / 2 | 2 / 8 |
+| Queries | 32 | 100 |
+| Grinding bits, batch / commit / query | 0 / 0 / 0 | 10 / 0 / 16 |
+| Median first-proof bytes at 2²⁰ | 580,008 | 242,708 |
+
+The two systems make different security assumptions. The timings do not establish equivalent security or a universal ranking. The [Winterfell comparison](https://github.com/facebook/winterfell/tree/2f78ee9bf667a561bdfcdfa68668d0f9b18b8315) uses Goldilocks, so even the modular statement differs. See [complete results](docs/experiments/024-competitive-benchmarking.md).
 
 ## Quick start
 
 ### Installation
 
-Install [stable Rust and Cargo](https://rustup.rs/). To use the study before it reaches the default branch, check out the research branch.
+Install [stable Rust and Cargo](https://rustup.rs/). The research branch includes both phases.
 
 ~~~sh
 git clone https://github.com/dragan2234/stark-prover.git
 cd stark-prover
-git switch research/apple-silicon-stark-performance
+git switch research/stark-performance-phase-2
 cargo build --release --locked
 cargo run --release --example fibonacci -- --rows 65536
 ~~~
@@ -78,6 +103,7 @@ cargo run --release --example fibonacci -- --rows 8 --save target/fibonacci.bin
 cargo run --release --example fibonacci -- --rows 8 --verify target/fibonacci.bin --initial 1 1 --final 21 34
 cargo run --release --features low-memory --example fibonacci -- --rows 1048576
 cargo run --release --features parallel,compact --example parallel -- 8
+cargo run --release --features research,parallel --example wide -- 4096 8 quad
 ~~~
 
 See the [library example](src/lib.rs) and [CLI](examples/fibonacci.rs) for the Rust API and flags.
@@ -112,65 +138,53 @@ With fixed protocol settings, proving takes $O(N\log N)$ field work and $O(N)$ m
 
 See the [mathematical derivations](docs/mathematics.md), [protocol and wire format](docs/protocol.md) and [architecture](docs/architecture.md).
 
-## Memory-efficient Merkle commitments
+### Supported AIRs
 
-The compact backend keeps the root of each eight-leaf subtree and all levels above it. Low-memory mode uses 256 leaves per subtree. Both reconstruct omitted siblings from the committed rows at query time. [Experiment 007](docs/experiments/007-memory-efficient-proving.md) found little change in serial latency at eight leaves and a 1.69% paired time cost at 256.
+The public API proves the two-register Fibonacci recurrence. The optional [AIR2 framework](src/air2.rs) handles 1–64 independent pairs of one rule, either Fibonacci or the quadratic transition $(a,b) \mapsto (a^2+b,a)$. It uses a separate transcript and typed verifier. See [degree bounds and proof layout](docs/experiments/022-generic-air.md).
 
-![Median Rust process RSS in Experiment 013, excluding the GPU helper](docs/results/rss.svg)
+![At 65,536 rows the local hybrid beats the local CPU at widths 16 and 32 for both recurrences](docs/results/phase2/charts/air.svg)
 
-<details>
-<summary>Time–memory Pareto frontier</summary>
+[Experiment 023](docs/experiments/023-wide-air-scalability.md) compared our two backends in 30 fresh pairs per shape. At width two, CPU execution won the preliminary screen. The width-eight result was inconclusive.
 
-![Experiment 007 measured full retention and checkpoint groups of eight and 256 leaves](docs/results/pareto.svg)
+## Implementation choices
 
-</details>
+- **Arithmetic and LDE.** Montgomery batch inversion and periodic domain powers reduce quotient cost. The iterative in-place FFT uses precomputed twiddles. AArch64 uses Barrett reduction. The research LDE connects inverse DIF and forward DIT through bit-reversed, coset-scaled coefficients to avoid two permutations.
+- **CPU and storage.** Rayon parallelizes work within transcript stages. A tree with $N$ leaves and checkpoint stride $b$ retains $32(2N/b-1)$ digest bytes. Openings reconstruct omitted siblings. Compact and low-memory modes use fixed strides of 8 and 256. The [adaptive policy](docs/experiments/017-adaptive-checkpointing.md) chooses each tree's stride under an estimated host budget using transfer and recomputation costs.
+- **Apple Metal.** An explicitly configured Swift helper receives canonical rows and builds indexed BLAKE3 trees. Four-leaf fusion keeps lower hashes in threadgroup memory. The research configuration reuses pipeline states and shared buffers, streams 1 MiB packets and reads retained digests directly into Rust. Transforms, composition, folding and openings remain on CPU.
+- **Backend choice.** The [experimental selector](benches/phase2/auto.py) interpolates measured costs and caches choices. It runs separately from the default library. The crossover depends on matrix shape, startup state and machine.
 
-## Apple Metal acceleration
+![Cold CPU and hybrid proving times at three trace sizes, with CPU faster at 16,384 rows](docs/results/phase2/charts/crossover.svg)
 
-The [experimental Metal backend](docs/experiments/012-metal-gpu.md) computes indexed BLAKE3 trees and returns checkpoint digests. The CPU handles transforms, composition, folding and openings. A separate Swift process receives witness data. Use only a trusted helper built from this checkout on macOS with Xcode.
+[Experiment 019](docs/experiments/019-backend-autotuning.md) found little separation at 131,072 rows. Recalibrate on other hardware. Maximum fusion, sibling caching, explicit SIMD and specialized FRI packets did not earn a general recommendation. The [prior-work review](docs/experiments/025-research-transfer.md) covers existing subtree cuts, fusion and streaming approaches.
 
-~~~sh
-mkdir -p target
-xcrun swiftc -O comparisons/metal/Study.swift -o target/metal-study
-STARK_METAL_HELPER="$PWD/target/metal-study" cargo run --release --features parallel,compact,metal --example parallel -- 8
-~~~
+## Testing and reproduction
 
-## Competitive benchmarks
-
-[Experiment 013](docs/experiments/013-final-comparison.md) measured the local compact CPU at 591.009 ms and hybrid at 327.237 ms. Plonky3’s high-arity CPU configuration took 512.484 ms with eight workers. Serial Plonky3 took 2,436.561 ms with that preset and 5,999.715 ms with fourfold expansion. Winterfell’s serial run took 3,361.544 ms on a different field.
-
-[Experiment 014](docs/experiments/014-research-opportunities.md) then tested Plonky3’s faster small-batch transform. This [separate confirmation](docs/results/014-confirm.csv) used eight CPU workers in each configuration.
-
-| Implementation | Median proving | Median proof bytes |
-|---|---:|---:|
-| Compact CPU | 603.857 ms | 580,008 |
-| Metal hybrid | 345.031 ms | 580,008 |
-| Plonky3 small-batch CPU | 496.234 ms | 242,708 |
-
-The hybrid beat Plonky3 in **8 of 10** blocks. The two-sided sign test gave **p = 0.1094**, so a repeatable advantage remains statistically inconclusive. Plonky3 won all ten CPU-only comparisons.
-
-Our prover uses base-field challenges, indexed BLAKE3 trees, 4× expansion, binary folds, 32 queries and no grinding. [Plonky3](docs/experiments/004-plonky3-comparison.md) uses quartic extension challenges and a Poseidon2 two-adic FRI polynomial commitment scheme with 100 queries. Its high-arity preset uses 2× expansion, folds up to eight and proof-of-work. Winterfell uses Goldilocks, quadratic extension challenges, BLAKE3, DEEP composition, 50 queries and no grinding. The field changes the Fibonacci values. These comparisons establish no equivalent security level.
-
-## Running benchmarks
+Stable Rust supports portable CPU builds. The full local validation counted **62 all-feature tests** per profile including doctests, and 58 with default features. A configured Metal helper is required for hardware checks.
 
 ~~~sh
-cargo test
-cargo test --release
-cargo bench --bench stark > target/results.csv
+sh benches/phase2/check.sh
+python3 benches/phase2/audit2.py
+python3 benches/phase2/compare.py
+python3 benches/phase2/charts.py
 ~~~
 
-### Reproducing research results
-
-Use a full clone with the historical commits and Python 3.11 or newer. The [build matrix](docs/reproduction.md) identifies the exact sources, compiler flags, warmups and measurement boundaries. The following commands audit the recorded results and regenerate all eight SVGs without timing new proofs.
+The audit and tables use the committed CSVs. Chart generation updates derived SVGs. For local benchmarks use the [Phase 1 guide](docs/reproduction.md) or [Phase 2 guide](docs/phase-2-reproduction.md). To run the competitive study on Apple Silicon with Xcode, use a disposable checkout with full history. Move the archived Phase 2 results aside in that checkout first. Drivers refuse to overwrite existing raw captures.
 
 ~~~sh
-python3 benches/audit.py
-python3 benches/charts.py
-python3 benches/final_tables.py
-python3 benches/backend.py
+sh benches/phase2/archive.sh
+sh benches/phase2/competitive.sh pilot
+sh benches/phase2/competitive.sh A
+sh benches/phase2/competitive.sh small
+sh benches/phase2/competitive.sh B
+sh benches/phase2/competitive.sh controls
+sh benches/phase2/sustain.sh
 ~~~
+
+The [byte comparison](benches/phase2/bytes.sh) checks selected CPU and Metal outputs against the archived v1 reference. Use only a trusted helper because it receives witness data.
 
 ## Experiment index
+
+### Phase 1 · Protocol and first optimization cycle
 
 | Study | Question or outcome |
 |---|---|
@@ -189,17 +203,33 @@ python3 benches/backend.py
 | [013 · Final comparison](docs/experiments/013-final-comparison.md) | Compare ten configurations in fresh blocks |
 | [014 · Research opportunities](docs/experiments/014-research-opportunities.md) | Measure sensitivity to Plonky3 backend selection |
 
+### Phase 2 · Adaptive commitments and wider AIRs
+
+| Study | Question or outcome |
+|---|---|
+| [015 · Metal Merkle fusion](docs/experiments/015-metal-merkle-fusion.md) | Fuse four leaves |
+| [016 · Persistent Metal execution](docs/experiments/016-persistent-metal.md) | Direct reads and reusable buffers |
+| [017 · Adaptive checkpointing](docs/experiments/017-adaptive-checkpointing.md) | Per-tree cut without cache |
+| [018 · Small-batch FFT](docs/experiments/018-small-batch-fft.md) | Inverse DIF to forward DIT |
+| [019 · Backend selection](docs/experiments/019-backend-autotuning.md) | Keep external selector experimental |
+| [020 · Memory movement](docs/experiments/020-memory-movement.md) | Bounded encoding and direct replies |
+| [021 · FRI commitments](docs/experiments/021-fri-commitments.md) | Keep original threshold |
+| [022 · Generic AIR framework](docs/experiments/022-generic-air.md) | Separate typed AIR2 |
+| [023 · Wide AIR scaling](docs/experiments/023-wide-air-scalability.md) | Shape-dependent hybrid use |
+| [024 · Competitive benchmarking](docs/experiments/024-competitive-benchmarking.md) | Narrow hardware-specific claim |
+| [025 · Research transfer](docs/experiments/025-research-transfer.md) | Test joint cost policy |
+
 ## Current limitations
 
-The library is specific to Fibonacci and has no extension-field implementation. It offers no zero-knowledge masking or formal soundness bound. The experimental GPU helper, operating system scheduling and memory pressure affect the results. No Ethereum verifier is included.
+This educational prover has no extension-field challenge implementation, independent audit, formal soundness bound or zero-knowledge masking. AIR2 only supports the two pair families above. Metal is experimental and platform-dependent. Long-session latency varies. Protocol and hardware differences limit comparisons across systems.
 
 ## Future research
 
-The [research directions](docs/experiments/014-research-opportunities.md) include reducing GPU readback, selecting checkpoint sizes per layer and measuring tail latency across independent sessions.
+Evaluate wider commitments, Merkle multiproofs, adaptive commitment scheduling and GPU tail latency. Extension-field arithmetic and DEEP-FRI would require separate protocol work. Test potential transfer to leanVM and Plonky3 against their native implementations.
 
 ## References
 
 - [Plonky3](https://github.com/Plonky3/Plonky3) and [Winterfell](https://github.com/facebook/winterfell) provide the comparison systems.
 - [BLAKE3](https://github.com/BLAKE3-team/BLAKE3) and [Rayon](https://github.com/rayon-rs/rayon) provide hashing and optional CPU parallelism.
 - [Miha Stopar’s WHIR study](https://ethresear.ch/t/gpu-accelerated-whir-proving-on-apple-silicon/24762) informed the Metal investigation.
-- [Performance summary](docs/performance-summary.md) and [research history](RESEARCH_PROGRESS.md) link decisions to the underlying evidence.
+- [Performance summary](docs/performance-summary.md), [Phase 2 ledger](docs/phase-2-performance-summary.md) and [research history](RESEARCH_PROGRESS.md) link decisions to the underlying evidence.

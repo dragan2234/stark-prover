@@ -37,3 +37,7 @@ required-features = ["parallel"]
 [[example]]
 name = "metal"
 required-features = ["metal"]
+
+[[example]]
+name = "wide"
+required-features = ["research","parallel"]

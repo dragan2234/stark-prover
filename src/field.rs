@@ -28,6 +28,19 @@ const MAX_ROOT_ORDER: usize = 1 << 27;
 /// The private residue is always in 0..MODULUS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BabyBear(u32);
+#[cfg(feature = "research")]
+impl BabyBear {
+    pub(crate) fn mont_constant(self) -> Self {
+        self * Self(268435454)
+    }
+    #[inline(always)]
+    pub(crate) fn mul_constant(self, w: Self) -> Self {
+        let z = self.0 as u64 * w.0 as u64;
+        let q = (z as u32).wrapping_mul(2013265919);
+        let a = ((z + q as u64 * MODULUS as u64) >> 32) as u32;
+        Self(if a >= MODULUS { a - MODULUS } else { a })
+    }
+}
 impl BabyBear {
     pub fn new(value: u32) -> Self {
         Self(value % MODULUS)

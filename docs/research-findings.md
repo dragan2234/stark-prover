@@ -1,5 +1,7 @@
 # Engineering a STARK Prover on Apple Silicon: A Reproducible Performance Study
 
+**Phase 1 · Experiments 001–014** · [Phase 2 companion](phase-2-research-findings.md)
+
 ## Abstract
 
 A two-column Fibonacci STARK over BabyBear proved 1,048,576 rows in a median **327.237 ms** with eight CPU workers and Metal commitments on a 16 GB Apple M1 Pro. The same [ten alternating blocks](results/013-paired.csv) measured **6.282 s** for the original serial implementation, **3.283 s** for the optimized serial implementation and **591.009 ms** for compact CPU proving with eight workers. The original-to-hybrid ratio of medians was **19.20×**, a 94.83% median paired reduction. This comparison includes both algorithm and hardware utilization changes. Local proof bytes and public parameters stayed fixed. The implementation remains educational and unaudited.

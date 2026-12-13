@@ -52,10 +52,28 @@ type Pcs<T> = TwoAdicFriPcs<P, T, M, ExtensionMmcs<P, E, M>>;
 fn mmcs(perm: &Perm) -> M {
     M::new(H::new(perm.clone()), C::new(perm.clone()), 0)
 }
+#[cfg(feature = "research")]
+mod matrix;
+#[cfg(feature = "research")]
+mod wide24;
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let v = args[1].as_str();
     let n: usize = args[2].parse().unwrap();
+    #[cfg(feature = "research")]
+    if matches!(v, "p3wide" | "p3widesmall") {
+        let w = args[3].parse().unwrap();
+        let quad = args[4] == "quad";
+        return if v == "p3wide" {
+            wide24::run::<D>(n, w, quad)
+        } else {
+            wide24::run::<p3_dft::Radix2DFTSmallBatch<P>>(n, w, quad)
+        };
+    }
+    #[cfg(feature = "research")]
+    if v == "matrix" {
+        return matrix::measure(n, args[3].parse().unwrap(), args[4].parse().unwrap());
+    }
     if args.len() > 3 {
         return match v {
             "small" => micro(n, &args[3], p3_dft::Radix2DFTSmallBatch::<P>::default()),
@@ -63,6 +81,15 @@ fn main() {
             _ => micro(n, &args[3], D::default()),
         };
     }
+    let repeat = std::env::var("P2_REPEAT")
+        .unwrap_or_else(|_| "1".into())
+        .parse::<usize>()
+        .unwrap();
+    for _ in 0..repeat {
+        one(v, n);
+    }
+}
+fn one(v: &str, n: usize) {
     let start = Instant::now();
     if v.starts_with("p3") {
         if v == "p3small" {
