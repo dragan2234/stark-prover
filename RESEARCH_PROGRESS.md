@@ -14,7 +14,7 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 74efa2d 020 1 MiB streaming accepted, 209.276 ms and 142.49 MiB. Next profile 021 FRI rounds, thresholds and triple packets.
 
-- c4820f1 021 c4820f1 isolated timing rerun after mixed stderr. Retain 020, thresholds and triple packing inconclusive. Next 022 versioned AIR using pair segments, lifted quotient checks and FRI.
+- c4820f1 021 isolated timing rerun after mixed stderr. Retain 020, thresholds and triple packing inconclusive. Next 022 versioned AIR using pair segments, weighted quotient checks and FRI.
 
 - 6a8bb80 022 pair framework and typed verifier validated including integer oracle, altered openings and endpoint tests. Fixed Clippy array chunk diagnostics. Next 023 width/representation sweep.
 
@@ -29,6 +29,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 - 97d8f5d 024 A+B complete 50/50 hybrid wins per-block minimum, CPU 0/50. 216.061 ms cold, 153.830 third. Historical 30 controls running (90455). Next run sustain.sh after process exits, compare.py then 025. Supplementary sustained run is exploratory.
 
 - a422d43 024 complete. 30 controls at a422d43 gave 29.282× ratio, 27/30 wins over 013 with high P95. Sustained 169.690 ms median excluding first two. Next 025 literature review and technical report, finish check-final session 12977.
+
+- 6919a34 025 pinned prior work identified leanVM CutTree and prior WHIR fusion. No novelty claim. Remaining final report, SHA and proof checks. All Rust commands passed, early link audit caught the pending 025 report and passed after it was added.
 
 # Apple Silicon research history
 
