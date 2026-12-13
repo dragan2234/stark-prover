@@ -7,3 +7,7 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 - [049](docs/experiments/049-theorem-transfer.md) Matched commitments, folding and terminal queries to Rust. Verified equal fibers and the shifted-row identity on the grid. Selected BCIKS unique branch. The hash transform and AIR semantics remain assumptions.
 
 - [050](docs/experiments/050-joint-proximity.md) Derived width-independent actual-coordinate recovery and backward path propagation in the ideal model. For b=4, q=32, n=4096 both widths give about 0.00010045243. All 84 overlapping Phase 4 upper bounds agree to relative tolerance 2×10⁻¹⁴. Verified exact regeneration of 6,720 rows, exhaustive tiny-field and index checks, and local links. No protocol changes or security-level claim. [Full derivation](docs/phase5/joint-proximity.md) · [Learning guide](docs/phase5/learning-guide.md).
+
+## Phase 5B · Local review and formalization
+
+- [051](docs/experiments/051-independent-review.md) Reconstructed R1–R8 from fa66ac7. Conditional result retained. Clarified the version 3 mask exception and odd characteristic. AI-assisted, no external review.
