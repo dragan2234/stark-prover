@@ -12,6 +12,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 02659e3 019 external cached selector matched three held-out median oracles. Next 020 stream row packets into helper and read digests in place. Baseline 018 adaptive hybrid.
 
+- 74efa2d 020 1 MiB streaming accepted, 209.276 ms and 142.49 MiB. Next profile 021 FRI rounds, thresholds and triple packets.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
