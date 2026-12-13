@@ -125,12 +125,10 @@ impl<const W: usize> Tree<W> {
         let block = planned(n, W).unwrap_or(block);
         #[cfg(feature = "metal")]
         if W <= 3 && (16384..=4194304).contains(&n) && crate::metal::active() {
-            let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
-            let output =
-                crate::metal::dispatch(3, n, W, block, &input).map_err(|_| "Metal tree failed")?;
+            let digests = crate::metal::dispatch(&rows, block).map_err(|_| "Metal tree failed")?;
             return Ok(Self {
                 rows,
-                digests: output.as_chunks::<32>().0.to_vec(),
+                digests,
                 block,
                 #[cfg(feature = "research")]
                 cache: (std::env::var("P2_CACHE").as_deref() == Ok("1")).then(PathCache::default),

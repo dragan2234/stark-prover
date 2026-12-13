@@ -143,24 +143,58 @@ pub(crate) fn active() -> bool {
     std::env::var_os("STARK_METAL_HELPER").is_some()
         && !matches!(crate::study(), "m8pool" | "serial" | "all")
 }
-pub(crate) fn dispatch(
-    op: usize,
-    n: usize,
-    width: usize,
+pub(crate) fn dispatch<const W: usize>(
+    rows: &[[crate::BabyBear; W]],
     block: usize,
-    input: &[u8],
-) -> std::io::Result<Vec<u8>> {
+) -> std::io::Result<Vec<[u8; 32]>> {
+    let n = rows.len();
+    assert!(
+        (1..=3).contains(&W)
+            && n.is_power_of_two()
+            && n <= 1 << 22
+            && block.is_power_of_two()
+            && block <= n
+    );
     use std::sync::Mutex;
     static WORKER: Mutex<Option<Device>> = Mutex::new(None);
     let mut worker = WORKER.lock().map_err(|_| std::io::ErrorKind::Other)?;
     if worker.is_none() {
         *worker = Some(Device::start()?);
     }
-    let result = worker.as_mut().unwrap().run(op, n, width, block, input);
+    let device = worker.as_mut().unwrap();
+    let result = (|| {
+        let chunk = std::env::var("P2_CHUNK")
+            .ok()
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
+        if chunk == 0 {
+            let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
+            return device
+                .run(3, n, W, block, &input)
+                .map(|(_, bytes)| bytes.as_chunks::<32>().0.to_vec());
+        }
+        let stdin = device.0.stdin.as_mut().unwrap();
+        for x in [3, n, W, block] {
+            stdin.write_all(&(x as u32).to_le_bytes())?;
+        }
+        let fields = rows.as_flattened();
+        let mut buf = vec![[0u8; 4]; chunk.min(fields.len())];
+        for part in fields.chunks(buf.len()) {
+            for (d, x) in buf.iter_mut().zip(part) {
+                *d = x.to_bytes();
+            }
+            stdin.write_all(buf[..part.len()].as_flattened())?;
+        }
+        let stdout = device.0.stdout.as_mut().unwrap();
+        stdout.read_exact(&mut [0u8; 48])?;
+        let mut digests = vec![[0; 32]; 2 * (n / block) - 1];
+        stdout.read_exact(digests.as_flattened_mut())?;
+        Ok(digests)
+    })();
     if result.is_err() {
         *worker = None;
     }
-    result.map(|(_, bytes)| bytes)
+    result
 }
 
 #[cfg(test)]
