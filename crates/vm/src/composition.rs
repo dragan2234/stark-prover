@@ -30,19 +30,7 @@ impl Challenges {
             width as u32,
         ];
         t.absorb(1, &settings.map(u32::to_le_bytes).concat());
-        let mut code = vec![];
-        for instruction in air.program.instructions() {
-            let d = instruction.decode();
-            code.extend([d.op as u8, d.dst.map_or(255, |r| r as u8), d.target as u8]);
-            for operand in [d.a, d.b] {
-                let (tag, value) = match operand {
-                    Operand::Reg(r) => (0, (r as u32).to_le_bytes()),
-                    Operand::Imm(x) => (1, x.to_bytes()),
-                };
-                code.push(tag);
-                code.extend(value);
-            }
-        }
+        let code = encode_program(air.program);
         t.absorb(2, &code);
         t.absorb(
             3,
@@ -85,5 +73,39 @@ impl Challenges {
             })?;
         debug_assert!(weights.next().is_none());
         Ok(value)
+    }
+}
+
+pub(super) fn encode_program(program: &super::Program) -> Vec<u8> {
+    let mut code = vec![];
+    for instruction in program.instructions() {
+        let d = instruction.decode();
+        code.extend([d.op as u8, d.dst.map_or(255, |r| r as u8), d.target as u8]);
+        for operand in [d.a, d.b] {
+            let (tag, value) = match operand {
+                Operand::Reg(r) => (0, (r as u32).to_le_bytes()),
+                Operand::Imm(x) => (1, x.to_bytes()),
+            };
+            code.push(tag);
+            code.extend(value);
+        }
+    }
+    code
+}
+
+impl CpuAir<'_> {
+    /// Experiment 042 baseline, using the v1 composition kernel on precomputed rows.
+    pub fn legacy_composition_sample(&self, c: StarkConfig, rows: &[Vec<F>]) -> Result<Vec<F>> {
+        use stark_core::quartic::Air;
+        let n = self.height();
+        let d = c.domain(n)?;
+        if rows.len() != d.size() || rows.iter().any(|r| r.len() != self.width()) {
+            return Err("invalid rows");
+        }
+        let (_, ch) = Challenges::derive(self, n, c, [0; 32]);
+        d.points()
+            .enumerate()
+            .map(|(i, x)| ch.evaluate(self, x, &rows[i], &rows[(i + c.blowup) % d.size()]))
+            .collect()
     }
 }

@@ -133,3 +133,63 @@ impl Grid {
         Ok(())
     }
 }
+
+impl stark_core::quartic::Air<16> for CpuAir<'_> {
+    type Row = Vec<F>;
+    const KIND: &'static [u8] = b"vm";
+    fn height(&self) -> usize {
+        if self.limit == 0 || self.limit >= 1 << 27 {
+            0
+        } else {
+            (self.limit as usize + 1).next_power_of_two()
+        }
+    }
+    fn width(&self) -> usize {
+        Row::width(self.program)
+    }
+    fn count(&self) -> usize {
+        self.constraint_count() + 1
+    }
+    fn deadline(&self) -> usize {
+        self.limit as usize
+    }
+    fn statement(&self) -> Vec<u8> {
+        let mut bytes = self.limit.to_le_bytes().to_vec();
+        bytes.extend(super::composition::encode_program(self.program));
+        bytes.extend(
+            self.initial
+                .into_iter()
+                .chain(self.final_registers)
+                .flat_map(F::to_bytes),
+        );
+        bytes
+    }
+    fn extend_timed(&self, d: Domain) -> Result<(Vec<Self::Row>, std::time::Duration)> {
+        let t = Trace::generate(self.program, self.initial, self.limit)
+            .map_err(|_| "execution failed")?;
+        if t.rows.len() != self.height() || t.rows[self.height() - 1].clock != F::new(self.limit) {
+            return Err("wrong execution length");
+        }
+        self.check(&t).map_err(|_| "invalid CPU witness")?;
+        let now = std::time::Instant::now();
+        Ok((extend(&t, d)?, now.elapsed()))
+    }
+    fn leaf(&self, r: &[F]) -> [F; 16] {
+        super::proving::digest(r)
+    }
+    fn residuals(&self, r: &[F], s: &[F], mut emit: impl FnMut(stark_core::quartic::Scope, F)) {
+        use stark_core::quartic::Scope as K;
+        self.identities(&Row::unpack(r), &Row::unpack(s), |k, v| {
+            emit(
+                match k {
+                    Scope::Step => K::Step,
+                    Scope::Deadline => K::Deadline,
+                    Scope::First => K::First,
+                    Scope::Last => K::Last,
+                    Scope::All => K::All,
+                },
+                v,
+            )
+        })
+    }
+}

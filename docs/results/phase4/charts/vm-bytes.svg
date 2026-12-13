@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" font-family="Helvetica,Arial,sans-serif" role="img">
+<title>VM · proof size (KiB)</title><rect width="920" height="470" fill="#fbfcfe"/>
+<text x="34" y="39" fill="#10293d" text-anchor="start" font-size="26">VM · proof size (KiB)</text>
+<text x="34" y="66" fill="#10293d" text-anchor="start" font-size="15">M1 Pro · one thread · first proof · median of ten observations</text>
+<text x="110" y="101" fill="#506582" text-anchor="start" font-size="17">● legacy</text>
+<text x="295" y="101" fill="#146da1" text-anchor="start" font-size="17">● ext</text>
+<text x="480" y="101" fill="#087865" text-anchor="start" font-size="17">● extmp</text>
+<text x="665" y="101" fill="#be5b23" text-anchor="start" font-size="17">● deep</text>
+<path d="M100 391.0 H870" stroke="#dae3ec"/>
+<text x="89" y="396.0" fill="#10293d" text-anchor="end" font-size="14">0</text>
+<path d="M100 339.0 H870" stroke="#dae3ec"/>
+<text x="89" y="344.0" fill="#10293d" text-anchor="end" font-size="14">120</text>
+<path d="M100 287.0 H870" stroke="#dae3ec"/>
+<text x="89" y="292.0" fill="#10293d" text-anchor="end" font-size="14">240</text>
+<path d="M100 235.0 H870" stroke="#dae3ec"/>
+<text x="89" y="240.0" fill="#10293d" text-anchor="end" font-size="14">360</text>
+<path d="M100 183.0 H870" stroke="#dae3ec"/>
+<text x="89" y="188.0" fill="#10293d" text-anchor="end" font-size="14">480</text>
+<path d="M100 131.0 H870" stroke="#dae3ec"/>
+<text x="89" y="136.0" fill="#10293d" text-anchor="end" font-size="14">600</text>
+<text x="110.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">256</text>
+<text x="259.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">1,024</text>
+<text x="408.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">4,096</text>
+<text x="557.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">16,384</text>
+<text x="706.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">65,536</text>
+<text x="855.0" y="418" fill="#10293d" text-anchor="middle" font-size="15">262,144</text>
+<text x="480" y="451" fill="#10293d" text-anchor="middle" font-size="16">Padded rows (log scale)</text>
+<polyline points="110.0,316.78 259.0,290.97 408.0,261.69 557.0,228.95 706.0,192.74 855.0,153.06" fill="none" stroke="#506582" stroke-width="3"/>
+<circle cx="110.0" cy="316.78" r="5" fill="#506582"><title>legacy 171.277</title></circle>
+<circle cx="259.0" cy="290.97" r="5" fill="#506582"><title>legacy 230.840</title></circle>
+<circle cx="408.0" cy="261.69" r="5" fill="#506582"><title>legacy 298.402</title></circle>
+<circle cx="557.0" cy="228.95" r="5" fill="#506582"><title>legacy 373.965</title></circle>
+<circle cx="706.0" cy="192.74" r="5" fill="#506582"><title>legacy 457.527</title></circle>
+<circle cx="855.0" cy="153.06" r="5" fill="#506582"><title>legacy 549.090</title></circle>
+<polyline points="110.0,329.29 259.0,305.86 408.0,278.97 557.0,248.61 706.0,214.78 855.0,177.49" fill="none" stroke="#146da1" stroke-width="5"/>
+<circle cx="110.0" cy="329.29" r="7" fill="#146da1"><title>ext 142.413</title></circle>
+<circle cx="259.0" cy="305.86" r="7" fill="#146da1"><title>ext 196.476</title></circle>
+<circle cx="408.0" cy="278.97" r="7" fill="#146da1"><title>ext 258.538</title></circle>
+<circle cx="557.0" cy="248.61" r="7" fill="#146da1"><title>ext 328.601</title></circle>
+<circle cx="706.0" cy="214.78" r="7" fill="#146da1"><title>ext 406.663</title></circle>
+<circle cx="855.0" cy="177.49" r="7" fill="#146da1"><title>ext 492.726</title></circle>
+<polyline points="110.0,371.54 259.0,361.29 408.0,346.07 557.0,327.82 706.0,308.34 855.0,282.99" fill="none" stroke="#087865" stroke-width="2.5"/>
+<circle cx="110.0" cy="371.54" r="4" fill="#087865"><title>extmp 44.905</title></circle>
+<circle cx="259.0" cy="361.29" r="4" fill="#087865"><title>extmp 68.562</title></circle>
+<circle cx="408.0" cy="346.07" r="4" fill="#087865"><title>extmp 103.675</title></circle>
+<circle cx="557.0" cy="327.82" r="4" fill="#087865"><title>extmp 145.808</title></circle>
+<circle cx="706.0" cy="308.34" r="4" fill="#087865"><title>extmp 190.753</title></circle>
+<circle cx="855.0" cy="282.99" r="4" fill="#087865"><title>extmp 249.261</title></circle>
+<polyline points="110.0,329.28 259.0,305.85 408.0,278.96 557.0,248.6 706.0,214.77 855.0,177.48" fill="none" stroke="#be5b23" stroke-width="1.75"/>
+<circle cx="110.0" cy="329.28" r="2.75" fill="#be5b23"><title>deep 142.429</title></circle>
+<circle cx="259.0" cy="305.85" r="2.75" fill="#be5b23"><title>deep 196.491</title></circle>
+<circle cx="408.0" cy="278.96" r="2.75" fill="#be5b23"><title>deep 258.554</title></circle>
+<circle cx="557.0" cy="248.6" r="2.75" fill="#be5b23"><title>deep 328.616</title></circle>
+<circle cx="706.0" cy="214.77" r="2.75" fill="#be5b23"><title>deep 406.679</title></circle>
+<circle cx="855.0" cy="177.48" r="2.75" fill="#be5b23"><title>deep 492.741</title></circle>
+</svg>
