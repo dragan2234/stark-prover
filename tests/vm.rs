@@ -200,3 +200,207 @@ fn public_fetch_is_binding() {
         }
     }
 }
+
+#[test]
+fn example_programs_match_integer_math() {
+    let (mut a, mut b) = (1, 1);
+    for _ in 0..10 {
+        (a, b) = (b, a + b);
+    }
+    let x = 5u32;
+    for (source, expected, steps) in [
+        (
+            include_str!("../examples/programs/fibonacci.asm"),
+            [a, b, 0, b, 0, 0, 0, 0],
+            54,
+        ),
+        (
+            include_str!("../examples/programs/addition.asm"),
+            [7 * 6, 0, 0, 0, 0, 0, 0, 0],
+            28,
+        ),
+        (
+            include_str!("../examples/programs/exponentiation.asm"),
+            [3u32.pow(5), 3, 0, 0, 0, 0, 0, 0],
+            19,
+        ),
+        (
+            include_str!("../examples/programs/polynomial.asm"),
+            [2 * x.pow(3) + 3 * x * x - 4 * x + 5, x, 0, 0, 0, 0, 0, 0],
+            9,
+        ),
+    ] {
+        let p: Program = source.parse().unwrap();
+        let final_registers = expected.map(F::new);
+        let state = Interpreter::new(&p, ZERO, steps).unwrap().run().unwrap();
+        assert_eq!(state.registers, final_registers);
+        assert_eq!(state.clock, steps);
+        let t = Trace::generate(&p, ZERO, steps).unwrap();
+        let air = CpuAir {
+            program: &p,
+            initial: ZERO,
+            final_registers,
+            limit: steps,
+        };
+        let n = t.rows.len();
+        assert_eq!(n, (steps as usize + 1).next_power_of_two());
+        let mut count = 0;
+        air.evaluate(&t, |_, name, residual| {
+            count += 1;
+            assert_eq!(residual, F::ZERO, "{name}");
+        })
+        .unwrap();
+        assert_eq!(count, n * (p.instructions().len() + 43) + (n - 1) * 11 + 20);
+        assert_eq!(air.constraint_count(), p.instructions().len() + 74);
+    }
+}
+
+#[test]
+fn branch_truth_table_and_auxiliary_columns() {
+    for op in ["JZ", "JNZ"] {
+        let p: Program = format!("{op} R0, yes\nSET R1, 1\nJMP done\nyes: SET R1, 2\ndone: HALT")
+            .parse()
+            .unwrap();
+        for a in [0, 1, MODULUS - 1] {
+            let mut initial = ZERO;
+            initial[0] = F::new(a);
+            let mut end = initial;
+            let jump = (a == 0) == (op == "JZ");
+            end[1] = F::new(if jump { 2 } else { 1 });
+            let t = Trace::generate(&p, initial, 8).unwrap();
+            let air = CpuAir {
+                program: &p,
+                initial,
+                final_registers: end,
+                limit: 8,
+            };
+            air.check(&t).unwrap();
+            assert_eq!(t.rows[1].pc, F::new(if jump { 3 } else { 1 }));
+            for i in 0..t.rows.len() {
+                for j in 0..3 {
+                    let mut bad = t.clone();
+                    let r = &mut bad.rows[i];
+                    match j {
+                        0 => r.taken = F::ONE - r.taken,
+                        1 => r.zero = F::ONE - r.zero,
+                        _ => r.inverse += F::ONE,
+                    }
+                    assert!(air.check(&bad).is_err());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn execution_limit_cannot_hide_in_padding() {
+    let p: Program = "NOP\nHALT".parse().unwrap();
+    let t = Trace::generate(&p, ZERO, 2).unwrap();
+    let air = CpuAir {
+        program: &p,
+        initial: ZERO,
+        final_registers: ZERO,
+        limit: 2,
+    };
+    air.check(&t).unwrap();
+    assert!(CpuAir { limit: 1, ..air }.check(&t).is_err());
+    let mut bad = t.clone();
+    bad.rows.truncate(2);
+    assert!(air.check(&bad).is_err());
+    bad.rows.push(t.rows[2].clone());
+    assert!(air.check(&bad).is_err());
+    let p: Program = "HALT".parse().unwrap();
+    let t = Trace::generate(&p, ZERO, 1).unwrap();
+    assert_eq!(t.rows.len(), 2);
+    CpuAir {
+        program: &p,
+        limit: 1,
+        ..air
+    }
+    .check(&t)
+    .unwrap();
+}
+
+// On any affine line through witness space, quadratic residuals have zero third differences.
+// Deliberately evaluate non-boolean values, as a future coset evaluator must.
+#[test]
+fn residuals_are_quadratic_on_affine_lines() {
+    let p: Program = "SET R0, 1\nMUL R1, R0, R0\nJNZ R1, 3\nHALT"
+        .parse()
+        .unwrap();
+    let mut end = ZERO;
+    end[0] = F::ONE;
+    end[1] = F::ONE;
+    let air = CpuAir {
+        program: &p,
+        initial: ZERO,
+        final_registers: end,
+        limit: 4,
+    };
+    let t = Trace::generate(&p, ZERO, 4).unwrap();
+    let samples = [0, 1, 2, 3].map(|factor| {
+        let mut v = t.clone();
+        let mut step = F::ONE;
+        for r in &mut v.rows {
+            for x in [
+                &mut r.clock,
+                &mut r.pc,
+                &mut r.halted,
+                &mut r.a,
+                &mut r.b,
+                &mut r.product,
+                &mut r.result,
+                &mut r.taken,
+                &mut r.target,
+                &mut r.inverse,
+                &mut r.zero,
+            ]
+            .into_iter()
+            .chain(&mut r.ops)
+            .chain(&mut r.fetch)
+            .chain(&mut r.dst)
+            .chain(&mut r.registers)
+            {
+                step *= F::new(17);
+                *x += F::new(factor) * step;
+            }
+        }
+        let mut out = Vec::new();
+        air.evaluate(&v, |_, _, x| out.push(x)).unwrap();
+        out
+    });
+    for i in 0..samples[0].len() {
+        let [a, b, c, d] = samples.each_ref().map(|s| s[i]);
+        assert_eq!(d - F::new(3) * c + F::new(3) * b - a, F::ZERO);
+    }
+}
+
+#[test]
+fn field_arithmetic_matches_modular_integer_steps() {
+    let p: Program = "ADD R1, R1, R0\nMUL R1, R1, R1\nSUB R0, R0, R1\nHALT"
+        .parse()
+        .unwrap();
+    let m = MODULUS as u64;
+    for a in [0, 1, 17, m / 2, m - 1] {
+        for b in [0, 3, m - 2] {
+            let mut initial = ZERO;
+            initial[0] = F::new(a as u32);
+            initial[1] = F::new(b as u32);
+            let sum = (a + b) % m;
+            let square = sum * sum % m;
+            let mut end = ZERO;
+            end[0] = F::new(((a + m - square) % m) as u32);
+            end[1] = F::new(square as u32);
+            let t = Trace::generate(&p, initial, 4).unwrap();
+            assert_eq!(t.rows[1].registers[1], F::new(sum as u32));
+            CpuAir {
+                program: &p,
+                initial,
+                final_registers: end,
+                limit: 4,
+            }
+            .check(&t)
+            .unwrap();
+        }
+    }
+}

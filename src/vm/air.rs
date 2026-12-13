@@ -70,6 +70,18 @@ fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     emit("ALU result", r.result - value);
 }
 
+fn control(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+    let z = r.zero;
+    emit("zero bit", bit(z));
+    emit("zero test", r.a * z);
+    emit("inverse test", r.a * r.inverse + z - F::ONE);
+    emit("canonical inverse", z * r.inverse);
+    let taken = r.ops[Opcode::Jmp as usize]
+        + r.ops[Opcode::Jz as usize] * z
+        + r.ops[Opcode::Jnz as usize] * (F::ONE - z);
+    emit("branch decision", r.taken - taken);
+}
+
 fn transition(r: &Row, next: &Row, emit: &mut impl FnMut(&'static str, F)) {
     let halt = r.ops[Opcode::Halt as usize];
     emit("clock", next.clock - r.clock - F::ONE + r.halted);
@@ -88,6 +100,11 @@ fn transition(r: &Row, next: &Row, emit: &mut impl FnMut(&'static str, F)) {
 
 impl CpuAir<'_> {
     pub const MAX_DEGREE: usize = 2;
+
+    /// Distinct scalar relations, before repeating row and transition checks.
+    pub fn constraint_count(&self) -> usize {
+        self.program.instructions().len() + 43 + 11 + 20
+    }
 
     /// Emit (trace index, relation, field residual). All residuals must vanish.
     pub fn evaluate(
@@ -128,6 +145,7 @@ impl CpuAir<'_> {
             let mut at = |label, value| emit(i, label, value);
             bind(self.program, row, &mut at);
             cpu(row, &mut at);
+            control(row, &mut at);
             if let Some(next) = rows.get(i + 1) {
                 transition(row, next, &mut at);
             }

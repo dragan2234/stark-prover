@@ -7,3 +7,10 @@ Base `2835a4d`. Local development only. No performance runs, RAM or proof integr
 - 028 · Added the 37+P column witness, frozen terminal padding and small-trace printer.
 - 029 · Direct field residuals for endpoints, deadline, arithmetic and CPU transitions. Fetch and branch relations are added in 030–031.
 - 030 · One-hot public fetch and operand binding. Same-length program substitutions and malformed selectors are rejected.
+- 031 · Completed conditional jumps, inverse witnesses and branch decisions. All six experiments are complete.
+
+The [CPU AIR](docs/vm/constraints.md) has P+74 scalar relations, maximum degree two and quotient degree below the trace height. Eleven VM tests include integer oracles, altered witnesses and a quadratic finite-difference check. All four [examples](examples/vm.rs) passed. R0 outputs were 89, 42, 243 and 310.
+
+Validation passed with 69 tests in each default profile and 73 in all-feature release. Formatting and both default and all-feature Clippy passed with warnings denied.
+
+Future work could compare direct residuals with interpolated polynomial identities on small domains. No proof system integration or subsequent experiment has started.
