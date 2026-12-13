@@ -110,9 +110,30 @@ fn polynomial_identities() {
             );
             quotients.push(q);
         }
+        let (_, ch) = composition::Challenges::derive(
+            &air,
+            n,
+            crate::StarkConfig {
+                blowup: 2,
+                ..Default::default()
+            },
+            [7; 32],
+        );
+        let mut combined = Polynomial::new(vec![]);
+        for (((scope, _), q), &[a, b]) in polys.iter().zip(&quotients).zip(&ch.weights) {
+            let multiplier = if *scope == Scope::Step {
+                vec![a]
+            } else {
+                vec![a, b]
+            };
+            combined = combined.add(&q.mul(&Polynomial::new(multiplier)).unwrap());
+        }
+        assert!(combined.degree().is_none_or(|v| v < n));
+        assert_eq!(ch.project(&extended[0]).len(), 2);
         for (i, x) in d.points().enumerate() {
             let r = &extended[i];
             let next = &extended[(i + 2) % (2 * n)];
+            assert_eq!(ch.evaluate(&air, x, r, next).unwrap(), combined.evaluate(x));
             let pair = [r.as_slice(), next.as_slice()].concat();
             let mut actual = vec![];
             grid.quotients(&air, x, &Row::unpack(r), &Row::unpack(next), |_, v| {

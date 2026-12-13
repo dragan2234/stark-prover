@@ -58,3 +58,5 @@ pub use air::CpuAir;
 mod polynomial;
 #[cfg(test)]
 mod reference;
+
+mod composition;
