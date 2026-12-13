@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Helvetica,Arial,sans-serif" role="img">
+<title>VM verification time · ms</title><desc>Apple M1 Pro · single thread · median of five · linear scale</desc>
+<rect x="0" y="0" width="960" height="470" fill="#fbfcfe"/>
+<rect x="0" y="0" width="9" height="470" fill="#0c7669"/>
+<text x="36" y="44" font-size="27" fill="#10293d" text-anchor="start" font-weight="700">VM verification time · ms</text>
+<text x="36" y="73" font-size="16" fill="#455e70" text-anchor="start" font-weight="400">Apple M1 Pro · single thread · median of five · linear scale</text>
+<text x="36" y="119" font-size="15" fill="#10293d" text-anchor="start" font-weight="400">Executed instructions</text>
+<text x="924" y="119" font-size="15" fill="#0c7669" text-anchor="end" font-weight="700">VM</text>
+<text x="170" y="161" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">156</text>
+<rect x="210" y="154" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="147" width="195.04000000000002" height="16" fill="#0c7669"/>
+<text x="924" y="161" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">1.030</text>
+<text x="170" y="211" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">636</text>
+<rect x="210" y="204" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="197" width="252.55" height="16" fill="#0c7669"/>
+<text x="924" y="211" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">1.334</text>
+<text x="170" y="261" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">2,556</text>
+<rect x="210" y="254" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="247" width="311.5" height="16" fill="#0c7669"/>
+<text x="924" y="261" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">1.645</text>
+<text x="170" y="311" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">10,236</text>
+<rect x="210" y="304" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="297" width="385.88" height="16" fill="#0c7669"/>
+<text x="924" y="311" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">2.038</text>
+<text x="170" y="361" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">40,956</text>
+<rect x="210" y="354" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="347" width="472.66999999999996" height="16" fill="#0c7669"/>
+<text x="924" y="361" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">2.497</text>
+<text x="170" y="411" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">163,836</text>
+<rect x="210" y="404" width="560" height="2" fill="#dce6ee"/>
+<rect x="210" y="397" width="560.0" height="16" fill="#0c7669"/>
+<text x="924" y="411" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">2.958</text>
+</svg>

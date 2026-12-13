@@ -1,12 +1,124 @@
-# STARK Prover
+# STARK Prover & Algebraic VM
 
-A STARK prover and verifier built from scratch in Rust, exploring high-performance proving, adaptive Merkle commitments and GPU acceleration on Apple Silicon.
+An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[25 experiments](#experiment-index) · [Phase 1 report](docs/research-findings.md) · [Phase 2 report](docs/phase-2-research-findings.md) · [Raw data](docs/results/phase2/) · [Reproduction](docs/phase-2-reproduction.md)
+[38 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md)
 
-The project asks how much proving time and memory can be saved while keeping a small, inspectable protocol and byte-identical proofs. Phase 1 built the Fibonacci prover and compared serial, multicore and Metal implementations. Phase 2 studied which Merkle levels to keep, how to avoid unnecessary memory transfers and when GPU execution pays off. A separate research protocol tests wider computations.
+The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program.
 
-> **Research software.** The local protocols use base-field challenges and reveal witness evaluations. They have no zero-knowledge masking, formal soundness analysis or independent cryptographic audit.
+> **Educational research.** The protocols reveal witness evaluations. There is no zero-knowledge masking, extension-field challenge implementation, formal soundness analysis or independent cryptographic audit.
+
+## Quick start
+
+Install [stable Rust and Cargo](https://rustup.rs/). From the repository root on the Phase 3 branch, run the following commands in a POSIX shell. No GPU is required.
+
+```sh
+cargo build --release --bin vm
+VM=target/release/vm
+PROGRAM=examples/programs/fibonacci.asm
+$VM run "$PROGRAM"
+$VM trace "$PROGRAM"
+$VM prove "$PROGRAM" --output target/fib.bin
+$VM verify "$PROGRAM" target/fib.bin --expected-r0 89
+```
+
+The [assembly file](examples/programs/fibonacci.asm) advances (1, 1) ten times to (89, 144). Its three setup instructions, five instructions per iteration and HALT take 54 steps. The CLI verifies a versioned binary in a new process. Pin the entire output and length with `--expected 89,144,0,144,0,0,0,0 --steps 54`. See [custom inputs and four more examples](docs/vm/examples.md).
+
+```asm
+SET R0, 1
+SET R1, 1
+SET R2, 10
+loop:
+    ADD R3, R0, R1
+    MOV R0, R1
+    MOV R1, R3
+    SUB R2, R2, 1
+    JNZ R2, loop
+HALT
+```
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Public assembly program] --> B[Parser]
+    B --> C[Interpreter]
+    C --> D[Execution trace]
+    D --> E[CPU AIR checks]
+    E --> F[Polynomial interpolation]
+    F --> G[Coset low-degree extension]
+    G --> H[Wide Merkle commitment]
+    H --> I[Fiat-Shamir challenges]
+    S[Public statement and configuration] --> I
+    B --> I
+    I --> J[Composition polynomial and trace projections]
+    G --> J
+    J --> K[Derived Merkle commitments]
+    K --> L[Coordinate FRI]
+    L --> M[Serialized STARK proof with openings]
+    M --> V[Independent verifier]
+    B --> V
+    S --> V
+```
+
+The [machine](docs/vm/architecture.md) has eight BabyBear registers and up to 256 instructions. Values wrap modulo 2,013,265,921. Arithmetic accepts a register or immediate as its second source.
+
+| Instruction | Example | Effect |
+|---|---|---|
+| NOP | `NOP` | Advance without a write |
+| SET | `SET R0, 1` | Load a constant |
+| MOV | `MOV R0, R1` | Copy a register |
+| ADD | `ADD R3, R0, R1` | Write the sum |
+| SUB | `SUB R2, R2, 1` | Write the difference |
+| MUL | `MUL R0, R0, 3` | Write the product |
+| JMP | `JMP loop` | Jump unconditionally |
+| JZ | `JZ R2, done` | Jump if zero |
+| JNZ | `JNZ R2, loop` | Jump if nonzero |
+| HALT | `HALT` | Stop and freeze the state |
+
+For a program of length P, each [trace](src/vm/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
+
+The [STARK backend](docs/vm/proving.md) interpolates columns by inverse FFT and evaluates them on a disjoint coset. Dividing residuals by [vanishing polynomials](docs/vm/polynomial-air.md) bounds quotient degrees by n − 1 for n rows. BLAKE3 commitments and a Fiat–Shamir transcript bind the program, register endpoints, length and configuration. FRI tests two random trace projections and the weighted composition. The [verifier](docs/vm/verification.md) authenticates samples and recomputes the local constraints.
+
+## Phase 3 performance
+
+Single-threaded release build, Apple M1 Pro with 16 GB unified memory. Each size has a warmup pair and five measured pairs in alternating order. Times are medians. Proving includes trace generation and validation. Verification and encoding are separate.
+
+| Padded VM rows | Executed instructions | Prove (ms) | Verify (ms) |
+|---:|---:|---:|---:|
+| 256 | 156 | 2.880 | 1.030 |
+| 1,024 | 636 | 10.869 | 1.334 |
+| 4,096 | 2,556 | 44.206 | 1.645 |
+| 16,384 | 10,236 | 178.704 | 2.038 |
+| 65,536 | 40,956 | 786.214 | 2.497 |
+| 262,144 | 163,836 | 3,256.020 | 2.958 |
+
+![VM verification times by instruction count](docs/vm/charts/verification.svg)
+
+### Specialized AIR versus VM
+
+Both runs advance the same Fibonacci pair **32,767 times**. The benchmark initializes registers externally. Its six-instruction loop program has 43 columns and 81 constraints. It sustained a median **50,318 proven instructions/s**.
+
+| Median metric | Specialized AIR | VM |
+|---|---:|---:|
+| Trace rows | 32,768 | 262,144 |
+| Proving | 99.478 ms | 3,256.020 ms |
+| Verification | 1.857 ms | 2.958 ms |
+| Proof bytes | 355,848 | 562,268 |
+| Peak RSS | 29.53 MiB | 636.62 MiB |
+
+![Paired Fibonacci workloads by iteration count](docs/vm/charts/comparison.svg)
+
+Five instructions per iteration plus HALT and power-of-two padding produce 8× as many rows. The VM also proves fetch, control flow and register preservation. Each padded row costs about 12.42 µs versus 3.04 µs. The measured **32.73×** median paired ratio is specific to this loop and implementation. It motivates testing specialized constraints or precompiles for frequent operations.
+
+[Full findings and six charts](docs/phase-3-research-findings.md) · [Raw measurements](docs/vm/038.csv) · [Benchmark reproduction](docs/vm/benchmarks.md)
+
+## Apple Silicon research · specialized Fibonacci
+
+At 1,048,576 rows, [Phase 1](docs/results/013-paired.csv) measured 6.282 s original serial and 327.237 ms hybrid. The separate [Phase 2 controls](docs/results/phase2/024-controls.csv) measured 6,520.975 ms and 222.696 ms respectively, a **29.28×** ratio of medians. These hybrid results apply only to the specialized backend. It combines iterative FFTs, periodic powers, batch inversion, CPU parallelism and Metal Merkle construction.
+
+<details>
+<summary>Phase 2 results, competitive comparisons and implementation choices</summary>
 
 ## Performance at one million rows
 
@@ -80,67 +192,9 @@ The hardware comparison differs from a comparison of proof systems at equal secu
 
 The two systems make different security assumptions. The timings do not establish equivalent security or a universal ranking. The [Winterfell comparison](https://github.com/facebook/winterfell/tree/2f78ee9bf667a561bdfcdfa68668d0f9b18b8315) uses Goldilocks, so even the modular statement differs. See [complete results](docs/experiments/024-competitive-benchmarking.md).
 
-## Quick start
-
-### Installation
-
-Install [stable Rust and Cargo](https://rustup.rs/). The research branch includes both phases.
-
-~~~sh
-git clone https://github.com/dragan2234/stark-prover.git
-cd stark-prover
-git switch research/stark-performance-phase-2
-cargo build --release --locked
-cargo run --release --example fibonacci -- --rows 65536
-~~~
-
-### Running examples
-
-The example generates, serializes, decodes and verifies a proof. For eight rows starting at (1,1), the expected final pair is (21,34).
-
-~~~sh
-cargo run --release --example fibonacci -- --rows 8 --save target/fibonacci.bin
-cargo run --release --example fibonacci -- --rows 8 --verify target/fibonacci.bin --initial 1 1 --final 21 34
-cargo run --release --features low-memory --example fibonacci -- --rows 1048576
-cargo run --release --features parallel,compact --example parallel -- 8
-cargo run --release --features research,parallel --example wide -- 4096 8 quad
-~~~
-
-See the [library example](src/lib.rs) and [CLI](examples/fibonacci.rs) for the Rust API and flags.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    P[Public statement and configuration] --> T[Fiat-Shamir transcript]
-    W[Fibonacci trace] --> L[Interpolate and extend both columns]
-    L --> R[Commit to trace rows]
-    R --> T
-    T --> A[Weight the six AIR quotients]
-    L --> A
-    A --> C[Commit to composition evaluations]
-    R --> F[Fold three coordinates with FRI]
-    C --> F
-    F --> Q[Bind final coefficients and sample queries]
-    Q --> B[Encode proof and Merkle openings]
-    B --> V[Independent verifier]
-    P --> V
-```
-
-### Mathematical foundations
-
-1. **Encode the trace.** Each step maps $(A,B)$ to $(B,A+B)$ modulo $p=2013265921$. Since $p-1=15\cdot 2^{27}$, the field supports large power-of-two subgroups. An inverse FFT interpolates each column to degree at most $n-1$. A coset FFT evaluates it on $4n$ points disjoint from the trace subgroup.
-2. **Check the computation algebraically.** The algebraic intermediate representation (AIR) has two transition constraints and four boundary constraints. Divide each residual by its vanishing polynomial. Fiat–Shamir weights and degree shifts combine the six quotients into one polynomial of degree at most $n-1$.
-3. **Test low degree.** Radix-2 FRI folds both trace columns and the composition polynomial. Each round uses a shared challenge and checks all three coordinates separately. The prover binds the final coefficients before drawing 32 query indices.
-4. **Verify independently.** The verifier reconstructs the transcript, authenticates queried rows, checks fold consistency and recomputes the composition from the opened current and next rows. It never regenerates the complete trace.
-
-With fixed protocol settings, proving takes $O(N\log N)$ field work and $O(N)$ memory for extended size $N$. Independent authentication paths give $O(q\log^2 N)$ verification work and proof growth for $q$ queries.
-
-See the [mathematical derivations](docs/mathematics.md), [protocol and wire format](docs/protocol.md) and [architecture](docs/architecture.md).
-
 ### Supported AIRs
 
-The public API proves the two-register Fibonacci recurrence. The optional [AIR2 framework](src/air2.rs) handles 1–64 independent pairs of one rule, either Fibonacci or the quadratic transition $(a,b) \mapsto (a^2+b,a)$. It uses a separate transcript and typed verifier. See [degree bounds and proof layout](docs/experiments/022-generic-air.md).
+The specialized API proves the two-register Fibonacci recurrence. The optional [AIR2 framework](src/air2.rs) handles 1–64 independent pairs of one rule, either Fibonacci or the quadratic transition $(a,b) \mapsto (a^2+b,a)$. It uses a separate transcript and typed verifier. See [degree bounds and proof layout](docs/experiments/022-generic-air.md).
 
 ![At 65,536 rows the local hybrid beats the local CPU at widths 16 and 32 for both recurrences](docs/results/phase2/charts/air.svg)
 
@@ -157,30 +211,20 @@ The public API proves the two-register Fibonacci recurrence. The optional [AIR2 
 
 [Experiment 019](docs/experiments/019-backend-autotuning.md) found little separation at 131,072 rows. Recalibrate on other hardware. Maximum fusion, sibling caching, explicit SIMD and specialized FRI packets did not earn a general recommendation. The [prior-work review](docs/experiments/025-research-transfer.md) covers existing subtree cuts, fusion and streaming approaches.
 
+</details>
+
 ## Testing and reproduction
 
-Stable Rust supports portable CPU builds. The full local validation counted **62 all-feature tests** per profile including doctests, and 58 with default features. A configured Metal helper is required for hardware checks.
+Run the CPU test suite, exercise the original Fibonacci API and rebuild the VM charts from the archived data with Python 3.
 
-~~~sh
-sh benches/phase2/check.sh
-python3 benches/phase2/audit2.py
-python3 benches/phase2/compare.py
-python3 benches/phase2/charts.py
-~~~
+```sh
+cargo test
+cargo test --release --all-features
+cargo run --release --example fibonacci -- --rows 65536
+python3 scripts/vm_charts.py
+```
 
-The audit and tables use the committed CSVs. Chart generation updates derived SVGs. For local benchmarks use the [Phase 1 guide](docs/reproduction.md) or [Phase 2 guide](docs/phase-2-reproduction.md). To run the competitive study on Apple Silicon with Xcode, use a disposable checkout with full history. Move the archived Phase 2 results aside in that checkout first. Drivers refuse to overwrite existing raw captures.
-
-~~~sh
-sh benches/phase2/archive.sh
-sh benches/phase2/competitive.sh pilot
-sh benches/phase2/competitive.sh A
-sh benches/phase2/competitive.sh small
-sh benches/phase2/competitive.sh B
-sh benches/phase2/competitive.sh controls
-sh benches/phase2/sustain.sh
-~~~
-
-The [byte comparison](benches/phase2/bytes.sh) checks selected CPU and Metal outputs against the archived v1 reference. Use only a trusted helper because it receives witness data.
+See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/protocol.md), [Phase 1 reproduction](docs/reproduction.md) and [Phase 2 reproduction](docs/phase-2-reproduction.md).
 
 ## Experiment index
 
@@ -219,13 +263,31 @@ The [byte comparison](benches/phase2/bytes.sh) checks selected CPU and Metal out
 | [024 · Competitive benchmarking](docs/experiments/024-competitive-benchmarking.md) | Narrow hardware-specific claim |
 | [025 · Research transfer](docs/experiments/025-research-transfer.md) | Test joint cost policy |
 
+### Phase 3 · Provable register machine
+
+| Study | Implementation or evidence |
+|---|---|
+| [026 · Architecture](docs/vm/architecture.md) | Bounded field machine |
+| [027 · Interpreter](src/vm/interpreter.rs) | [Assembly parser](src/vm/program.rs) and deterministic steps |
+| [028 · Trace](src/vm/trace.rs) | Pre-states and halted padding |
+| [029 · CPU AIR](src/vm/air.rs) | Direct constraint checks |
+| [030 · Program binding](docs/vm/constraints.md#public-program-binding) | One-hot fetch |
+| [031 · Control flow](docs/vm/constraints.md#control-flow) | Branch decisions and loops |
+| [032 · Polynomial AIR](docs/vm/polynomial-air.md) | [Coefficient oracle](src/vm/reference.rs) |
+| [033 · Quotients](src/vm/polynomial.rs) | Scope-specific division |
+| [034 · Composition](src/vm/composition.rs) | Random weights and projections |
+| [035 · Prover](docs/vm/proving.md) | Wide commitments and FRI |
+| [036 · Verifier](docs/vm/verification.md) | Authenticated samples |
+| [037 · Proof codec and CLI](docs/vm/examples.md) | Separate processes |
+| [038 · Performance](docs/vm/benchmarks.md) | Matched Fibonacci workloads |
+
 ## Current limitations
 
-This educational prover has no extension-field challenge implementation, independent audit, formal soundness bound or zero-knowledge masking. AIR2 only supports the two pair families above. Metal is experimental and platform-dependent. Long-session latency varies. Protocol and hardware differences limit comparisons across systems.
+This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
 ## Future research
 
-Evaluate wider commitments, Merkle multiproofs, adaptive commitment scheduling and GPU tail latency. Extension-field arithmetic and DEEP-FRI would require separate protocol work. Test potential transfer to leanVM and Plonky3 against their native implementations.
+Measure wide-row hashing and tree construction separately, compare alternative program binding strategies and evaluate specialized constraints on more workloads. Extension-field challenges and zero-knowledge masking require separate protocol work.
 
 ## References
 

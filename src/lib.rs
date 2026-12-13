@@ -26,6 +26,7 @@ pub mod prover;
 pub mod trace;
 pub mod transcript;
 pub mod verifier;
+pub mod vm;
 
 pub use config::StarkConfig;
 pub use domain::Domain;

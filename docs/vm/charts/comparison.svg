@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Helvetica,Arial,sans-serif" role="img">
+<title>Fibonacci proving time · ms</title><desc>Apple M1 Pro · single thread · median of five · log scale</desc>
+<rect x="0" y="0" width="960" height="470" fill="#fbfcfe"/>
+<rect x="0" y="0" width="9" height="470" fill="#0c7669"/>
+<text x="36" y="44" font-size="27" fill="#10293d" text-anchor="start" font-weight="700">Fibonacci proving time · ms</text>
+<text x="36" y="73" font-size="16" fill="#455e70" text-anchor="start" font-weight="400">Apple M1 Pro · single thread · median of five · log scale</text>
+<text x="36" y="119" font-size="15" fill="#10293d" text-anchor="start" font-weight="400">Fibonacci iterations</text>
+<text x="778" y="119" font-size="15" fill="#3964aa" text-anchor="end" font-weight="700">Specialized AIR</text>
+<text x="924" y="119" font-size="15" fill="#0c7669" text-anchor="end" font-weight="700">VM</text>
+<rect x="210.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="210.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">0.1</text>
+<rect x="290.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="290.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">1</text>
+<rect x="370.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="370.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">10</text>
+<rect x="450.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="450.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">100</text>
+<rect x="530.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="530.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">1000</text>
+<rect x="610.0" y="133" width="1" height="294" fill="#d2e1ea"/>
+<text x="610.0" y="450" font-size="14" fill="#455e70" text-anchor="middle" font-weight="400">10000</text>
+<text x="170" y="161" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">31</text>
+<rect x="210" y="154" width="400" height="2" fill="#dce6ee"/>
+<rect x="221.04" y="153" width="105.72" height="4" fill="#9eb7cc"/>
+<circle cx="221.04" cy="155" r="7" fill="#3964aa"/>
+<text x="778" y="161" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">0.137</text>
+<circle cx="326.76" cy="155" r="7" fill="#0c7669"/>
+<text x="924" y="161" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">2.880</text>
+<text x="170" y="211" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">127</text>
+<rect x="210" y="204" width="400" height="2" fill="#dce6ee"/>
+<rect x="261.13" y="203" width="111.76999999999998" height="4" fill="#9eb7cc"/>
+<circle cx="261.13" cy="205" r="7" fill="#3964aa"/>
+<text x="778" y="211" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">0.436</text>
+<circle cx="372.9" cy="205" r="7" fill="#0c7669"/>
+<text x="924" y="211" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">10.869</text>
+<text x="170" y="261" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">511</text>
+<rect x="210" y="254" width="400" height="2" fill="#dce6ee"/>
+<rect x="307.99" y="253" width="113.64999999999998" height="4" fill="#9eb7cc"/>
+<circle cx="307.99" cy="255" r="7" fill="#3964aa"/>
+<text x="778" y="261" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">1.679</text>
+<circle cx="421.64" cy="255" r="7" fill="#0c7669"/>
+<text x="924" y="261" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">44.206</text>
+<text x="170" y="311" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">2,047</text>
+<rect x="210" y="304" width="400" height="2" fill="#dce6ee"/>
+<rect x="353.59" y="303" width="116.58000000000004" height="4" fill="#9eb7cc"/>
+<circle cx="353.59" cy="305" r="7" fill="#3964aa"/>
+<text x="778" y="311" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">6.235</text>
+<circle cx="470.17" cy="305" r="7" fill="#0c7669"/>
+<text x="924" y="311" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">178.704</text>
+<text x="170" y="361" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">8,191</text>
+<rect x="210" y="354" width="400" height="2" fill="#dce6ee"/>
+<rect x="401.62" y="353" width="120.01999999999998" height="4" fill="#9eb7cc"/>
+<circle cx="401.62" cy="355" r="7" fill="#3964aa"/>
+<text x="778" y="361" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">24.846</text>
+<circle cx="521.64" cy="355" r="7" fill="#0c7669"/>
+<text x="924" y="361" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">786.214</text>
+<text x="170" y="411" font-size="16" fill="#10293d" text-anchor="end" font-weight="400">32,767</text>
+<rect x="210" y="404" width="400" height="2" fill="#dce6ee"/>
+<rect x="449.82" y="403" width="121.19" height="4" fill="#9eb7cc"/>
+<circle cx="449.82" cy="405" r="7" fill="#3964aa"/>
+<text x="778" y="411" font-size="17" fill="#3964aa" text-anchor="end" font-weight="700">99.478</text>
+<circle cx="571.01" cy="405" r="7" fill="#0c7669"/>
+<text x="924" y="411" font-size="17" fill="#0c7669" text-anchor="end" font-weight="700">3,256.020</text>
+</svg>

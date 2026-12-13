@@ -69,3 +69,4 @@ id_rsa*
 id_ed25519*
 !docs/results/*.csv
 !docs/results/phase2/*.csv
+!docs/vm/038.csv
