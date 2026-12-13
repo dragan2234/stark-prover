@@ -52,10 +52,16 @@ type Pcs<T> = TwoAdicFriPcs<P, T, M, ExtensionMmcs<P, E, M>>;
 fn mmcs(perm: &Perm) -> M {
     M::new(H::new(perm.clone()), C::new(perm.clone()), 0)
 }
+#[cfg(feature = "research")]
+mod matrix;
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let v = args[1].as_str();
     let n: usize = args[2].parse().unwrap();
+    #[cfg(feature = "research")]
+    if v == "matrix" {
+        return matrix::measure(n, args[3].parse().unwrap(), args[4].parse().unwrap());
+    }
     if args.len() > 3 {
         return match v {
             "small" => micro(n, &args[3], p3_dft::Radix2DFTSmallBatch::<P>::default()),

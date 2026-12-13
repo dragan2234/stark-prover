@@ -150,6 +150,42 @@ pub(crate) fn trace_lde(
     variant: FftVariant,
 ) -> (Vec<[F; 2]>, TransformTimes) {
     let start = Instant::now();
+    #[cfg(feature = "research")]
+    if std::env::var("P2_SMALL").as_deref() == Ok("1") && variant == FftVariant::Combined {
+        let n = columns[0].len();
+        let plan = crate::small::SmallPlan::new(n, d.size / n, d.offset);
+        let mut times = TransformTimes {
+            setup: start.elapsed(),
+            ..Default::default()
+        };
+        let run = |i: usize| {
+            let mut x = Vec::with_capacity(d.size);
+            x.extend_from_slice(&columns[i]);
+            let t = plan.extend(&mut x);
+            (x, t)
+        };
+        #[cfg(feature = "parallel")]
+        if crate::parallel("columns") && d.size >= 16384 {
+            use rayon::prelude::*;
+            let ((a, t), (b, u)) = rayon::join(|| run(0), || run(1));
+            times.inverse = t.0.max(u.0);
+            times.forward = t.1.max(u.1);
+            return (
+                a.into_par_iter().zip(b).map(|(x, y)| [x, y]).collect(),
+                times,
+            );
+        }
+        let mut out = vec![[F::ZERO; 2]; d.size];
+        for i in 0..2 {
+            let (x, t) = run(i);
+            times.inverse += t.0;
+            times.forward += t.1;
+            for (y, v) in out.iter_mut().zip(x) {
+                y[i] = v;
+            }
+        }
+        return (out, times);
+    }
     let plan = LdePlan::new(d, columns[0].len(), variant);
     let mut times = TransformTimes {
         setup: start.elapsed(),

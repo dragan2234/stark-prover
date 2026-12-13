@@ -62,3 +62,6 @@ fn parallel(stage: &str) -> bool {
 
 #[cfg(feature = "metal")]
 pub mod metal;
+
+#[cfg(feature = "research")]
+pub mod small;
