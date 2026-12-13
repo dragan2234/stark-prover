@@ -22,6 +22,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 458841a 024 preregister 50 paired competitive blocks, 30 controls. Run competitive.sh pilot then A, small, B and controls. Finish 025 primary-source review and final reporting after confirmation.
 
+- 78b9abb 024 pilot at 78b9abb. Compact CPU won 10/10 against dense and sparse. Run A then small then B then controls sequentially. Follow progress in target/session24. No overlapping tests or rebuilds.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).

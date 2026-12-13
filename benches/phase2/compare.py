@@ -36,6 +36,7 @@ print(
 for i in (0, 2):
     for sessions in ["A", "B", "AB"]:
         paired(sessions, i)
+for i in (0, 1, 2):
     print("\n### Proof", i + 1, "\n")
     summary(["024-A", "024-B"], i)
     print()
