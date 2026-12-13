@@ -9,7 +9,7 @@ AIR2 binds rule, dimensions, endpoints and ordered pair roots before sampling in
 The integer oracle checks both recurrences at n=2,16,512. Altered statements, witnesses and openings fail. Ten alternating CPU blocks at n=4096 with eight workers compared previous FFT and bridge. Median ms for Fibonacci width 2 were 7.290 → 7.022 and width 8 were 12.688 → 12.214. Quadratic 7.217 → 7.082 and 13.601 → 12.751. Encodings matched across FFTs (260560 and 348208 bytes). Descriptive smoke test only. Accept as a scoped framework, retain v1 as the reference.
 
 ```sh
-cargo test --release --features research --lib pair_oracle
+cargo test -p stark-core --release --features research --lib pair_oracle
 sh benches/phase2/wide.sh
 python3 benches/phase2/wide.py 022-check 12 2,8 10 cpuold cpu
 ```

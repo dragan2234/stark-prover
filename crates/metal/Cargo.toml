@@ -1,0 +1,12 @@
+[package]
+name = "stark-metal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+stark-field.workspace = true
+stark-runtime.workspace = true
+
+[features]
+research = ["stark-runtime/research"]

@@ -20,11 +20,11 @@ to exact division by the product of its linear factors.
 | Transitions | 2n−2 | (X^n−1)/(X−w^(n−1)) | n−1 |
 | Boundary i in {0,T,n−1} | n−1 | X−w^i | n−2 |
 
-The test oracle in src/vm/reference.rs shares scalar identities and constructs
+The test oracle in crates/vm/src/reference.rs shares scalar identities and constructs
 coefficients independently of the evaluation algorithm. For coefficient vectors
 v_i including w^i-scaled next values, split the residual f into constant f(0),
 linear (f(v_i)−f(−v_i))/2 and diagonal quadratic parts by subtraction.
 Add f(v_i+v_j)−f(v_i)−f(v_j)+f(0) at degree i+j for i>j.
 Long division checks zero remainders and actual degree bounds. Horner evaluation
 on 2n distinct coset points catches discrepancies without aliasing.
-Run `cargo test --lib polynomial_identities`.
+Run `cargo test -p stark-vm --lib polynomial_identities`.

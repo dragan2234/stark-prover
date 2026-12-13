@@ -1,0 +1,12 @@
+[package]
+name = "stark-runtime"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon = { workspace = true, optional = true }
+
+[features]
+parallel = ["dep:rayon"]
+research = []

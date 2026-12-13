@@ -1,5 +1,7 @@
 # Code map
 
+See the [Cargo workspace](architecture/workspace.md) for crate ownership, flags and build commands.
+
 The crate root exports the statement, trace, configuration, proof, prover
 and verifier. The default library depends on BLAKE3. The optional parallel feature adds Rayon. See [backend selection](reproduction.md) for the checkpointed CPU and Metal paths.
 
@@ -45,7 +47,7 @@ plus the bounded terminal evaluation. Small examples can reveal all rows
 through repeated openings. The format contains no dedicated witness or
 full-layer arrays.
 
-Start with the coefficient reference in [composition.rs](../src/composition.rs), then read
-the standalone tests in [fri.rs](../src/fri.rs) and the public API in [integration.rs](../tests/integration.rs).
+Start with the coefficient reference in [composition.rs](../crates/core/src/composition.rs), then read
+the standalone tests in [fri.rs](../crates/core/src/fri.rs) and the public API in [integration.rs](../tests/integration.rs).
 The FRI entry points expect a transcript already bound to the initial roots.
 Use the crate-level `prove` and `verify` functions for the complete protocol.

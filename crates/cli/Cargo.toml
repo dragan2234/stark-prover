@@ -1,0 +1,16 @@
+[package]
+name = "stark-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+stark-core.workspace = true
+stark-vm.workspace = true
+
+[features]
+metal = ["stark-vm/metal"]
+research = ["stark-vm/research"]
+low-memory = ["stark-vm/low-memory"]
+compact = ["stark-vm/compact"]
+parallel = ["stark-vm/parallel"]

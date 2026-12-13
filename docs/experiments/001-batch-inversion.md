@@ -14,7 +14,7 @@ $$
 h=x^n-1,\quad f=x-1,\quad l=x-\ell,\quad d=hfl.
 $$
 
-[Composition::quotients](../../src/composition.rs) originally called [BabyBear::inverse](../../src/field.rs) once on $d$ per point. The product already combines three factors. From $v=d^{-1}$, the function recovers the three reciprocal vanishing factors
+[Composition::quotients](../../crates/core/src/composition.rs) originally called [BabyBear::inverse](../../crates/field/src/field.rs) once on $d$ per point. The product already combines three factors. From $v=d^{-1}$, the function recovers the three reciprocal vanishing factors
 
 $$
 l^2fv=l/h,\qquad hlv=1/f,\qquad hfv=1/l.
@@ -22,7 +22,7 @@ $$
 
 Each factor scales two constraints. The prover then applies the original degree-adjusted weights. All factors are nonzero on the disjoint coset. At $n=2^{20}$, the scalar loop makes 4,194,304 calls to Fermat inversion by exponentiation to $p-2$. The verifier still uses this pointwise path for sampled queries.
 
-The original domain loop remains available as `Composition::evaluations_reference`. The two paths share constraint scaling and weighted summation. The reference uses one scalar inversion per point. This lets the [timed prover](../../src/prover.rs) select either implementation in the same binary without introducing a transcript parameter.
+The original domain loop remains available as `Composition::evaluations_reference`. The two paths share constraint scaling and weighted summation. The reference uses one scalar inversion per point. This lets the [timed prover](../../crates/core/src/prover.rs) select either implementation in the same binary without introducing a transcript parameter.
 
 ## Batched evaluation
 

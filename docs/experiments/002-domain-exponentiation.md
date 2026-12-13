@@ -8,7 +8,7 @@ No cryptographic setting selects an implementation. The transcript, proof encodi
 
 ## Why the powers can be streamed
 
-Let the trace length be $n$, blowup $b$, extended size $N=bn$, coset offset $s$ a nonzero field element and $r$ a primitive root of order $N$. The [domain iterator](../../src/domain.rs) yields $x_i=sr^i$ in natural order. Define $u_i=x_i^n$ and $v_i=x_i^{n-1}$. Then
+Let the trace length be $n$, blowup $b$, extended size $N=bn$, coset offset $s$ a nonzero field element and $r$ a primitive root of order $N$. The [domain iterator](../../crates/polynomial/src/domain.rs) yields $x_i=sr^i$ in natural order. Define $u_i=x_i^n$ and $v_i=x_i^{n-1}$. Then
 
 $$
 u_0=s^n,\qquad u_{i+1}=u_i r^n,\qquad
@@ -23,7 +23,7 @@ These identities hold for every supported length and nonzero offset. Quotient ev
 
 ## Implementations
 
-[Composition::evaluations_with_powers](../../src/composition.rs) selects the strategy before the shared chunk loop. Each chunk first generates the vanishing factors and batch products. Its second pass uses the corresponding high powers for the degree shifts. The two streams retain separate positions and stay aligned even for partial chunks. The composition weights, quotient scaling and next-row indexing are shared.
+[Composition::evaluations_with_powers](../../crates/core/src/composition.rs) selects the strategy before the shared chunk loop. Each chunk first generates the vanishing factors and batch products. Its second pass uses the corresponding high powers for the degree shifts. The two streams retain separate positions and stay aligned even for partial chunks. The composition weights, quotient scaling and next-row indexing are shared.
 
 | Method | Vanishing evaluation | Degree shift | Inversion strategy |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ This recovers both required values without another Fermat inversion. D recompute
 
 The direct variants call the field power routine $2N$ times for the domain. B, C and D call it twice per domain. This excludes exponentiation within Fermat inversion. At the largest workload O uses 4,194,304 inversions and A through D each use 4,096. Thus the optimized count of **two domain powers** still entails 4,098 total calls to the field power routine during composition when inversion is included.
 
-Let $L(e)$ be the bit length of $e$ plus its population count. [BabyBear::pow](../../src/field.rs) performs one square per bit and one accumulator multiply per set bit, including the final square. Counts below describe Rust field operations, not machine instructions. With $K$ inversions the common multiplication budget is
+Let $L(e)$ be the bit length of $e$ plus its population count. [BabyBear::pow](../../crates/field/src/field.rs) performs one square per bit and one accumulator multiply per set bit, including the final square. Counts below describe Rust field operations, not machine instructions. With $K$ inversions the common multiplication budget is
 
 $$
 28N + K L(p-2) + 3(N-K).
@@ -179,9 +179,9 @@ At 1,048,576 rows the median paired saving from A to C was **663.160 ms for comp
 
 ## Correctness and reproduction
 
-The [composition unit tests](../../src/composition.rs) compare both recurrence streams and the periodic vanishing table against direct exponentiation at every point of selected domains. A separate test checks the exact order of the step and wraparound at every supported pair of trace and blowup exponents up to the BabyBear limit without allocating huge vectors. The [integration tests](../../tests/domain_powers.rs) compare complete evaluations on multiple offsets, including a rotated coset, using batch sizes 1, 7, 1,023, 1,024 and 1,025. They exercise partial chunks, oversized chunks, intersecting domains, alternate Fibonacci seeds, verification and byte-level proof equivalence.
+The [composition unit tests](../../crates/core/src/composition.rs) compare both recurrence streams and the periodic vanishing table against direct exponentiation at every point of selected domains. A separate test checks the exact order of the step and wraparound at every supported pair of trace and blowup exponents up to the BabyBear limit without allocating huge vectors. The [integration tests](../../tests/domain_powers.rs) compare complete evaluations on multiple offsets, including a rotated coset, using batch sizes 1, 7, 1,023, 1,024 and 1,025. They exercise partial chunks, oversized chunks, intersecting domains, alternate Fibonacci seeds, verification and byte-level proof equivalence.
 
-The test-only counters in [field.rs](../../src/field.rs) record actual calls to multiplication, exponentiation and inversion in a separate release test. They are absent from benchmark binaries. Identical dimensions and cosets give the same counts for any trace rows because row values never determine the loop schedule or the denominators. The count test uses constant rows to isolate composition and compares the counters with the model. The [counter results](002-counts.csv) include all five strategies at all four workloads, including D at sizes where it did not advance to paired timing.
+The test-only counters in [field.rs](../../crates/field/src/field.rs) record actual calls to multiplication, exponentiation and inversion in a separate release test. They are absent from benchmark binaries. Identical dimensions and cosets give the same counts for any trace rows because row values never determine the loop schedule or the denominators. The count test uses constant rows to isolate composition and compares the counters with the model. The [counter results](002-counts.csv) include all five strategies at all four workloads, including D at sizes where it did not advance to paired timing.
 
 From the repository root on macOS with Python 3.10+ and access to macOS time -l, run
 
@@ -190,7 +190,7 @@ cargo fmt --check
 cargo test
 cargo test --release
 cargo clippy --all-targets -- -D warnings
-STARK_COUNT_POWERS=1 cargo test --release --lib composition_operation_counts -- --nocapture
+STARK_COUNT_POWERS=1 cargo test -p stark-core --release --lib composition_operation_counts -- --nocapture
 python3 benches/run_powers.py pilot
 python3 benches/run_powers.py paired B C
 python3 benches/summarize_powers.py target/experiment-002

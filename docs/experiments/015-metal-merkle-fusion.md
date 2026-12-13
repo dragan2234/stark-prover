@@ -8,7 +8,7 @@ Pilot full retention took 818.758 ms at 2²⁰. Larger fusion factors also incre
 
 ```sh
 export STARK_METAL_HELPER="$PWD/target/phase-metal"
-P2_FUSE=128 cargo test --lib --release --features metal,research retained_oracle
+P2_FUSE=128 cargo test -p stark-commitments --lib --release --features metal,research retained_oracle
 python3 benches/phase2/run.py 015-pilot 0 12,16,18,20 full base f2 f4 f8 f16 f32 f64 f128
 python3 benches/phase2/run.py 015-screen 10 20 base f2 f4 f8 f16
 python3 benches/phase2/run.py 015-final 30 20 base f4

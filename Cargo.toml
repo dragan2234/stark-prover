@@ -1,11 +1,39 @@
-[package]
-name = "stark-prover"
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["target", "comparisons/plonky3", "comparisons/winterfell"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
+publish = false
+
+[workspace.dependencies]
+blake3 = "1.8.3"
+rayon = "=1.12.0"
+stark-field = { path = "crates/field" }
+stark-runtime = { path = "crates/runtime" }
+stark-polynomial = { path = "crates/polynomial" }
+stark-metal = { path = "crates/metal" }
+stark-commitments = { path = "crates/commitments" }
+stark-core = { path = "crates/core" }
+stark-vm = { path = "crates/vm" }
+stark-cli = { path = "crates/cli" }
+
+[package]
+name = "stark-prover"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
 
 [dependencies]
-rayon = { version = "=1.12.0", optional = true }
-blake3 = "1.8.3"
+stark-cli.workspace = true
+stark-core.workspace = true
+stark-vm.workspace = true
+rayon = { workspace = true, optional = true }
+
+[dev-dependencies]
+blake3.workspace = true
 
 [[bench]]
 name = "stark"
@@ -24,11 +52,11 @@ name = "fft_experiment"
 harness = false
 
 [features]
-metal = []
-research = []
-low-memory = []
-compact = []
-parallel = ["dep:rayon"]
+metal = ["stark-core/metal"]
+research = ["stark-core/research"]
+low-memory = ["stark-core/low-memory"]
+compact = ["stark-core/compact"]
+parallel = ["dep:rayon", "stark-core/parallel"]
 
 [[example]]
 name = "parallel"

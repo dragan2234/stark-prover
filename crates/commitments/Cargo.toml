@@ -1,0 +1,20 @@
+[package]
+name = "stark-commitments"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+stark-field.workspace = true
+stark-runtime.workspace = true
+stark-metal = { workspace = true, optional = true }
+stark-polynomial = { workspace = true, optional = true }
+blake3.workspace = true
+rayon = { workspace = true, optional = true }
+
+[features]
+parallel = ["dep:rayon", "stark-runtime/parallel"]
+research = ["stark-runtime/research", "stark-metal?/research"]
+metal = ["dep:stark-metal", "dep:stark-polynomial"]
+low-memory = []
+compact = []

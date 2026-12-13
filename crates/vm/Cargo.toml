@@ -1,0 +1,16 @@
+[package]
+name = "stark-vm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+stark-core.workspace = true
+blake3.workspace = true
+
+[features]
+metal = ["stark-core/metal"]
+research = ["stark-core/research"]
+low-memory = ["stark-core/low-memory"]
+compact = ["stark-core/compact"]
+parallel = ["stark-core/parallel"]
