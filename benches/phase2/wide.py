@@ -51,7 +51,11 @@ for log in logs.split(","):
                         [
                             "/usr/bin/time",
                             "-l",
-                            "target/release/examples/wide",
+                            *(
+                                ["target/p3study", label]
+                                if label.startswith("p3")
+                                else ["target/release/examples/wide"]
+                            ),
                             str(n),
                             str(width),
                             rule,
@@ -73,13 +77,19 @@ for log in logs.split(","):
                     ]
                     row = r.stdout.strip().split(",")
                     expected = expected or row[-1]
-                    assert expected == row[-1]
+                    assert label.startswith("p3") or expected == row[-1]
                     w.writerow(
                         [
                             stamp,
                             rev,
                             rust,
-                            lock,
+                            (
+                                hashlib.sha256(
+                                    Path("comparisons/plonky3/Cargo.lock").read_bytes()
+                                ).hexdigest()
+                                if label.startswith("p3")
+                                else lock
+                            ),
                             n,
                             4 * n,
                             width,

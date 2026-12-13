@@ -20,6 +20,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - c2b42af 023 confirmed b8 GPU width 16 and 32 gains across both rules. Next preregister 024, rebuild archived controls and measure competitive pairs.
 
+- 458841a 024 preregister 50 paired competitive blocks, 30 controls. Run competitive.sh pilot then A, small, B and controls. Finish 025 primary-source review and final reporting after confirmation.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).

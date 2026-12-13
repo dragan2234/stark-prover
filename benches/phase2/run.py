@@ -39,7 +39,9 @@ rounds = None
 for log in logs.split(","):
     n = 1 << int(log)
     for rep in range(int(reps) + 1):
-        for pos, case in enumerate(cases[:: 1 if rep % 2 == 0 else -1]):
+        for pos, case in enumerate(
+            cases[:: 1 if (rep + int(name == "024-B" and rep > 0)) % 2 == 0 else -1]
+        ):
             label, *spec = case.split(":")
             v, b, h, count, *opts = spec or ["gpu", "phase", "8", "1"]
             env = {
@@ -50,7 +52,13 @@ for log in logs.split(","):
             }
             if v.startswith("gpu"):
                 env.update(
-                    STARK_METAL_HELPER=str(Path("target/phase-metal").resolve()),
+                    STARK_METAL_HELPER=str(
+                        Path(
+                            "target/history-metal"
+                            if b == "history"
+                            else "target/phase-metal"
+                        ).resolve()
+                    ),
                     P2_METRICS="1",
                 )
             if not spec:
@@ -86,6 +94,14 @@ for log in logs.split(","):
                     + "/Cargo.lock"
                 ).read_bytes()
             ).hexdigest()
+            rev = commit
+            if b in ("old", "history"):
+                rev = cmd("git", "rev-parse", "b9326d5" if b == "old" else "139d3d7")
+                lock = hashlib.sha256(
+                    sp.check_output(
+                        ["git", "show", rev + ":comparisons/plonky3/Cargo.lock"]
+                    )
+                ).hexdigest()
             assert len(r.stdout.splitlines()) == int(count)
             for i, line in enumerate(r.stdout.splitlines()):
                 row = line.split(",")
@@ -95,12 +111,12 @@ for log in logs.split(","):
                     key
                     + [
                         stamp,
-                        commit,
+                        rev,
                         rust,
                         lock,
                         case,
                         h,
-                        4 * n if not v.startswith(("p3", "winter")) else "",
+                        2 * n if v.startswith("p3") else 4 * n,
                         2,
                         rss,
                         *times,
