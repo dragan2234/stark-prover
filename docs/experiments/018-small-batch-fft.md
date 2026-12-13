@@ -14,7 +14,7 @@ Single-worker 2²⁰ × 1 cold / median ten reused ms
 
 Widths 1…64, logs 10…22, cap 2²¹ inputs except single columns. Each other shape has one cold and one reuse, descriptive fixed order. Inputs already in native layouts. Output naturalization included. Local standalone plan also builds unused direction and scale tables. Compared every output element with both P3 implementations and tested ratios 1,2,4,8 through length 2048 against v1. Overall LDE median 60.966 → 31.234 ms with fresh plans. Accept bridge in research runs, reject parity with small batch. Digest checks pass.
 
-Build phase and `sh benches/build-study.sh pserial research`. Run `cargo test --release --features research --lib bridge` and `sh benches/phase2/fft.sh`.
+Build phase and `sh benches/build-study.sh pserial research`. Run `cargo test -p stark-polynomial --release --features research --lib bridge` and `sh benches/phase2/fft.sh`.
 
 See [methods and units](../phase-2-reproduction.md) and [raw observations](../results/phase2/).
 

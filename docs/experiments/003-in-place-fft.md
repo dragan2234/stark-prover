@@ -23,7 +23,7 @@ A through E use Montgomery batch inversion over 1,024 points and the periodic va
 
 For $m=2^k$ and primitive root $w$ of order $m$, the output at index $i$ is $P(w^i)$ with $P(X)=\sum_{j=0}^{m-1}a_jX^j$. Input coefficients are in ascending degree order. Output evaluations are in natural order. The inverse uses $w^{-1}$ and multiplies every final entry by $m^{-1}$. Orthogonality of powers gives the inverse identity because the sum of $w^{ij}$ over all $i$ is zero unless $j=0$ modulo $m$.
 
-The [recursive oracle](../../src/fft.rs) splits coefficients by parity. With $P(X)=E(X^2)+XO(X^2)$, the transforms of the even and odd halves supply the two values at the shared square. Combining them at $x$ and $-x$ gives a butterfly. This recursion consumes the index bits least significant first.
+The [recursive oracle](../../crates/polynomial/src/fft.rs) splits coefficients by parity. With $P(X)=E(X^2)+XO(X^2)$, the transforms of the even and odd halves supply the two values at the shared square. Combining them at $x$ and $-x$ gives a butterfly. This recursion consumes the index bits least significant first.
 
 ### Bit reversal
 
@@ -35,7 +35,7 @@ The reordered leaves now sit together in the order needed by each bottom-up merg
 
 For widths $L=2,4,8,\ldots,m$, split every contiguous block of $L$ entries into two halves. At position $j$ within a half, the twiddle is $t=(w^{m/L})^j$. Given the previous partial transforms $a$ and $b$, write $a+tb$ to the left and $a-tb$ to the right. Compute $tb$ once and preserve the old $a$ until both expressions are formed. The stage combines transforms of length $L/2$ into a transform of length $L$. Induction from singleton transforms yields the desired length-$m$ result.
 
-In [FftPlan](../../src/fft.rs) the order-$L$ roots are obtained by squaring in descending order. B and D advance a running twiddle by multiplication within each block. C and E store one segment per stage. If $h=L/2$, the segment starts at $h-1$ and contains $h$ elements. Even powers are copied from the preceding stage and each odd power costs one multiplication. This produces $m-1$ field elements in one allocation with $m/2-1$ multiplications for $m\ge2$. All groups in the stage use the same segment. No iterative butterfly stage allocates a vector.
+In [FftPlan](../../crates/polynomial/src/fft.rs) the order-$L$ roots are obtained by squaring in descending order. B and D advance a running twiddle by multiplication within each block. C and E store one segment per stage. If $h=L/2$, the segment starts at $h-1$ and contains $h$ elements. Even powers are copied from the preceding stage and each odd power costs one multiplication. This produces $m-1$ field elements in one allocation with $m/2-1$ multiplications for $m\ge2$. All groups in the stage use the same segment. No iterative butterfly stage allocates a vector.
 
 ### Worked example over the field of 17 elements
 
@@ -54,7 +54,7 @@ For the final butterfly at $j=1$, $a=14$, $b=14$ and $t=2$. The product is 11 mo
 
 To evaluate on $s\langle w\rangle$, scale coefficient $a_j$ by $s^j$ before the FFT. To recover coefficients after the inverse, scale by $s^{-j}$. For an LDE the input values live on the original unshifted subgroup. Interpolate first, scale by the destination offset, zero-pad and transform. The standard LDE is the special case $s=1$.
 
-The [LDE implementation](../../src/domain.rs) creates one inverse plan for $n$ and one forward plan for $N$. Both columns share those plans. D and E reserve one length-$N$ working vector, copy the immutable trace column into its prefix, interpolate in place, scale that prefix, zero the tail, transform in place and write the result to its column of the final row vector. Clearing the work vector before reusing it prevents the first column from contaminating the second. This trades a second pass over the row array for fewer intermediate buffers. The [FRI terminal transforms](../../src/fri.rs) use the selected variant, with their own small plans included in FRI time.
+The [LDE implementation](../../crates/polynomial/src/domain.rs) creates one inverse plan for $n$ and one forward plan for $N$. Both columns share those plans. D and E reserve one length-$N$ working vector, copy the immutable trace column into its prefix, interpolate in place, scale that prefix, zero the tail, transform in place and write the result to its column of the final row vector. Clearing the work vector before reusing it prevents the first column from contaminating the second. This trades a second pass over the row array for fewer intermediate buffers. The [FRI terminal transforms](../../crates/core/src/fri.rs) use the selected variant, with their own small plans included in FRI time.
 
 ## Baseline operation and storage analysis
 
@@ -320,7 +320,7 @@ cargo fmt --check
 cargo test
 cargo test --release
 cargo clippy --all-targets -- -D warnings
-STARK_FFT_COUNTS=1 cargo test --release --lib fft::metrics::allocation_counts -- --nocapture
+STARK_FFT_COUNTS=1 cargo test -p stark-polynomial --release --lib fft::metrics::allocation_counts -- --nocapture
 python3 benches/run_fft.py micro
 python3 benches/run_fft.py pilot
 python3 benches/run_fft.py paired C E

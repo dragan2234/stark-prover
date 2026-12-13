@@ -2,7 +2,7 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[38 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md)
+[39 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program.
 
@@ -10,7 +10,7 @@ The first two studies ask how fast a two-column Fibonacci prover can run on an A
 
 ## Quick start
 
-Install [stable Rust and Cargo](https://rustup.rs/). From the repository root on the Phase 3 branch, run the following commands in a POSIX shell. No GPU is required.
+Install [stable Rust and Cargo](https://rustup.rs/). From the repository root run the following commands in a POSIX shell. No GPU is required.
 
 ```sh
 cargo build --release --bin vm
@@ -36,6 +36,19 @@ loop:
     JNZ R2, loop
 HALT
 ```
+
+## Cargo workspace
+
+The root `stark-prover` package preserves the library imports, `vm` executable, examples and benchmarks. The [workspace guide](docs/architecture/workspace.md) maps dependencies and shows how to use individual crates.
+
+| Directory | Responsibility |
+|---|---|
+| `crates/field`, `crates/polynomial` | BabyBear, FFTs, polynomials and evaluation domains |
+| `crates/commitments`, `crates/metal`, `crates/runtime` | Merkle trees, optional GPU bridge and CPU scheduling |
+| `crates/core` | AIR, transcript, FRI, Fibonacci prover and verifier |
+| `crates/vm`, `crates/cli` | Register machine, execution proofs and command handling |
+
+Use `cargo build --workspace` to build all packages. Run `cargo test --workspace` for the full default suite. CPU builds need no GPU helper.
 
 ## Architecture
 
@@ -76,7 +89,7 @@ The [machine](docs/vm/architecture.md) has eight BabyBear registers and up to 25
 | JNZ | `JNZ R2, loop` | Jump if nonzero |
 | HALT | `HALT` | Stop and freeze the state |
 
-For a program of length P, each [trace](src/vm/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
+For a program of length P, each [trace](crates/vm/src/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
 
 The [STARK backend](docs/vm/proving.md) interpolates columns by inverse FFT and evaluates them on a disjoint coset. Dividing residuals by [vanishing polynomials](docs/vm/polynomial-air.md) bounds quotient degrees by n − 1 for n rows. BLAKE3 commitments and a Fiat–Shamir transcript bind the program, register endpoints, length and configuration. FRI tests two random trace projections and the weighted composition. The [verifier](docs/vm/verification.md) authenticates samples and recomputes the local constraints.
 
@@ -194,7 +207,7 @@ The two systems make different security assumptions. The timings do not establis
 
 ### Supported AIRs
 
-The specialized API proves the two-register Fibonacci recurrence. The optional [AIR2 framework](src/air2.rs) handles 1–64 independent pairs of one rule, either Fibonacci or the quadratic transition $(a,b) \mapsto (a^2+b,a)$. It uses a separate transcript and typed verifier. See [degree bounds and proof layout](docs/experiments/022-generic-air.md).
+The specialized API proves the two-register Fibonacci recurrence. The optional [AIR2 framework](crates/core/src/air2.rs) handles 1–64 independent pairs of one rule, either Fibonacci or the quadratic transition $(a,b) \mapsto (a^2+b,a)$. It uses a separate transcript and typed verifier. See [degree bounds and proof layout](docs/experiments/022-generic-air.md).
 
 ![At 65,536 rows the local hybrid beats the local CPU at widths 16 and 32 for both recurrences](docs/results/phase2/charts/air.svg)
 
@@ -218,8 +231,8 @@ The specialized API proves the two-register Fibonacci recurrence. The optional [
 Run the CPU test suite, exercise the original Fibonacci API and rebuild the VM charts from the archived data with Python 3.
 
 ```sh
-cargo test
-cargo test --release --all-features
+cargo test --workspace
+cargo test --workspace --release --all-features
 cargo run --release --example fibonacci -- --rows 65536
 python3 scripts/vm_charts.py
 ```
@@ -268,18 +281,24 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | Study | Implementation or evidence |
 |---|---|
 | [026 · Architecture](docs/vm/architecture.md) | Bounded field machine |
-| [027 · Interpreter](src/vm/interpreter.rs) | [Assembly parser](src/vm/program.rs) and deterministic steps |
-| [028 · Trace](src/vm/trace.rs) | Pre-states and halted padding |
-| [029 · CPU AIR](src/vm/air.rs) | Direct constraint checks |
+| [027 · Interpreter](crates/vm/src/interpreter.rs) | [Assembly parser](crates/vm/src/program.rs) and deterministic steps |
+| [028 · Trace](crates/vm/src/trace.rs) | Pre-states and halted padding |
+| [029 · CPU AIR](crates/vm/src/air.rs) | Direct constraint checks |
 | [030 · Program binding](docs/vm/constraints.md#public-program-binding) | One-hot fetch |
 | [031 · Control flow](docs/vm/constraints.md#control-flow) | Branch decisions and loops |
-| [032 · Polynomial AIR](docs/vm/polynomial-air.md) | [Coefficient oracle](src/vm/reference.rs) |
-| [033 · Quotients](src/vm/polynomial.rs) | Scope-specific division |
-| [034 · Composition](src/vm/composition.rs) | Random weights and projections |
+| [032 · Polynomial AIR](docs/vm/polynomial-air.md) | [Coefficient oracle](crates/vm/src/reference.rs) |
+| [033 · Quotients](crates/vm/src/polynomial.rs) | Scope-specific division |
+| [034 · Composition](crates/vm/src/composition.rs) | Random weights and projections |
 | [035 · Prover](docs/vm/proving.md) | Wide commitments and FRI |
 | [036 · Verifier](docs/vm/verification.md) | Authenticated samples |
 | [037 · Proof codec and CLI](docs/vm/examples.md) | Separate processes |
 | [038 · Performance](docs/vm/benchmarks.md) | Matched Fibonacci workloads |
+
+### Phase 4A · Engineering
+
+| Study | Scope |
+|---|---|
+| [039 · Cargo workspace modularization](docs/experiments/039-workspace-modularization.md) | Crate boundaries, proof compatibility and paired regression checks |
 
 ## Current limitations
 

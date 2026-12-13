@@ -1,6 +1,6 @@
 # From STARK Prover to Provable Virtual Machine: Architecture, Algebraic Constraints and Performance
 
-**Phase 3 · Experiments 026–038** · [Index](../README.md#experiment-index) · [Implementation](../src/vm/) · [Raw data](vm/038.csv)
+**Phase 3 · Experiments 026–038** · [Index](../README.md#experiment-index) · [Implementation](../crates/vm/src/) · [Raw data](vm/038.csv)
 
 ## Abstract
 
@@ -12,7 +12,7 @@ A specialized algebraic intermediate representation (AIR) encodes the recurrence
 
 ## Machine and interpreter · 026–028
 
-The [parser](../src/vm/program.rs) resolves labels in two passes, rejects invalid targets and accepts 1–256 instructions. The [interpreter](../src/vm/interpreter.rs) starts at PC and clock zero. Sources read the old register file, so the destination may alias a source. An invalid successor fails before committing the step. Arithmetic is in BabyBear, modulo 2,013,265,921.
+The [parser](../crates/vm/src/program.rs) resolves labels in two passes, rejects invalid targets and accepts 1–256 instructions. The [interpreter](../crates/vm/src/interpreter.rs) starts at PC and clock zero. Sources read the old register file, so the destination may alias a source. An invalid successor fails before committing the step. Arithmetic is in BabyBear, modulo 2,013,265,921.
 
 - NOP advances. SET loads an immediate and MOV copies a register.
 - ADD, SUB and MUL combine a register with a register or constant.
@@ -65,13 +65,13 @@ The [coefficient oracle](vm/polynomial-air.md) uses polarization and exact long 
 1. Commit to all extended rows. Each row digest is packed losslessly as 16 field elements in the indexed BLAKE3 tree.
 2. Bind configuration, dimensions, T, canonical program, endpoints and the wide root in the VM v1 [transcript](vm/proving.md). Draw independent BabyBear coefficients. Weight each transition quotient by a scalar and every other quotient by a linear polynomial. The sum has degree below n.
 3. Form two random linear combinations covering every trace column. Bind their joint root and the composition root before drawing folding challenges.
-4. Run [coordinate-wise FRI](../src/fri.rs) on the two projections and composition. Bind terminal coefficients before sampling 32 positions with replacement. Include authenticated wide rows at opposite points and at the shifted position.
+4. Run [coordinate-wise FRI](../crates/core/src/fri.rs) on the two projections and composition. Bind terminal coefficients before sampling 32 positions with replacement. Include authenticated wide rows at opposite points and at the shifted position.
 
 ## Independent verification · 036–037
 
-The [verifier](../src/vm/verification.rs) takes a public program, inputs, proof and configuration. It reconstructs the challenges and indices, checks paths and folds against the terminal polynomial, recomputes projections and evaluates the quotient sum at sampled points. It needs no interpreter or complete witness. For fixed terminal size and q queries its work is $O(P+q(P+\log^2 n))$. Projection and composition checks are probabilistic.
+The [verifier](../crates/vm/src/verification.rs) takes a public program, inputs, proof and configuration. It reconstructs the challenges and indices, checks paths and folds against the terminal polynomial, recomputes projections and evaluates the quotient sum at sampled points. It needs no interpreter or complete witness. For fixed terminal size and q queries its work is $O(P+q(P+\log^2 n))$. Projection and composition checks are probabilistic.
 
-The [versioned codec](../src/vm/wire.rs) carries the claimed registers and length. Callers choose which outputs they expect. The full example below pins every register and the step count. The serialized proof alone does not specify the intended public program.
+The [versioned codec](../crates/vm/src/wire.rs) carries the claimed registers and length. Callers choose which outputs they expect. The full example below pins every register and the step count. The serialized proof alone does not specify the intended public program.
 
 ## Performance · 038
 
