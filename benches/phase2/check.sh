@@ -1,10 +1,10 @@
 set -eu
-cargo fmt --check
-cargo check --all-targets
-cargo test
-cargo test --release
-cargo test --all-features
-cargo test --release --all-features
-cargo clippy --all-targets -- -D warnings
-cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --all --check
+cargo check --workspace --all-targets
+cargo test --workspace
+cargo test --workspace --release
+cargo test --workspace --all-features
+cargo test --workspace --release --all-features
+cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 python3 benches/audit.py
