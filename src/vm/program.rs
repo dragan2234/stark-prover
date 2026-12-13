@@ -22,3 +22,99 @@ impl Program {
         &self.0
     }
 }
+
+use super::{Operand, Register};
+use crate::{BabyBear as F, MODULUS};
+use std::collections::BTreeMap;
+
+fn register(s: &str) -> Result<Register, &'static str> {
+    use Register::*;
+    match s.as_bytes() {
+        [b'R' | b'r', n @ b'0'..=b'7'] => {
+            Ok([R0, R1, R2, R3, R4, R5, R6, R7][usize::from(n - b'0')])
+        }
+        _ => Err("expected R0 through R7"),
+    }
+}
+fn immediate(s: &str) -> Result<F, &'static str> {
+    let value = s.parse::<i64>().map_err(|_| "expected decimal constant")?;
+    if value.unsigned_abs() >= u64::from(MODULUS) {
+        return Err("constant outside field range");
+    }
+    Ok(F::new(value.rem_euclid(i64::from(MODULUS)) as u32))
+}
+
+fn parse_line(s: &str, labels: &BTreeMap<&str, usize>) -> Result<Instruction, &'static str> {
+    use Instruction::*;
+    let (op, rest) = s.split_once(char::is_whitespace).unwrap_or((s, ""));
+    let args: Vec<_> = rest.split_terminator(',').map(str::trim).collect();
+    if rest.ends_with(',') || args.contains(&"") {
+        return Err("empty operand");
+    }
+    let target = |arg: &str| {
+        arg.parse::<usize>()
+            .ok()
+            .or_else(|| labels.get(arg).copied())
+            .ok_or("unknown branch target")
+    };
+    let rhs = |arg: &str| match register(arg) {
+        Ok(r) => Ok(Operand::Reg(r)),
+        Err(_) => immediate(arg).map(Operand::Imm),
+    };
+    Ok(match (op.to_ascii_uppercase().as_str(), args.as_slice()) {
+        ("NOP", []) => Nop,
+        ("HALT", []) => Halt,
+        ("SET", [d, k]) => Set(register(d)?, immediate(k)?),
+        ("MOV", [d, a]) => Mov(register(d)?, register(a)?),
+        ("ADD", [d, a, b]) => Add(register(d)?, register(a)?, rhs(b)?),
+        ("SUB", [d, a, b]) => Sub(register(d)?, register(a)?, rhs(b)?),
+        ("MUL", [d, a, b]) => Mul(register(d)?, register(a)?, rhs(b)?),
+        ("JMP", [t]) => Jmp(target(t)?),
+        ("JZ", [a, t]) => Jz(register(a)?, target(t)?),
+        ("JNZ", [a, t]) => Jnz(register(a)?, target(t)?),
+        _ => return Err("unknown opcode or wrong operand count"),
+    })
+}
+impl std::str::FromStr for Program {
+    type Err = Error;
+    fn from_str(source: &str) -> Result<Self, Self::Err> {
+        let mut labels = BTreeMap::new();
+        let mut lines = Vec::new();
+        for (i, raw) in source.lines().enumerate() {
+            let line = i + 1;
+            let mut text = raw.split(['#', ';']).next().unwrap().trim();
+            if let Some((label, rest)) = text.split_once(':') {
+                let name = label.trim();
+                if name.is_empty()
+                    || name.starts_with(|c: char| c.is_ascii_digit())
+                    || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+                {
+                    return Err(Error::Syntax {
+                        line,
+                        message: "invalid label",
+                    });
+                }
+                if labels.insert(name, lines.len()).is_some() {
+                    return Err(Error::Syntax {
+                        line,
+                        message: "duplicate label",
+                    });
+                }
+                text = rest.trim();
+            }
+            if !text.is_empty() {
+                lines.push((line, text));
+                if lines.len() > MAX_PROGRAM_LEN {
+                    return Err(Error::ProgramLength(lines.len()));
+                }
+            }
+        }
+        let code = lines
+            .into_iter()
+            .map(|(line, text)| {
+                parse_line(text, &labels).map_err(|message| Error::Syntax { line, message })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Self::new(code)
+    }
+}

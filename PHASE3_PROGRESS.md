@@ -3,3 +3,4 @@
 Base `2835a4d`. Local development only. No performance runs, RAM or proof integration.
 
 - 026 · Defined the [machine](docs/vm/architecture.md), typed operands, validated public program and initial state.
+- 027 · Two-pass assembly, deterministic step/run and atomic errors. Parser, arithmetic and clock-limit tests in tests/vm.rs.

@@ -15,3 +15,5 @@ The public inputs are an immutable program of 1–256 instructions, eight initia
 The default successor is PC+1. Each instruction, including HALT, costs one tick. HALT at tick L succeeds. Otherwise attempting another tick fails. Stepping after halt, falling off the program and invalid targets are errors. An unsuccessful step leaves the state unchanged. Padding copies the terminal state without executing another instruction.
 
 The instruction table is distinct from mutable CPU state. A later lookup argument could replace its selector columns. Memory and RISC-V semantics are outside this machine.
+
+Assembly uses one instruction per line, comma-separated operands, case-insensitive opcodes and registers, and case-sensitive ASCII identifiers followed by a colon. Labels can precede an instruction on the same line. Comments start with # or a semicolon. Signed decimal constants require magnitude below p. Numeric targets are zero-based. The two-pass parser resolves forward references and checks all targets, even unreachable ones.
