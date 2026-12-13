@@ -33,9 +33,9 @@ The [published 003 comparison](experiments/003-in-place-fft.md) reported 6.342 s
 
 ¹ Rust process only. The [helper](results/013-paired-profile.csv) reported a separate median peak of 159.37 MiB. Summing independent peaks does not give simultaneous unified-memory use. A full-width trace dispatch requests about 288 MiB of Metal buffers. Device-resident memory can escape process RSS accounting.
 
-![System proving time](results/times.svg)
+![Local proving times in seconds for the six retained and reference configurations](results/times.svg)
 
-![System ratios](results/speedup.svg)
+![Local speedup ratios against the original serial prover](results/speedup.svg)
 
 ## Which changes mattered?
 
@@ -46,13 +46,13 @@ The [published 003 comparison](experiments/003-in-place-fft.md) reported 6.342 s
 5. [Rayon](experiments/010-multicore.md) plus compact retention saved 82.05% versus optimized serial in 013. The local scan showed diminishing returns above six workers. Eight compact workers gave the strongest repeated CPU result. Process CPU use was roughly 6.75 core equivalents in 013. Worker count does not establish scheduler placement.
 6. [Metal](experiments/012-metal-gpu.md) accelerated indexed commitments. Returning just the checkpoint suffix avoided transferring every digest. In 013 the hybrid saved another 45.01% paired against compact CPU. The largest remaining hybrid timer was the first commitment, 111.568 ms including cold setup. On the 4096 and 65536 screens, CPU-only proving was quicker.
 
-![Stage medians](results/stages.svg)
+![Median LDE, AIR, commitment and FRI times by local configuration](results/stages.svg)
 
-![Thread scaling](results/threads.svg)
+![One to eight CPU workers for the local prover and Plonky3](results/threads.svg)
 
-![Memory](results/rss.svg)
+![Peak Rust process RSS by configuration, excluding the Metal helper](results/rss.svg)
 
-![Measured frontier](results/pareto.svg)
+![Median proving time versus peak RSS for three tree retention strategies](results/pareto.svg)
 
 ## Competitive results and limits
 

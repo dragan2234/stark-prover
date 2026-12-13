@@ -1,6 +1,10 @@
 # Reproducing the Apple Silicon series
 
-Use the local research branch on macOS ARM64. Run in a clean checkout from the root. Keep other heavy processes idle. The host is an M1 Pro (six performance and two efficiency cores, 16 GB), rustc 1.98.1. No CPU affinity or power mode is assumed. Each CSV records its source commit. Check out that revision in a separate working tree to reproduce the precise binary. Cargo.lock and comparisons/plonky3/Cargo.lock pin transitive versions. The latter's SHA-256 identifies the benchmark build graph including optional packages. All builds use release defaults. Portable has no extra flags. Native and other named binaries use -C target-cpu=native, multi enables P3 parallel. Do not run two drivers simultaneously.
+Use the research branch and its full history on ARM64 macOS. Run in a clean checkout from the root. Keep other heavy processes idle. The host is an M1 Pro (six performance and two efficiency cores, 16 GB), rustc 1.98.1. No CPU affinity or power mode is assumed. Each CSV records its source commit. Check out that revision in a separate working tree to reproduce the precise binary. Cargo.lock and comparisons/plonky3/Cargo.lock pin transitive versions. The latter's SHA-256 identifies the benchmark build graph including optional packages. All builds use release defaults. Portable has no extra flags. Native and other named binaries use -C target-cpu=native, multi enables P3 parallel. Run only one driver at a time.
+
+## Experiment 004 example
+
+Use the [historical build instructions](#rebuilding-prior-experiments) below to prepare a worktree at b9326d5 and copy benches/build-study.sh and benches/analyze.py into it from the research branch. Create docs/results before running the driver. Leave archived CSVs in the original checkout unchanged.
 
 ```sh
 sh benches/build-study.sh
@@ -18,7 +22,7 @@ For primitives, iteration zero measures first use in a new process per operation
 
 ## Backend selection and validation
 
-Use the complete local Git history. The rejected variants live at the source commits below to keep them out of the default implementation. The repo root is the working directory. Python 3.11 or newer suffices for the reporting scripts. Run the CPU checks with the GPU helper unset.
+Use a full clone for the historical controls. The rejected variants live at the source commits below to keep them out of the default implementation. The repo root is the working directory. Python 3.11 or newer suffices for the reporting scripts. Run the CPU checks with the GPU helper unset.
 
 ```sh
 unset STARK_METAL_HELPER STUDY RUSTFLAGS OPS BUILD
@@ -53,11 +57,11 @@ git worktree add --detach target/replay-013 6f94a5d
 (cd target/replay-013 && sh benches/final.sh)
 ```
 
-For the other rows, substitute the indicated revision and follow the commands in the corresponding report from the new directory. Create target and docs/results first. The release revision sometimes predates the reporting scripts. Run analyses from the finished branch against the recorded CSVs or use a copy of its reporting scripts with the new observations. Do not run historical field or SIMD scripts against a source tree with the experimental features removed.
+For Experiments 001–003, use 94d245f with the commands in each [experiment report](../README.md#experiment-index). For the other rows, substitute the indicated revision and follow the commands in the corresponding report from the new directory. Create target and docs/results first. The release revision sometimes predates the reporting scripts. Run analyses from the finished branch against the recorded CSVs or use a copy of its reporting scripts with the new observations. Do not run historical field or SIMD scripts against a source tree with the experimental features removed.
 
-| Study | Local source | Entry point |
+| Study | Source commit | Entry point |
 |---|---|---|
-| [004](experiments/004-plonky3-comparison.md) | b9326d5 | Copy benches/build-study.sh from the finished branch, then use the commands above |
+| [004](experiments/004-plonky3-comparison.md) | b9326d5 | Copy benches/build-study.sh and benches/analyze.py from the research branch, then use the commands above |
 | [005](experiments/005-merkle-optimization.md) | 3f632e1 | research binary, indexed leaf and storage cases |
 | [006](experiments/006-fri-optimization.md) | 3b65df5 | research binary, FRI profiles |
 | [007](experiments/007-memory-efficient-proving.md) | 8c48fc2 | replay and checkpoint sweep |

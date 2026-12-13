@@ -1,34 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="410" viewBox="0 0 840 410" font-family="sans-serif" font-size="14" fill="#172f47">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="274" viewBox="0 0 860 274" font-family="sans-serif" font-size="15" fill="#172f47">
 <rect width="100%" height="100%" fill="#fafbfc"/>
-<text x="16" y="30" font-size="18">Parent process peak RSS · MiB · GPU helper excluded</text>
-<text x="16" y="66">original · 1T</text>
-<rect x="212" y="50" width="320.90" height="21" fill="#28558c"/>
-<text x="540.9" y="66">877.289</text>
-<text x="16" y="100">base · 1T</text>
-<rect x="212" y="84" width="320.20" height="21" fill="#00776a"/>
-<text x="540.2" y="100">875.375</text>
-<text x="16" y="134">serial · 1T</text>
-<rect x="212" y="118" width="321.84" height="21" fill="#28558c"/>
-<text x="541.8" y="134">879.859</text>
-<text x="16" y="168">m256 · 1T</text>
-<rect x="212" y="152" width="41.98" height="21" fill="#00776a"/>
-<text x="262.0" y="168">114.758</text>
-<text x="16" y="202">m8pool · 8T</text>
-<rect x="212" y="186" width="75.91" height="21" fill="#28558c"/>
-<text x="295.9" y="202">207.516</text>
-<text x="16" y="236">gpu · 8T</text>
-<rect x="212" y="220" width="97.07" height="21" fill="#00776a"/>
-<text x="317.1" y="236">265.359</text>
-<text x="16" y="270">p3close · 1T</text>
-<rect x="212" y="254" width="442.39" height="21" fill="#28558c"/>
-<text x="662.4" y="270">1209.422</text>
-<text x="16" y="304">p3 · 1T</text>
-<rect x="212" y="288" width="192.82" height="21" fill="#00776a"/>
-<text x="412.8" y="304">527.141</text>
-<text x="16" y="338">p3 · 8T</text>
-<rect x="212" y="322" width="193.24" height="21" fill="#28558c"/>
-<text x="413.2" y="338">528.297</text>
-<text x="16" y="372">winter · 1T</text>
-<rect x="212" y="356" width="510.00" height="21" fill="#00776a"/>
-<text x="730.0" y="372">1394.250</text>
+<text x="16" y="30" font-size="18">013 · Median peak RSS · Metal helper excluded</text>
+<text x="16" y="66">Original serial</text>
+<rect x="234" y="50" width="508.51" height="21" fill="#28558c"/>
+<text x="750.5" y="66">877.289 MiB</text>
+<text x="16" y="100">Experiment 003</text>
+<rect x="234" y="84" width="507.40" height="21" fill="#28558c"/>
+<text x="749.4" y="100">875.375 MiB</text>
+<text x="16" y="134">Optimized serial</text>
+<rect x="234" y="118" width="510.00" height="21" fill="#28558c"/>
+<text x="752.0" y="134">879.859 MiB</text>
+<text x="16" y="168">Low-memory serial</text>
+<rect x="234" y="152" width="66.52" height="21" fill="#28558c"/>
+<text x="308.5" y="168">114.758 MiB</text>
+<text x="16" y="202">Compact CPU · 8 workers</text>
+<rect x="234" y="186" width="120.28" height="21" fill="#28558c"/>
+<text x="362.3" y="202">207.516 MiB</text>
+<text x="16" y="236">Metal hybrid · 8 workers</text>
+<rect x="234" y="220" width="153.81" height="21" fill="#00776a"/>
+<text x="395.8" y="236">265.359 MiB</text>
 </svg>

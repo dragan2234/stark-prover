@@ -1,34 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="410" viewBox="0 0 840 410" font-family="sans-serif" font-size="14" fill="#172f47">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="274" viewBox="0 0 860 274" font-family="sans-serif" font-size="15" fill="#172f47">
 <rect width="100%" height="100%" fill="#fafbfc"/>
-<text x="16" y="30" font-size="18">Fibonacci · seconds per proof · 2²⁰ rows</text>
-<text x="16" y="66">original · 1T</text>
-<rect x="212" y="50" width="510.00" height="21" fill="#28558c"/>
-<text x="730.0" y="66">6.282</text>
-<text x="16" y="100">base · 1T</text>
-<rect x="212" y="84" width="298.47" height="21" fill="#00776a"/>
-<text x="518.5" y="100">3.676</text>
-<text x="16" y="134">serial · 1T</text>
-<rect x="212" y="118" width="266.54" height="21" fill="#28558c"/>
-<text x="486.5" y="134">3.283</text>
-<text x="16" y="168">m256 · 1T</text>
-<rect x="212" y="152" width="273.34" height="21" fill="#00776a"/>
-<text x="493.3" y="168">3.367</text>
-<text x="16" y="202">m8pool · 8T</text>
-<rect x="212" y="186" width="47.98" height="21" fill="#28558c"/>
-<text x="268.0" y="202">0.591</text>
-<text x="16" y="236">gpu · 8T</text>
-<rect x="212" y="220" width="26.57" height="21" fill="#00776a"/>
-<text x="246.6" y="236">0.327</text>
-<text x="16" y="270">p3close · 1T</text>
-<rect x="212" y="254" width="487.09" height="21" fill="#28558c"/>
-<text x="707.1" y="270">6.000</text>
-<text x="16" y="304">p3 · 1T</text>
-<rect x="212" y="288" width="197.81" height="21" fill="#00776a"/>
-<text x="417.8" y="304">2.437</text>
-<text x="16" y="338">p3 · 8T</text>
-<rect x="212" y="322" width="41.61" height="21" fill="#28558c"/>
-<text x="261.6" y="338">0.512</text>
-<text x="16" y="372">winter · 1T</text>
-<rect x="212" y="356" width="272.91" height="21" fill="#00776a"/>
-<text x="492.9" y="372">3.362</text>
+<text x="16" y="30" font-size="18">013 · Median proving time · 1,048,576 Fibonacci rows</text>
+<text x="16" y="66">Original serial</text>
+<rect x="234" y="50" width="510.00" height="21" fill="#28558c"/>
+<text x="752.0" y="66">6.282 s</text>
+<text x="16" y="100">Experiment 003</text>
+<rect x="234" y="84" width="298.47" height="21" fill="#28558c"/>
+<text x="540.5" y="100">3.676 s</text>
+<text x="16" y="134">Optimized serial</text>
+<rect x="234" y="118" width="266.54" height="21" fill="#28558c"/>
+<text x="508.5" y="134">3.283 s</text>
+<text x="16" y="168">Low-memory serial</text>
+<rect x="234" y="152" width="273.34" height="21" fill="#28558c"/>
+<text x="515.3" y="168">3.367 s</text>
+<text x="16" y="202">Compact CPU · 8 workers</text>
+<rect x="234" y="186" width="47.98" height="21" fill="#28558c"/>
+<text x="290.0" y="202">0.591 s</text>
+<text x="16" y="236">Metal hybrid · 8 workers</text>
+<rect x="234" y="220" width="26.57" height="21" fill="#00776a"/>
+<text x="268.6" y="236">0.327 s</text>
 </svg>

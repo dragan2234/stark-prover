@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="206" viewBox="0 0 840 206" font-family="sans-serif" font-size="14" fill="#172f47">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="206" viewBox="0 0 860 206" font-family="sans-serif" font-size="15" fill="#172f47">
 <rect width="100%" height="100%" fill="#fafbfc"/>
-<text x="16" y="30" font-size="18">004 · system proof time in seconds · unequal protocols</text>
-<text x="16" y="66">base · 1T</text>
-<rect x="212" y="50" width="310.55" height="21" fill="#28558c"/>
-<text x="530.6" y="66">3.658</text>
-<text x="16" y="100">p3close · 1T</text>
-<rect x="212" y="84" width="510.00" height="21" fill="#00776a"/>
-<text x="730.0" y="100">6.007</text>
-<text x="16" y="134">p3 · 1T</text>
-<rect x="212" y="118" width="204.39" height="21" fill="#28558c"/>
-<text x="424.4" y="134">2.407</text>
-<text x="16" y="168">p3 · 8T</text>
-<rect x="212" y="152" width="42.30" height="21" fill="#00776a"/>
-<text x="262.3" y="168">0.498</text>
+<text x="16" y="30" font-size="18">004 · Median proving time · different protocols</text>
+<text x="16" y="66">Experiment 003</text>
+<rect x="234" y="50" width="310.55" height="21" fill="#28558c"/>
+<text x="552.6" y="66">3.658 s</text>
+<text x="16" y="100">Plonky3 · 4× serial</text>
+<rect x="234" y="84" width="510.00" height="21" fill="#00776a"/>
+<text x="752.0" y="100">6.007 s</text>
+<text x="16" y="134">Plonky3 · 1T</text>
+<rect x="234" y="118" width="204.39" height="21" fill="#00776a"/>
+<text x="446.4" y="134">2.407 s</text>
+<text x="16" y="168">Plonky3 · 8T</text>
+<rect x="234" y="152" width="42.30" height="21" fill="#00776a"/>
+<text x="284.3" y="168">0.498 s</text>
 </svg>

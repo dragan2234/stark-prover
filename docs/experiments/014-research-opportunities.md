@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-This is a targeted review and one follow-up measurement. No novelty, deployed security, or upstream compatibility is asserted. Each proposal needs a separate protocol-specific test. The same applications can have different hash, field, arity and opening requirements. No maintainer contact or publication is part of this work.
+This is a targeted review and one follow-up measurement. No novelty, deployed security, or upstream compatibility is asserted. Each proposal needs a separate protocol-specific test. The same applications can have different hash, field, arity and opening requirements.
 
 ### Selecting a Plonky3 transform
 
