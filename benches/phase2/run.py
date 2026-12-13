@@ -62,6 +62,8 @@ for log in logs.split(","):
             for item in opts:
                 key, value = item.split("=")
                 env["P2_" + key] = value
+            if "P2_ROUNDS" in env:
+                env.pop("P2_METRICS", None)
             env.update(STUDY=v, RAYON_NUM_THREADS=h, P2_REPEAT=count)
             stamp = datetime.datetime.now(datetime.UTC).isoformat()
             r = sp.run(
