@@ -35,3 +35,9 @@ jobs:
           cargo test --locked --release --features compact,parallel
           cargo test --locked --release --all-features
           cargo clippy --locked --all-targets --all-features -- -D warnings
+      - name: Prove and independently verify the VM Fibonacci example
+        run: |
+          cargo build --locked --release --bin vm
+          program=examples/programs/fibonacci.asm
+          target/release/vm prove "$program" --output target/fib.bin
+          target/release/vm verify "$program" target/fib.bin --expected-r0 89 --steps 54
