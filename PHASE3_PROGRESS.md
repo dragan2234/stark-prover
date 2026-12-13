@@ -19,3 +19,4 @@ Validation passed with 69 tests in each default profile and 73 in all-feature re
 - 033 · Coset LDE and scope-specific quotients match every long-division result at all 2n test points.
 - 034 · Bound program, endpoints, dimensions and configuration. Random composition agrees with the coefficient sum.
 - 035 · Timed CPU prover with wide commitments, random projections and existing coordinate FRI. Deterministic proving passed.
+- 036 · Independent sampled verifier passed all ten opcodes, three blowups, statement binding and CPU pool equality.
