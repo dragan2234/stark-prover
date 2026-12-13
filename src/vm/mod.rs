@@ -54,3 +54,7 @@ pub use trace::{Row, Trace};
 
 mod air;
 pub use air::CpuAir;
+
+mod polynomial;
+#[cfg(test)]
+mod reference;

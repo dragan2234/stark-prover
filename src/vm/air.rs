@@ -14,7 +14,7 @@ fn bit(x: F) -> F {
 }
 
 // Index only by public program data, never by the witness PC.
-fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     use super::Operand;
     let value = |source| match source {
         Operand::Imm(k) => k,
@@ -51,7 +51,7 @@ fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     emit("target", r.target - target);
 }
 
-fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     use Opcode::*;
     let op = |code: Opcode| r.ops[code as usize];
     let mut sum = F::ZERO;
@@ -70,7 +70,7 @@ fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     emit("ALU result", r.result - value);
 }
 
-fn control(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn control(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     let z = r.zero;
     emit("zero bit", bit(z));
     emit("zero test", r.a * z);
@@ -82,7 +82,7 @@ fn control(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
     emit("branch decision", r.taken - taken);
 }
 
-fn transition(r: &Row, next: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn transition(r: &Row, next: &Row, emit: &mut impl FnMut(&'static str, F)) {
     let halt = r.ops[Opcode::Halt as usize];
     emit("clock", next.clock - r.clock - F::ONE + r.halted);
     emit("halt transition", next.halted - halt);

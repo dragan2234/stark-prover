@@ -13,4 +13,6 @@ The [CPU AIR](docs/vm/constraints.md) has P+74 scalar relations, maximum degree 
 
 Validation passed with 69 tests in each default profile and 73 in all-feature release. Formatting and both default and all-feature Clippy passed with warnings denied.
 
-Future work could compare direct residuals with interpolated polynomial identities on small domains. No proof system integration or subsequent experiment has started.
+## Phase 3B · VM proofs
+
+- 032 · [Polynomial AIR](docs/vm/polynomial-air.md) validated by coefficient polarization and exact division on four traces.
