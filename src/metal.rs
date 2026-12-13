@@ -162,3 +162,31 @@ pub(crate) fn dispatch(
     }
     result.map(|(_, bytes)| bytes)
 }
+
+#[cfg(test)]
+#[test]
+fn retained_oracle() {
+    if std::env::var_os("STARK_METAL_HELPER").is_none() {
+        return;
+    }
+    fn check<const W: usize>(device: &mut Device) {
+        use crate::{BabyBear as F, merkle::Tree};
+        for n in [128, 1024, 16384] {
+            let rows: Vec<[F; W]> = (0..n)
+                .map(|i| {
+                    std::array::from_fn(|j| F::new(((i * W + j) as u32).wrapping_mul(24110121)))
+                })
+                .collect();
+            let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
+            for b in [1, 2, 4, 8, 16, 32, 64, 128] {
+                let expected = Tree::cpu(rows.clone(), b).digest_bytes();
+                let (_, actual) = device.run(3, n, W, b, &input).unwrap();
+                assert!(expected == actual, "width {W} block {b}");
+            }
+        }
+    }
+    let mut d = Device::start().unwrap();
+    check::<1>(&mut d);
+    check::<2>(&mut d);
+    check::<3>(&mut d);
+}

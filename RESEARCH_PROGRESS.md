@@ -1,3 +1,7 @@
+# Phase 2 research log
+
+Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to merged origin/main b0376ad. Phase 1 reference 327.237 ms hybrid at 2²⁰. No remote writes. Active 015. Hypothesis: threadgroup reduction cuts intermediate storage and wall time. Next build with sh benches/phase2/build.sh and compare checkpoint digests. Remaining 016–025. See docs/phase-2-reproduction.md for reruns.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).

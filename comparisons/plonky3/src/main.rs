@@ -63,6 +63,15 @@ fn main() {
             _ => micro(n, &args[3], D::default()),
         };
     }
+    let repeat = std::env::var("P2_REPEAT")
+        .unwrap_or_else(|_| "1".into())
+        .parse::<usize>()
+        .unwrap();
+    for _ in 0..repeat {
+        one(v, n);
+    }
+}
+fn one(v: &str, n: usize) {
     let start = Instant::now();
     if v.starts_with("p3") {
         if v == "p3small" {

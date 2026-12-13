@@ -76,3 +76,41 @@ kernel void parents(device uint *x [[buffer(0)]],device uint *y [[buffer(1)]],co
     compress(cv,m,1,10);
     for(int j=0;j<8;j++)y[args.w+8*i+j]=cv[j];
 }
+
+// Each 128-lane tile contains one or more aligned subtrees. A child
+// remains in its original slot until its parent replaces the left child.
+kernel void checkpoints(device uint *x [[buffer(0)]], device uint *y [[buffer(1)]],
+        constant uint4 &args [[buffer(2)]], uint i [[thread_position_in_grid]],
+        uint lane [[thread_index_in_threadgroup]]) {
+    threadgroup uint tile[128*8];
+    uint cv[8], m[16]={};
+    for(uint j=0;j<8;j++) cv[j]=iv[j];
+    uint carry=i;
+    m[0]=i<<8;
+    for(uint j=0;j<args.y;j++){
+        uint a=x[i*args.y+j];
+        m[j+1]=(a<<8)|(carry>>24);
+        carry=a;
+    }
+    m[args.y+1]=carry>>24;
+    compress(cv,m,5+4*args.y,11);
+    for(uint j=0;j<8;j++) tile[8*lane+j]=cv[j];
+    for(uint stride=1;stride<args.z;stride*=2){
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+        if((lane & (2*stride-1))==0){
+            for(uint j=0;j<8;j++) cv[j]=iv[j];
+            carry=1;
+            for(uint j=0;j<16;j++){
+                uint a=tile[8*(lane+(j>=8?stride:0))+(j%8)];
+                m[j]=(a<<8)|carry;
+                carry=a>>24;
+            }
+            compress(cv,m,64,1);
+            m[0]=carry;
+            for(uint j=1;j<16;j++) m[j]=0;
+            compress(cv,m,1,10);
+            for(uint j=0;j<8;j++) tile[8*lane+j]=cv[j];
+        }
+    }
+    if(i%args.z==0) for(uint j=0;j<8;j++) y[8*(i/args.z)+j]=cv[j];
+}

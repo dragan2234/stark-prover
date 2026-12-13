@@ -93,6 +93,13 @@ impl<const W: usize> Tree<W> {
             _ => 1,
         }
         .min(n);
+        #[cfg(feature = "research")]
+        let block = std::env::var("P2_BLOCK")
+            .ok()
+            .and_then(|s| s.parse::<usize>().ok())
+            .filter(|b| b.is_power_of_two())
+            .unwrap_or(block)
+            .min(n);
         #[cfg(feature = "metal")]
         if W <= 3 && (16384..=4194304).contains(&n) && crate::metal::active() {
             let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
