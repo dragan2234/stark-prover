@@ -74,10 +74,31 @@ fn subtree<const W: usize>(base: usize, rows: &[[F; W]]) -> Digest {
     )
 }
 
+#[cfg(feature = "research")]
+type PathCache = std::sync::Mutex<std::collections::HashMap<(usize, usize), Digest>>;
+#[cfg(feature = "research")]
+fn planned(n: usize, width: usize) -> Option<usize> {
+    let total = 4usize.checked_shl(std::env::var("P2_LOG").ok()?.parse().ok()?)?;
+    let slot = match width {
+        2 if n == total => 0,
+        1 if n == total => 1,
+        3 if n < total => 1 + (total / n).ilog2() as usize,
+        _ => return None,
+    };
+    std::env::var("P2_PLAN")
+        .ok()?
+        .split(',')
+        .nth(slot)?
+        .parse::<usize>()
+        .ok()
+        .filter(|b| b.is_power_of_two() && *b <= n)
+}
 pub struct Tree<const W: usize> {
     rows: Vec<[F; W]>,
     digests: Vec<Digest>,
     block: usize,
+    #[cfg(feature = "research")]
+    cache: Option<PathCache>,
 }
 impl<const W: usize> Tree<W> {
     pub fn new(rows: Vec<[F; W]>) -> Result<Self> {
@@ -100,6 +121,8 @@ impl<const W: usize> Tree<W> {
             .filter(|b| b.is_power_of_two())
             .unwrap_or(block)
             .min(n);
+        #[cfg(feature = "research")]
+        let block = planned(n, W).unwrap_or(block);
         #[cfg(feature = "metal")]
         if W <= 3 && (16384..=4194304).contains(&n) && crate::metal::active() {
             let input: Vec<_> = rows.iter().flatten().flat_map(|x| x.to_bytes()).collect();
@@ -109,6 +132,8 @@ impl<const W: usize> Tree<W> {
                 rows,
                 digests: output.as_chunks::<32>().0.to_vec(),
                 block,
+                #[cfg(feature = "research")]
+                cache: (std::env::var("P2_CACHE").as_deref() == Ok("1")).then(PathCache::default),
             });
         }
         Ok(Self::cpu(rows, block))
@@ -163,6 +188,8 @@ impl<const W: usize> Tree<W> {
             rows,
             digests,
             block,
+            #[cfg(feature = "research")]
+            cache: (std::env::var("P2_CACHE").as_deref() == Ok("1")).then(PathCache::default),
         }
     }
     #[cfg(feature = "metal")]
@@ -182,7 +209,17 @@ impl<const W: usize> Tree<W> {
         let mut width = 1;
         while width < self.block {
             let sibling = (index ^ 1) * width;
-            path.push(subtree(sibling, &self.rows[sibling..sibling + width]));
+            let compute = || subtree(sibling, &self.rows[sibling..sibling + width]);
+            #[cfg(feature = "research")]
+            let compute = || match &self.cache {
+                Some(cache) => *cache
+                    .lock()
+                    .expect("cache lock")
+                    .entry((sibling, width))
+                    .or_insert_with(compute),
+                None => compute(),
+            };
+            path.push(compute());
             index /= 2;
             n /= 2;
             width *= 2;
