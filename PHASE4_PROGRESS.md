@@ -9,3 +9,5 @@ Base 26f4956, nine packages. Workspace PR #4 is separate. See the [plan](docs/ph
 - [042](docs/experiments/042-composition.md) Coefficient checks passed for both AIRs. Quartic batching helps but costs more than legacy. Small 4096-row sample.
 
 - [043](docs/experiments/043-extension-fri.md) Ext passes coefficient, CLI and both AIR checks. Warm pilot 18.224/67.299 ms at 4096 rows. No security estimate.
+
+- [044](docs/experiments/044-soundness.md) Exact membership union bound and 256 configurations checked. No end-to-end target supported. Analytic study only.
