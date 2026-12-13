@@ -2,8 +2,6 @@
 
 from html import escape
 from stats import read, root, med
-from pathlib import Path
-import math
 
 out = root / "charts"
 out.mkdir(exist_ok=True)
@@ -65,7 +63,7 @@ def plot(name, title, sub, traces, xlabel, ylabel, note, lines=True):
     body = ""
     pts = [p for _, trace in traces for p in trace]
     xmax = max(x for x, y in pts) * 1.06
-    ymax = max(y for x, y in pts) * 1.06
+    ymax = 100 if name == "latency" else max(y for x, y in pts) * 1.06
 
     xmin = min(x for x, y in pts) * 0.9
 

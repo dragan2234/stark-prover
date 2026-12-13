@@ -4,7 +4,13 @@ A STARK prover and verifier built from scratch in Rust, with a reproducible perf
 
 [Research report](docs/research-findings.md) · [14 experiments](#experiment-index) · [Raw measurements](docs/results/) · [Reproduction guide](docs/reproduction.md)
 
-## Key findings
+## Phase 2 · Experiments 015–025
+
+[Technical report](docs/phase-2-research-findings.md) · [Results and charts](docs/phase-2-performance-summary.md) · [Reproduction](docs/phase-2-reproduction.md) · [Raw measurements](docs/results/phase2/)
+
+In 50 paired blocks at 1,048,576 rows, the research hybrid took **216.061 ms** for a first proof and **153.830 ms** for a third proof in the same process. It beat the faster pinned Plonky3 run in every block. The local CPU alone lost that comparison. Protocol parameters and hardware usage differ. See the [competitive report](docs/experiments/024-competitive-benchmarking.md) for uncertainty, latency tails and the separate wide workloads where Plonky3 was faster.
+
+## Phase 1 key findings
 
 **327.237 ms to prove 1,048,576 Fibonacci rows** on an Apple M1 Pro with eight CPU workers and Metal commitments. The hybrid verified in **3.063 ms** and processed **3.20 million rows/s**. Its **19.20×** speedup over the original serial prover combines algorithmic improvements, multicore execution and GPU acceleration.
 
@@ -191,11 +197,11 @@ python3 benches/backend.py
 
 ## Current limitations
 
-The library is specific to Fibonacci and has no extension-field implementation. It offers no zero-knowledge masking or formal soundness bound. The experimental GPU helper, operating system scheduling and memory pressure affect the results. No Ethereum verifier is included.
+The v1 library is specific to Fibonacci. Research-only [AIR2](docs/experiments/022-generic-air.md) supports independent pairs with two transition rules. Neither has an extension-field implementation. It offers no zero-knowledge masking or formal soundness bound. The experimental GPU helper, operating system scheduling and memory pressure affect the results. No Ethereum verifier is included.
 
 ## Future research
 
-The [research directions](docs/experiments/014-research-opportunities.md) include reducing GPU readback, selecting checkpoint sizes per layer and measuring tail latency across independent sessions.
+The [transfer study](docs/experiments/025-research-transfer.md) examines memory-aware checkpoint scheduling and shape-dependent execution against existing designs in leanVM, Plonky3 and other systems.
 
 ## References
 

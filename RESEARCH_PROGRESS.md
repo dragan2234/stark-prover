@@ -28,9 +28,44 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 97d8f5d 024 A+B complete 50/50 hybrid wins per-block minimum, CPU 0/50. 216.061 ms cold, 153.830 third. Historical 30 controls running (90455). Next run sustain.sh after process exits, compare.py then 025. Supplementary sustained run is exploratory.
 
-- a422d43 024 complete. 30 controls at a422d43 gave 29.282× ratio, 27/30 wins over 013 with high P95. Sustained 169.690 ms median excluding first two. Next 025 literature review and technical report, finish check-final session 12977.
+- a422d43 024 complete. 30 controls at 97d8f5d gave 29.282× ratio, 27/30 wins over 013 with high P95. Sustained 169.690 ms median excluding first two. Next 025 literature review and technical report, finish check-final session 12977.
 
 - 6919a34 025 pinned prior work identified leanVM CutTree and prior WHIR fusion. No novelty claim. Remaining final report, SHA and proof checks. All Rust commands passed, early link audit caught the pending 025 report and passed after it was added.
+
+- 3c95df2 source review and validation scripts complete. Final report, charts and reproduction instructions in the closing documentation commit. Primary CPU and Metal files matched 94d245f with cmp. The full Rust suite passed 58 default and 62 all-feature tests per profile. Both audits passed after report links were resolved. No external writes.
+
+## Local Phase 2 history before the closing report
+
+- `6c97a67` 015: Reduce indexed BLAKE3 subtrees in Metal threadgroup memory and verify every checkpoint
+- `d9509b7` 015: Record fusion screen and thirty-block confirmation
+- `5a70a55` 016: Reuse Metal buffers across serial proof sessions with bounded logical writes
+- `11b8a59` 016: Read exact request lengths into shared buffers and test session persistence
+- `75042ec` 016: Separate fresh and sustained timings and record helper high-water growth
+- `4973769` 017: Select per-tree retention by Pareto dynamic programming and cache sibling roots
+- `8f810c8` 017: Validate fixed and adaptive checkpoint frontiers and held-out workload
+- `fa98b77` 018: Bridge inverse DIF and forward DIT using canonical data and preconditioned twiddles
+- `5370f4c` 018: Validate transform matrices against two pinned backends and confirm proof savings
+- `02659e3` 019: Calibrate deterministic proof dispatch using measured time and memory profiles
+- `a7c48d0` 019: Record calibrated crossover and replay choices on three excluded sizes
+- `74efa2d` 020: Stream bounded canonical row packets and receive into final digest storage
+- `5540ccf` 020: Document bounded packet trade-offs and measured payloads
+- `71d2423` 021: Profile FRI rounds and isolate triple encoding and CPU fallback thresholds
+- `c4820f1` 021: Isolate round timers from interleaved Swift diagnostics and preserve failed capture
+- `5df1133` 021: Retain existing FRI cutoff after isolated round measurements
+- `6a8bb80` 022: Isolate versioned pair AIR with linear and quadratic transitions and typed verification
+- `2294fc0` 022: Validate typed verifier and derive quotient and folding bounds
+- `c2b42af` 023: Compare full-row materialization with pair-column traversal under a width cap
+- `458841a` 023: Confirm two width crossovers on independent linear and quadratic traces
+- `78b9abb` 024: Preregister paired confirmation and match wide AIR statements in pinned Plonky3
+- `6c9414b` 024: Freeze compact CPU selection and retain archived pilot controls
+- `97d8f5d` 024: Save session A and separate size and AIR screens before pooled analysis
+- `a422d43` 024: Preserve second session and define exploratory sustained check
+- `6919a34` 024: Report confirmation, sustained proving, wide comparisons and historical tails
+- `3c95df2` 025: Compare measured policies with upstream subtree cuts, WHIR fusion and streaming research
+
+## Remaining research
+
+No pending Phase 2 benchmark jobs. Start a future study by reproducing leanVM's existing CutTree threshold before designing a budget-aware policy. Unresolved limitations include simultaneous unified-memory peaks, occupancy counters, independent hardware replication, the 100 MiB and 450 ms goals, long-session tails and the absence of a soundness analysis. See [report](docs/phase-2-research-findings.md) and [performance ledger](docs/phase-2-performance-summary.md).
 
 # Apple Silicon research history
 
