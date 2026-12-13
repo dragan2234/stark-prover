@@ -20,3 +20,4 @@ Validation passed with 69 tests in each default profile and 73 in all-feature re
 - 034 · Bound program, endpoints, dimensions and configuration. Random composition agrees with the coefficient sum.
 - 035 · Timed CPU prover with wide commitments, random projections and existing coordinate FRI. Deterministic proving passed.
 - 036 · Independent sampled verifier passed all ten opcodes, three blowups, statement binding and CPU pool equality.
+- 037 · Versioned binary codec and [CLI examples](docs/vm/examples.md). Five programs verified in separate processes.

@@ -98,3 +98,54 @@ fn cpu_pool_equivalence() {
     assert_eq!(pool.install(|| vm_prove(&program, &p, &c)).unwrap(), proof);
     vm_verify(&program, &p, &proof, &c).unwrap();
 }
+
+#[test]
+fn canonical_wire_and_authentication() {
+    let c = StarkConfig::default();
+    for src in ["HALT", include_str!("../examples/programs/fibonacci.asm")] {
+        let (program, p) = sample(src);
+        let proof = vm_prove(&program, &p, &c).unwrap();
+        let bytes = proof.to_bytes();
+        let decoded = VmProof::from_bytes(&bytes).unwrap();
+        assert_eq!(proof, decoded);
+        assert_eq!(bytes, decoded.to_bytes());
+        vm_verify(&program, &p, &decoded, &c).unwrap();
+        assert!(VmProof::from_bytes(&bytes[..bytes.len() - 1]).is_err());
+        let mut extra = bytes.clone();
+        extra.push(0);
+        assert!(VmProof::from_bytes(&extra).is_err());
+        for at in [7, 12, 76, 140, bytes.len() / 2, bytes.len() - 1] {
+            let mut bad = bytes.clone();
+            bad[at] ^= 1;
+            assert!(
+                VmProof::from_bytes(&bad)
+                    .and_then(|q| vm_verify(&program, &p, &q, &c))
+                    .is_err()
+            );
+        }
+    }
+}
+
+#[test]
+fn separate_processes() {
+    use std::process::Command;
+    let file = std::env::temp_dir().join(format!("vm-{}.bin", std::process::id()));
+    let run = |cmd: &str, expected: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vm"));
+        child.args([cmd, "examples/programs/conditional.asm"]);
+        if cmd == "prove" {
+            child.arg("--output");
+        }
+        child
+            .arg(&file)
+            .args(["--initial", "1,0,0,0,0,0,0,0", "--expected-r0", expected])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    };
+    assert!(run("prove", "11"));
+    assert!(run("verify", "11"));
+    assert!(!run("verify", "7"));
+    std::fs::remove_file(file).unwrap();
+}

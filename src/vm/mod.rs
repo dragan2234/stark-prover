@@ -64,3 +64,4 @@ mod proving;
 pub use proving::{VmInputs, VmProof, VmTimings, vm_prove, vm_prove_timed};
 mod verification;
 pub use verification::vm_verify;
+mod wire;
