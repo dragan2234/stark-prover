@@ -65,3 +65,6 @@ pub mod metal;
 
 #[cfg(feature = "research")]
 pub mod small;
+
+#[cfg(feature = "research")]
+pub mod air2;
