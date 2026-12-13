@@ -6,6 +6,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 11b8a59 016 with 5a70a55, direct read + pool confirmed 279.876 ms first and 207.883 third. Avoid growing helper RSS. Next test 017 per-tree transfer/opening model vs fixed.
 
+- 4973769 017 adaptive c0 accepted, 428.025 vs 459.712 ms within noisy low-battery session, 183.74 MiB. Cache inconclusive. Next 018 DIF/DIT bridge and Montgomery twiddles. Check power.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
