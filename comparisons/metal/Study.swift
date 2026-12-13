@@ -16,6 +16,7 @@ for name in ["product","fold","permute","stage","leaves","parents","checkpoints"
 }
 let setup = now()-start
 let input = FileHandle.standardInput
+let direct = env["P2_DIRECT"] == "1"
 let reuse = env["P2_REUSE"] == "1"
 var sourcePool: MTLBuffer?
 var resultPool: MTLBuffer?
@@ -32,15 +33,28 @@ func request(_ op: Int,_ n: Int,_ width: Int,_ block: Int) {
     let factor = op == 3 ? min(block,fusion) : 1
     let words = op == 3 ? n*width : (op == 2 ? 3*n : 2*n)
     let beforeRead=now()
-    let data = input.readData(ofLength: words*4)
-    precondition(data.count == words*4)
-    let t = now()
     let a: MTLBuffer
-    if reuse {
+    let t: UInt64
+    if direct {
         a = buffer(&sourcePool, words*4)
-        data.copyBytes(to:a.contents().assumingMemoryBound(to:UInt8.self),count:words*4)
+        var done = 0
+        while done < words*4 {
+            let count = Darwin.read(STDIN_FILENO,a.contents().advanced(by:done),words*4-done)
+            if count < 0 && errno == EINTR { continue }
+            precondition(count > 0)
+            done += count
+        }
+        t = now()
     } else {
-        a = data.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: data.count, options:.storageModeShared)! }
+        let data = input.readData(ofLength: words*4)
+        precondition(data.count == words*4)
+        t = now()
+        if reuse {
+            a = buffer(&sourcePool, words*4)
+            data.copyBytes(to:a.contents().assumingMemoryBound(to:UInt8.self),count:words*4)
+        } else {
+            a = data.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: data.count, options:.storageModeShared)! }
+        }
     }
     let logical = op == 3 ? (2*(n/factor)-1)*32 : n*4
     let b = buffer(&resultPool, logical)
