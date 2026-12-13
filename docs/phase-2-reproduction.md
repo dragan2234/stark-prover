@@ -37,6 +37,7 @@ sh benches/phase2/competitive.sh A
 sh benches/phase2/competitive.sh small
 sh benches/phase2/competitive.sh B
 sh benches/phase2/competitive.sh controls
+sh benches/phase2/sustain.sh
 python3 benches/phase2/compare.py
 python3 benches/phase2/audit2.py
 python3 benches/phase2/charts.py

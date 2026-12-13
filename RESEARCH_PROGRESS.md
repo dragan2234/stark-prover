@@ -28,6 +28,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 97d8f5d 024 A+B complete 50/50 hybrid wins per-block minimum, CPU 0/50. 216.061 ms cold, 153.830 third. Historical 30 controls running (90455). Next run sustain.sh after process exits, compare.py then 025. Supplementary sustained run is exploratory.
 
+- a422d43 024 complete. 30 controls at a422d43 gave 29.282× ratio, 27/30 wins over 013 with high P95. Sustained 169.690 ms median excluding first two. Next 025 literature review and technical report, finish check-final session 12977.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
