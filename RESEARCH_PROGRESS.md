@@ -4,6 +4,8 @@ Local branch research/stark-performance-phase-2 from 139d3d7, identical tree to 
 
 - 6c97a67 015 confirmed f4 at 292.534 ms vs 312.481, 29/30 wins. Reject maximum fusion. Next 016 amortize setup and reuse buffers. Remaining through 025.
 
+- 11b8a59 016 with 5a70a55, direct read + pool confirmed 279.876 ms first and 207.883 third. Avoid growing helper RSS. Next test 017 per-tree transfer/opening model vs fixed.
+
 # Apple Silicon research history
 
 The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).

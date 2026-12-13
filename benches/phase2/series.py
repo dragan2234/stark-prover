@@ -38,7 +38,7 @@ rows = read("016-confirm")
 base = [
     int(r["prove"]) / 1e6 for r in rows if r["rep"] != "0" and r["label"] == "single"
 ]
-for label in ("warm", "pool","direct"):
+for label in ("warm", "pool", "direct"):
     x = [
         int(r["prove"]) / 1e6
         for r in rows
