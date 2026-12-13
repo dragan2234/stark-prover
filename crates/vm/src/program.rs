@@ -24,7 +24,7 @@ impl Program {
 }
 
 use super::{Operand, Register};
-use crate::{BabyBear as F, MODULUS};
+use stark_core::{BabyBear as F, MODULUS};
 use std::collections::BTreeMap;
 
 fn register(s: &str) -> Result<Register, &'static str> {

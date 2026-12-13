@@ -9,6 +9,7 @@ fn reference_leaf(index: usize, row: &[F]) -> Digest {
     }
     *h.finalize().as_bytes()
 }
+#[inline]
 fn encode(index: usize, row: &[F], buf: &mut [u8; 17]) -> usize {
     buf[1..5].copy_from_slice(&(index as u32).to_le_bytes());
     for (x, dst) in row.iter().zip(buf[5..].as_chunks_mut::<4>().0) {
@@ -16,6 +17,7 @@ fn encode(index: usize, row: &[F], buf: &mut [u8; 17]) -> usize {
     }
     5 + 4 * row.len()
 }
+#[inline]
 fn leaf(index: usize, row: &[F]) -> Digest {
     if row.len() > 3 {
         return reference_leaf(index, row);
@@ -24,6 +26,7 @@ fn leaf(index: usize, row: &[F]) -> Digest {
     let len = encode(index, row, &mut buf);
     *blake3::hash(&buf[..len]).as_bytes()
 }
+#[inline]
 fn node(left: Digest, right: Digest) -> Digest {
     let mut input = [1; 65];
     input[1..33].copy_from_slice(&left);

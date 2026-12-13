@@ -2,7 +2,7 @@ use super::{
     CpuAir, Operand, Row,
     polynomial::{Grid, Scope},
 };
-use crate::{BabyBear as F, Result, StarkConfig, merkle::Digest, transcript::Transcript};
+use stark_core::{BabyBear as F, Result, StarkConfig, merkle::Digest, transcript::Transcript};
 
 pub(super) struct Challenges {
     pub(super) weights: Vec<[F; 2]>,

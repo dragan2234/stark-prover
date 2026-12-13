@@ -645,11 +645,81 @@ dependencies = [
 ]
 
 [[package]]
-name = "stark-prover"
+name = "stark-cli"
+version = "0.1.0"
+dependencies = [
+ "stark-core",
+ "stark-vm",
+]
+
+[[package]]
+name = "stark-commitments"
 version = "0.1.0"
 dependencies = [
  "blake3",
  "rayon",
+ "stark-field",
+ "stark-metal",
+ "stark-polynomial",
+ "stark-runtime",
+]
+
+[[package]]
+name = "stark-core"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "rayon",
+ "stark-commitments",
+ "stark-field",
+ "stark-polynomial",
+ "stark-runtime",
+]
+
+[[package]]
+name = "stark-field"
+version = "0.1.0"
+
+[[package]]
+name = "stark-metal"
+version = "0.1.0"
+dependencies = [
+ "stark-field",
+ "stark-runtime",
+]
+
+[[package]]
+name = "stark-polynomial"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "stark-field",
+ "stark-runtime",
+]
+
+[[package]]
+name = "stark-prover"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "stark-cli",
+ "stark-core",
+ "stark-vm",
+]
+
+[[package]]
+name = "stark-runtime"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+]
+
+[[package]]
+name = "stark-vm"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "stark-core",
 ]
 
 [[package]]

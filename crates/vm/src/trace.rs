@@ -1,5 +1,5 @@
 use super::{Error, Interpreter, Opcode, Program, Registers, State};
-use crate::BabyBear as F;
+use stark_core::BabyBear as F;
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,6 +1,6 @@
 //! Polynomial identities evaluated at (X, omega X).
 use super::{CpuAir, Row, air};
-use crate::BabyBear as F;
+use stark_core::BabyBear as F;
 
 impl Row {
     pub(super) fn pack(&self) -> Vec<F> {
@@ -77,7 +77,7 @@ impl CpuAir<'_> {
 }
 
 use super::Trace;
-use crate::{Domain, Result};
+use stark_core::{Domain, Result};
 
 pub(super) fn extend(trace: &Trace, d: Domain) -> Result<Vec<Vec<F>>> {
     let packed: Vec<_> = trace.rows.iter().map(Row::pack).collect();

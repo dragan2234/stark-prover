@@ -1,5 +1,5 @@
 use super::{Program, Row, VmInputs, VmProof, composition::Challenges, proving::digest};
-use crate::{Result, StarkConfig, fri, merkle::Opening};
+use stark_core::{Result, StarkConfig, fri, merkle::Opening};
 
 /// Check a caller-supplied statement using only authenticated samples.
 pub fn vm_verify(program: &Program, p: &VmInputs, proof: &VmProof, c: &StarkConfig) -> Result<()> {

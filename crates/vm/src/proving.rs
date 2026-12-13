@@ -1,5 +1,5 @@
 use super::{CpuAir, Program, Registers, Trace, composition::Challenges, polynomial::extend};
-use crate::{
+use stark_core::{
     BabyBear as F, Domain, Result, StarkConfig, StarkProof, fri,
     merkle::{Digest, Tree},
 };

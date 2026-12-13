@@ -1,6 +1,6 @@
 //! Direct evaluation on the trace grid. No proof or low-degree test is involved.
 use super::{Error, Opcode, Program, Registers, Row, Trace};
-use crate::{BabyBear as F, MODULUS};
+use stark_core::{BabyBear as F, MODULUS};
 
 pub struct CpuAir<'a> {
     pub program: &'a Program,

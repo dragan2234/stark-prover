@@ -144,7 +144,7 @@ impl LdePlan {
     }
 }
 
-pub(crate) fn trace_lde(
+pub fn trace_lde(
     d: Domain,
     columns: &[Vec<F>; 2],
     variant: FftVariant,

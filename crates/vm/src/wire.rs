@@ -1,6 +1,6 @@
 //! VM v1 wraps the fixed-width FRI codec with a statement and wide paths.
 use super::{VmInputs, VmProof, proving::WideOpening};
-use crate::{BabyBear as F, Result, StarkProof};
+use stark_core::{BabyBear as F, Result, StarkProof};
 const MAGIC: &[u8; 8] = b"STARKVM\x01";
 
 fn take<'a>(bytes: &mut &'a [u8], n: usize) -> Result<&'a [u8]> {

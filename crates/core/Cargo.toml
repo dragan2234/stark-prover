@@ -1,0 +1,23 @@
+[package]
+name = "stark-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+stark-field.workspace = true
+stark-polynomial.workspace = true
+stark-commitments.workspace = true
+stark-runtime.workspace = true
+blake3.workspace = true
+rayon = { workspace = true, optional = true }
+
+[features]
+parallel = ["dep:rayon", "stark-runtime/parallel", "stark-polynomial/parallel", "stark-commitments/parallel"]
+research = ["stark-polynomial/research", "stark-commitments/research", "stark-runtime/research"]
+metal = ["stark-commitments/metal"]
+low-memory = ["stark-commitments/low-memory"]
+compact = ["stark-commitments/compact"]
+
+[dev-dependencies]
+stark-field = { workspace = true, features = ["operation-counts"] }

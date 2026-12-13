@@ -1,5 +1,5 @@
 use super::{Operand, Register};
-use crate::BabyBear as F;
+use stark_core::BabyBear as F;
 
 pub type Registers = [F; 8];
 

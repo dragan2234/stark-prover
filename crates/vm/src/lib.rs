@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! A bounded register machine and educational VM STARK over BabyBear.
 mod instruction;
 mod program;

@@ -1,6 +1,6 @@
 //! Small coefficient oracle via polarization, independent of coset interpolation.
 use super::{polynomial::Scope, *};
-use crate::{BabyBear as F, Domain, Polynomial};
+use stark_core::{BabyBear as F, Domain, Polynomial};
 
 fn residuals(air: &CpuAir, v: &[F]) -> Vec<(Scope, F)> {
     let (r, s) = v.split_at(v.len() / 2);
@@ -74,9 +74,9 @@ fn divisor(scope: Scope, n: usize, steps: usize) -> Polynomial {
 fn polynomial_identities() {
     for src in [
         "HALT",
-        include_str!("../../examples/programs/addition.asm"),
-        include_str!("../../examples/programs/polynomial.asm"),
-        include_str!("../../examples/programs/fibonacci.asm"),
+        include_str!("../../../examples/programs/addition.asm"),
+        include_str!("../../../examples/programs/polynomial.asm"),
+        include_str!("../../../examples/programs/fibonacci.asm"),
     ] {
         let program = src.parse().unwrap();
         let initial = [F::ZERO; 8];
@@ -113,7 +113,7 @@ fn polynomial_identities() {
         let (_, ch) = composition::Challenges::derive(
             &air,
             n,
-            crate::StarkConfig {
+            stark_core::StarkConfig {
                 blowup: 2,
                 ..Default::default()
             },

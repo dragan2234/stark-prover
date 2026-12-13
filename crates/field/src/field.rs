@@ -1,8 +1,9 @@
 use std::ops::{Add, Mul, Sub};
 
-// Test builds only. Timed release executables never contain these counters.
-#[cfg(test)]
-pub(crate) mod counts {
+// Enabled by the core operation-count test. Keep disabled for timing runs.
+#[cfg(feature = "operation-counts")]
+#[doc(hidden)]
+pub mod counts {
     use std::cell::Cell;
     thread_local! {
         pub static MULTIPLIES: Cell<u64> = const { Cell::new(0) };
@@ -30,11 +31,13 @@ const MAX_ROOT_ORDER: usize = 1 << 27;
 pub struct BabyBear(u32);
 #[cfg(feature = "research")]
 impl BabyBear {
-    pub(crate) fn mont_constant(self) -> Self {
+    #[doc(hidden)]
+    pub fn mont_constant(self) -> Self {
         self * Self(268435454)
     }
     #[inline(always)]
-    pub(crate) fn mul_constant(self, w: Self) -> Self {
+    #[doc(hidden)]
+    pub fn mul_constant(self, w: Self) -> Self {
         let z = self.0 as u64 * w.0 as u64;
         let q = (z as u32).wrapping_mul(2013265919);
         let a = ((z + q as u64 * MODULUS as u64) >> 32) as u32;
@@ -42,12 +45,14 @@ impl BabyBear {
     }
 }
 impl BabyBear {
+    #[inline]
     pub fn new(value: u32) -> Self {
         Self(value % MODULUS)
     }
 
+    #[inline]
     pub fn pow(self, mut exp: u32) -> Self {
-        #[cfg(test)]
+        #[cfg(feature = "operation-counts")]
         counts::POWERS.set(counts::POWERS.get() + 1);
         let mut result = Self(1);
         let mut base = self;
@@ -65,18 +70,20 @@ impl BabyBear {
     }
 
     /// Fermat's little theorem gives a^(p-1) = 1 for nonzero a.
+    #[inline]
     pub fn inverse(self) -> Option<Self> {
         if self.0 == 0 {
             return None;
         }
 
-        #[cfg(test)]
+        #[cfg(feature = "operation-counts")]
         counts::INVERSES.set(counts::INVERSES.get() + 1);
         Some(self.pow(MODULUS - 2))
     }
 
     /// Montgomery's trick, in place. An empty batch succeeds. A zero anywhere
     /// returns None without changing values. Scratch can be reused across calls.
+    #[inline]
     pub fn batch_inverse(values: &mut [Self], scratch: &mut Vec<Self>) -> Option<()> {
         scratch.clear();
         let Some((first, rest)) = values.split_first_mut() else {
@@ -117,6 +124,7 @@ impl BabyBear {
 impl Add for BabyBear {
     type Output = Self;
 
+    #[inline]
     fn add(self, rhs: Self) -> Self {
         // Even twice the largest residue fits in u32.
         let sum = self.0 + rhs.0;
@@ -132,8 +140,9 @@ impl Add for BabyBear {
 impl Mul for BabyBear {
     type Output = Self;
 
+    #[inline]
     fn mul(self, rhs: Self) -> Self {
-        #[cfg(test)]
+        #[cfg(feature = "operation-counts")]
         counts::MULTIPLIES.set(counts::MULTIPLIES.get() + 1);
         let product = self.0 as u64 * rhs.0 as u64;
 
@@ -154,6 +163,7 @@ impl Mul for BabyBear {
 impl Sub for BabyBear {
     type Output = Self;
 
+    #[inline]
     fn sub(self, rhs: Self) -> Self {
         if self.0 >= rhs.0 {
             Self(self.0 - rhs.0)
@@ -166,31 +176,37 @@ impl Sub for BabyBear {
 impl BabyBear {
     pub const ZERO: Self = Self(0);
     pub const ONE: Self = Self(1);
+    #[inline]
     pub fn to_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()
     }
+    #[inline]
     pub fn from_bytes(bytes: [u8; 4]) -> Option<Self> {
         let x = u32::from_le_bytes(bytes);
         (x < MODULUS).then_some(Self(x))
     }
 }
 impl std::ops::AddAssign for BabyBear {
+    #[inline]
     fn add_assign(&mut self, b: Self) {
         *self = *self + b
     }
 }
 impl std::ops::SubAssign for BabyBear {
+    #[inline]
     fn sub_assign(&mut self, b: Self) {
         *self = *self - b
     }
 }
 impl std::ops::MulAssign for BabyBear {
+    #[inline]
     fn mul_assign(&mut self, b: Self) {
         *self = *self * b
     }
 }
 impl std::ops::Neg for BabyBear {
     type Output = Self;
+    #[inline]
     fn neg(self) -> Self {
         Self::ZERO - self
     }

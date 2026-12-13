@@ -1,4 +1,4 @@
-use crate::BabyBear as F;
+use stark_core::BabyBear as F;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]

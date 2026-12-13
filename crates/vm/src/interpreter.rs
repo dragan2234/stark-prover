@@ -1,5 +1,5 @@
 use super::{Error, Instruction, Program, Registers, State};
-use crate::{BabyBear as F, MODULUS};
+use stark_core::{BabyBear as F, MODULUS};
 
 pub struct Interpreter<'a> {
     program: &'a Program,
