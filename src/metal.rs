@@ -7,6 +7,9 @@ use std::{
 struct Device(Child);
 impl Device {
     fn start() -> std::io::Result<Self> {
+        if !cfg!(target_os = "macos") {
+            return Err(std::io::ErrorKind::Unsupported.into());
+        }
         let child = Command::new(
             std::env::var_os("STARK_METAL_HELPER").ok_or(std::io::ErrorKind::NotFound)?,
         )
@@ -140,7 +143,8 @@ pub fn screen(op: usize, n: usize) -> std::io::Result<()> {
 
 /// Keep one command queue per process. No GPU helper runs unless explicitly configured.
 pub(crate) fn active() -> bool {
-    std::env::var_os("STARK_METAL_HELPER").is_some()
+    cfg!(target_os = "macos")
+        && std::env::var_os("STARK_METAL_HELPER").is_some()
         && !matches!(crate::study(), "m8pool" | "serial" | "all")
 }
 pub(crate) fn dispatch<const W: usize>(
@@ -213,7 +217,7 @@ pub(crate) fn dispatch<const W: usize>(
 #[cfg(test)]
 #[test]
 fn retained_oracle() {
-    if std::env::var_os("STARK_METAL_HELPER").is_none() {
+    if !cfg!(target_os = "macos") || std::env::var_os("STARK_METAL_HELPER").is_none() {
         return;
     }
     fn check<const W: usize>(device: &mut Device) {

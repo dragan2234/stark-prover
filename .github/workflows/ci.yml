@@ -29,6 +29,7 @@ jobs:
           cargo check --locked --all-targets --no-default-features
           cargo check --locked --all-targets --features compact,parallel
           cargo check --locked --all-targets --features low-memory
+          cargo check --locked --all-targets --features research,parallel
       - name: Test feature combinations without a Metal helper
         run: |
           cargo test --locked --release --features compact,parallel
