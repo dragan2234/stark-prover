@@ -1,5 +1,7 @@
 # Lean proofs for the Phase 5 argument
 
+> **Status.** This is a learning formalization, and it is not new. [ArkLib](https://github.com/Verified-zkEVM/ArkLib) (checked at deda469) proves equivalent or stronger results. It proves the BCIKS unique-decoding correlated agreement that is assumed here as `BCIKS`/`imageGap`, along with Reed–Solomon line MCA in that regime, recovery on accepting positions, and FRI soundness against adaptive provers. Its proofs use only the three standard axioms. See [058 overlap](../docs/phase5/theorem-overlap.md), [058 originality](../docs/phase5/research-originality.md) and [059 axiom check](../docs/experiments/059-arklib-axioms.md). The proofs below are unchanged.
+
 This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). The [Phase 5D register](../docs/phase5/formalization-progress.md) covers all 68 declarations and their assumptions. For the pilot see the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
 
 ## Reproduce

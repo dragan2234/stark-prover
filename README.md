@@ -4,7 +4,7 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[57 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
+[59 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
@@ -85,6 +85,8 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 [Full numerical grid](docs/results/phase5/joint-proximity.csv) · [Exact rational calculator](scripts/phase5/joint_proximity.py) · [Parameter limits and reproduction](docs/experiments/050-joint-proximity.md)
 
 ### Lean verification coverage
+
+> **Status.** This is a learning formalization. [ArkLib](https://github.com/Verified-zkEVM/ArkLib) (deda469) already proves equivalent or stronger results without our external premise. They cover the BCIKS unique-decoding correlated agreement, Reed–Solomon line MCA, backward FRI recovery and FRI soundness against adaptive provers. 49 of our 68 theorems overlap with upstream results, and none of the eight Phase 5 topics is mathematically new. See [058](docs/experiments/058-comparative-verification.md) and the [059 axiom check](docs/experiments/059-arklib-axioms.md).
 
 Lean 4.19.0 and Mathlib v4.19.0 check **68 theorems** in the [Lean project](formal/Stark.lean). The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) records the assumptions and remaining proof obligations.
 
@@ -441,6 +443,8 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [055 · Binary FRI](docs/experiments/055-fri-folding.md) | Paired domains and single-step recovery |
 | [056 · Backward FRI](docs/experiments/056-backward-fri-induction.md) | All levels and adaptive tape counts |
 | [057 · Single-point recovery](docs/experiments/057-deep-recovery.md) | Claim recovery and mask exceptions |
+| [058 · Comparative verification](docs/experiments/058-comparative-verification.md) | Overlap with ArkLib and other Lean work |
+| [059 · ArkLib axiom check](docs/experiments/059-arklib-axioms.md) | Kernel axioms of the cited ArkLib results |
 
 ## Current limitations
 
@@ -461,3 +465,9 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 - [BLAKE3](https://github.com/BLAKE3-team/BLAKE3) and [Rayon](https://github.com/rayon-rs/rayon) provide hashing and optional CPU parallelism.
 - [Miha Stopar’s WHIR study](https://ethresear.ch/t/gpu-accelerated-whir-proving-on-apple-silicon/24762) informed the Metal investigation.
 - [Performance summary](docs/performance-summary.md), [Phase 2 ledger](docs/phase-2-performance-summary.md) and [research history](RESEARCH_PROGRESS.md) link decisions to the underlying evidence.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this work, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.

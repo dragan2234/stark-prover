@@ -29,3 +29,5 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 ## Phase 5E · Comparative review
 
 - [058](docs/experiments/058-comparative-verification.md) Compared all 68 theorems with ArkLib, simple-rbr-fri, Plonky3-lean and Mathlib. 49 overlap, 30 with an equal or stronger upstream theorem. ArkLib proves our BCIKS premise and unconditional FRI soundness. No mathematical originality. Only the one-point DEEP composition is formally unclaimed. Recommends contributing upstream over extending formal/Stark.
+
+- [059](docs/experiments/059-arklib-axioms.md) Built the needed ArkLib deda469 modules from source. `#print axioms` and `axiomsweep --check` agree that all seven cited results depend only on the standard axioms. The "external admit" docstring is stale. formal/Stark is labelled a learning formalization. [First contributions](docs/phase5/arklib-first-contributions.md) are ranked, and the 058 issue count is corrected.
