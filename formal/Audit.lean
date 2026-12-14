@@ -6,10 +6,22 @@ open Lean
 -- Inspect the compiled declarations independently of the source's printed reports.
 run_cmd do
   let required := [
-    ``Stark.intersectionBound, ``Stark.permutationIntersection,
-    ``Stark.polynomialIdentity, ``Stark.rsDistance, ``Stark.uniqueDecoding,
-    ``Stark.fiberProjection, ``Stark.shiftedAgreement, ``Stark.foldingSum,
-    ``Stark.passingTuples, ``Stark.queryFraction]
+    ``Stark.uniformFiber,
+    ``Stark.uniformImage,
+    ``Stark.affineLaw,
+    ``Stark.constantNonzero,
+    ``Stark.affineZeroCount,
+    ``Stark.cancellationUnion,
+    ``Stark.intersectionBound,
+    ``Stark.permutationIntersection,
+    ``Stark.polynomialIdentity,
+    ``Stark.rsDistance,
+    ``Stark.uniqueDecoding,
+    ``Stark.fiberProjection,
+    ``Stark.shiftedAgreement,
+    ``Stark.foldingSum,
+    ``Stark.passingTuples,
+    ``Stark.queryFraction]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in required do
     let some (.thmInfo _) := (← getEnv).find? name

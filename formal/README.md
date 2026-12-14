@@ -1,6 +1,6 @@
 # Lean pilot for the Phase 5A argument
 
-This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) keeps the ten short proofs in dependency order in one namespace. See the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
+This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). See the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
 
 ## Reproduce
 
@@ -17,7 +17,7 @@ lake build
 lake env lean Stark.lean
 ```
 
-The interpreter command avoids executing the compiled cache helper, which macOS rejected on the test machine. The final command rechecks the source and prints the axiom list even on a warm build. With dependencies already cached, only the last two commands are needed. Keep .lake/ untracked.
+The interpreter command avoids executing the compiled cache helper, which macOS rejected on the test machine. The final command rechecks the source for import errors. Run the audit below to print all dependencies on a warm build. With dependencies already cached, only the last two commands are needed. Keep .lake/ untracked.
 
 Run the same verification gate as [Lean CI](../.github/workflows/lean.yml) from this directory with Python 3 and Bash available.
 
@@ -25,7 +25,7 @@ Run the same verification gate as [Lean CI](../.github/workflows/lean.yml) from 
 bash verify.sh
 ```
 
-The gate checks project sources for placeholders and custom axioms, builds the library, checks Stark.lean directly, then runs [Audit.lean](Audit.lean) against the compiled module. The audit requires all ten declarations to be theorems and checks their transitive axiom dependencies against the documented allowlist. The source check also reserves the standalone placeholder and axiom keywords in comments. Any failing command stops the job.
+The gate checks project sources for placeholders and custom axioms, builds the library, checks Stark.lean directly, then runs [Audit.lean](Audit.lean) against the compiled module. The audit requires all listed declarations to be theorems and checks their transitive axiom dependencies against the documented allowlist. The source check also reserves the standalone placeholder and axiom keywords in comments. Any failing command stops the job.
 
 ## Reading the proof
 

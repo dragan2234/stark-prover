@@ -45,5 +45,5 @@ jobs:
             Mathlib.Algebra.Polynomial.Roots Mathlib.Data.Fintype.BigOperators \
             Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs
           git diff --exit-code -- lake-manifest.json lean-toolchain
-      - name: Build and check ten theorems and their axioms
+      - name: Build and check project theorems and their axioms
         run: bash verify.sh
