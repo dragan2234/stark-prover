@@ -10,6 +10,8 @@ The first two studies ask how fast a two-column Fibonacci prover can run on an A
 
 > **Educational research.** The protocols reveal witness evaluations. There is no zero-knowledge masking, complete soundness proof or independent cryptographic audit. The experimental quartic protocols have no certified bit-security level.
 
+**Research process.** From Experiment 060 on, experiments follow the [research protocol](RESEARCH_PROTOCOL.md). The [claims register](docs/claims.md) gives the status, evidence and falsifier of every claim in this README.
+
 ## Quick start
 
 Install [stable Rust and Cargo](https://rustup.rs/). From the repository root run the following commands in a POSIX shell. No GPU is required.
