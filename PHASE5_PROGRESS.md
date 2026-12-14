@@ -15,3 +15,5 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 - [052](docs/experiments/052-lean-formalization.md) Lean 4.19.0 and Mathlib v4.19.0. All nine pilot items checked in ten theorems, including the rational fraction. Lake build and separate Lean source check passed. Standard axioms only. Eight main interactive work packages remain outside the pilot. [Guide](docs/phase5/lean-learning-guide.md) · [Reproduction](formal/README.md).
 
 - [053](docs/experiments/053-affine-cancellation.md) Six affine counting results checked, 16 total. Equal fibers handle rank deficiency. Extended the source and compiled audits.
+
+- [054](docs/experiments/054-actual-coordinate.md) Eight new declarations checked, 24 total. Recovery is conditional on the explicit affine gap. No external premise in the common-witness branch.
