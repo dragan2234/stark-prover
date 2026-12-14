@@ -20,6 +20,15 @@ run_cmd do
     ``Stark.actualCoordinate,
     ``Stark.imageToCoefficients,
     ``Stark.recoveryOutside,
+    ``Stark.scalarCount,
+    ``Stark.scalarGood,
+    ``Stark.foldCount,
+    ``Stark.backward,
+    ``Stark.protocolTwo,
+    ``Stark.adaptiveCount,
+    ``Stark.adaptiveFolds,
+    ``Stark.cleanOnTape,
+    ``Stark.adaptiveRecovery,
     ``Stark.intersectionBound,
     ``Stark.permutationIntersection,
     ``Stark.polynomialIdentity,
@@ -43,7 +52,15 @@ run_cmd do
     ``Stark.componentWords,
     ``Stark.cosetClosed,
     ``Stark.projectedDensity,
-    ``Stark.recoverStep]
+    ``Stark.recoverStep,
+    ``Stark.siteZero,
+    ``Stark.siteNext,
+    ``Stark.sizeHalf,
+    ``Stark.scheduleCost,
+    ``Stark.sitesInside,
+    ``Stark.localPass,
+    ``Stark.siteDensity,
+    ``Stark.siteBudget]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in required do
     let some (.thmInfo _) := (← getEnv).find? name
