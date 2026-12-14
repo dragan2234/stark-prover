@@ -23,3 +23,5 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 ## Phase 5D · Local deterministic recovery and adaptive counts
 
 - [056](docs/experiments/056-backward-fri-induction.md) Backward reconstruction on every projected set plus a prefix-dependent fold count under explicit image gaps. 17 new checked proofs, 55 total. No whole-protocol bound.
+
+- [057](docs/experiments/057-deep-recovery.md) One-point quotient recovery and the joint count over mask and fold tapes verified. 13 new checked proofs, 68 total. The external gap and outer AIR/interactive composition remain open.

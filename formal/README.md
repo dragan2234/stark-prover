@@ -1,6 +1,6 @@
 # Lean proofs for the Phase 5 argument
 
-This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). The [Phase 5C register](../docs/phase5/formalization-progress.md) covers all 38 declarations and their assumptions. For the pilot see the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
+This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). The [Phase 5D register](../docs/phase5/formalization-progress.md) covers all 68 declarations and their assumptions. For the pilot see the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
 
 ## Reproduce
 
@@ -29,4 +29,4 @@ The gate checks project sources for placeholders and custom axioms, builds the l
 
 ## Reading the proof
 
-Lean checks a proposition by checking a term of that type. Mathlib supplies finite sets, polynomial roots, finite function spaces and arithmetic. The proofs use ordinary tactic scripts and the kernel checks the resulting terms. The finite domain is represented by a finite type for counting and by a finite set of field elements for polynomial evaluation. Neither representation includes a claim about the Rust code. The system has no formalized transcript, prover strategy, commitment assumptions or complete STARK soundness theorem.
+Lean checks a proposition by checking a term of that type. Mathlib supplies finite sets, polynomial roots, finite function spaces and arithmetic. The proofs use ordinary tactic scripts and the kernel checks the resulting terms. The finite domain is represented by a finite type for counting and by a finite set of field elements for polynomial evaluation. Neither representation includes a claim about the Rust code. The [FRI induction](../docs/phase5/backward-induction.md) models the folding transcript and adaptive incoming words. The [single-point recovery](../docs/phase5/deep-formalization.md) adds a mask after the claim. The full interactive transcript, AIR soundness, commitment assumptions and Rust correspondence remain outside the proof.

@@ -4,29 +4,35 @@ See the [second derivation](mathematical-review.md) for hypotheses and evidence.
 
 ```mermaid
 flowchart TD
-  R1[052 RS roots and uniqueness] --> R3[054 conditional actual-coordinate lemma]
-  C53[053 affine counting] --> R3
-  C53 --> A
-  R2[External BCIKS affine agreement] --> R3
-  R8[Elementary substitute at smaller radius] -->|alternative to BCIKS| R3
-  R3 --> L55[055 one good fold step]
-  F55[055 sign pairs and degrees] --> L55
-  L55 --> R4[Open backward induction]
-  D55[055 projected density] --> R4
-  F[Terminal and path invariants] --> R4
-  R4 --> M[Recover mixed word]
-  R3 -->|optional mask| M
-  M --> T[Decode trace and composition on S]
-  R3 --> T
-  R1 --> D[Fix trace decoder before weights]
-  D --> A[AIR noncancellation]
-  T --> H[Cleared polynomial identity]
-  X[Shift intersection and degree inventory] --> H
-  H --> C[Contradiction for large S]
-  A --> C
-  C --> B[Conditional interactive bound]
-  P[Prefix bounds and uniform tuple counts] --> B
+  G[External BCIKS image gap] --> C[054 conditional actual-coordinate bound]
+  A[053 finite affine counting] --> C
+  R[052 uniqueness] --> C
+  E[055 signs and one-step recovery] --> B[056 deterministic backward induction]
+  S[056 path projection and density] --> B
+  C --> F[056 conditional adaptive fold count]
+  B --> P2[Protocol 2 recovery outside events]
+  P2 --> P3[Protocol 3 recovery outside events]
+  D[057 quotient algebra and mask recovery] --> P3
+  C --> H[057 conditional mask and fold count]
+  F --> H
+  P2 --> T[Open trace and composition recovery]
+  P3 --> T
+  C --> T
+  A --> X[Open AIR cancellation and identity]
+  T --> X
+  X --> I[Open full interactive bound]
+  F --> I
+  H --> I
+  Q[052 uniform tuple count] --> I
+  classDef checked fill:#e0f6e4,color:#142d19
+  classDef conditional fill:#fff0c2,color:#443400
+  classDef pending fill:#eee,color:#222
+  class A,R,E,B,S,P2,P3,D,Q checked
+  class C,F,H conditional
+  class G,T,X,I pending
 ```
+
+Green means checked under the local algebraic and transcript hypotheses, including exclusions of bad events where specified. Amber adds the external affine agreement premise. Gray indicates external or unfinished work. The finite-tape proof uses earlier words only. See [056](backward-induction.md) and [057](deep-formalization.md).
 
 | Phase 5A claim | Review status | Dependency or qualification |
 |---|---|---|
@@ -46,4 +52,4 @@ flowchart TD
 | §7 affine-line alternative | VERIFIED BY DIRECT DERIVATION | R8, odd characteristic and smaller radius |
 | Concrete Rust/Fiat–Shamir security | UNRESOLVED | No computational reduction |
 
-The review statuses above describe the paper arguments. See the [Phase 5C register](formalization-progress.md) for the current kernel coverage and the [pilot report](../experiments/052-lean-formalization.md) for the original ten lemmas.
+The review statuses above describe the paper arguments. See the [Phase 5D register](formalization-progress.md) for the current kernel coverage and the [pilot report](../experiments/052-lean-formalization.md) for the original ten lemmas.
