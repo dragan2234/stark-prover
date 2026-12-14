@@ -1,8 +1,10 @@
 # STARK Prover & Algebraic VM
 
+[![Lean verification](https://github.com/dragan2234/stark-prover/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/dragan2234/stark-prover/actions/workflows/lean.yml)
+
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[47 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md)
+[52 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
@@ -65,6 +67,39 @@ On an Apple M1 Pro with 16 GB, the [serial study](docs/experiments/047-benchmark
 | VM 2¹⁸ | deep | 4716.746 | 3.473 | 504,567 | 581.05 |
 
 Quartic proving took 35.05% longer for Fibonacci and 35.23% longer for the VM than v1 by median paired change. Relative to independent quartic paths, **Merkle multiproofs reduced serialized bytes by 48.18% and 49.41%**, respectively. The single-point DEEP step added 28.49% and 7.04% to quartic proving time. See the [findings](docs/phase-4-research-findings.md), [raw observations](docs/results/phase4/) and [charts](docs/results/phase4/charts/).
+
+## Phase 5 results
+
+The [literature review](docs/phase5/literature-map.md) examines Reed–Solomon proximity gaps. In the unique-decoding regime, [BCIKS Theorem 1.7](https://www.math.toronto.edu/swastik/GS-FRI.pdf) gives correlated agreement on a common set for the composition word and all trace columns. The [protocol model](docs/phase5/protocol-model.md) maps the hypotheses to the Rust prover and verifier.
+
+The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI paths backward from the terminal polynomial. It uses equal-size fibers and controls accidental agreement at individual positions. The [mathematical review](docs/phase5/mathematical-review.md) clarifies the additional mask exception in protocol 3. See the [proof dependencies](docs/phase5/proof-dependencies.md).
+
+**Conditional upper bounds on false acceptance** for protocol 2 in a single ideal interactive execution with 4,096 rows, blowup 4 and 32 independent starting indices follow. These are calculated bounds. They do not measure failure rates or establish a security level for executable proofs.
+
+| Analysis | Fibonacci, width 2 | VM example, width 43 |
+|---|---:|---:|
+| Phase 4 | 0.88672040 | 0.99185052 |
+| Common agreement alone | 0.69625430 | 0.69625430 |
+| Common agreement and backward paths | 0.00010045 | 0.00010045 |
+
+[Full numerical grid](docs/results/phase5/joint-proximity.csv) · [Exact rational calculator](scripts/phase5/joint_proximity.py) · [Parameter limits and reproduction](docs/experiments/050-joint-proximity.md)
+
+### Lean verification coverage
+
+Lean 4.19.0 and Mathlib v4.19.0 check ten supporting theorems in [Stark.lean](formal/Stark.lean). The [audit](formal/Audit.lean) checks each compiled theorem and permits only `propext`, `Classical.choice` and `Quot.sound` as logical axioms.
+
+| Proof component | Machine-checked declarations in namespace Stark |
+|---|---|
+| Intersections and shifted rows | `intersectionBound`, `permutationIntersection`, `shiftedAgreement` |
+| Polynomial identity, RS distance lower bound and uniqueness | `polynomialIdentity`, `rsDistance`, `uniqueDecoding` |
+| Projection size and halving sum | `fiberProjection`, `foldingSum` |
+| Ordered tuples and their rational fraction | `passingTuples`, `queryFraction` |
+
+[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Reproduction instructions](formal/README.md) · [Formal coverage and eight remaining proof tasks](docs/experiments/052-lean-formalization.md)
+
+The complete STARK protocol has **not** been formally verified. The published affine theorem, actual-coordinate argument, adaptive backward induction, optional mask, AIR identity and probability composition still need formal integration. The model assumes binding oracle tables, faithful AIR semantics and fresh independent coins. Computational binding, correspondence with Rust and a Fiat–Shamir reduction remain open.
+
+Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
 
 ## Cargo workspace
 
@@ -364,15 +399,25 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [046 · Multiproofs](docs/experiments/046-multiproofs.md) | Canonical authentication frontiers |
 | [047 · Final comparison](docs/experiments/047-benchmarks.md) | Serial and accelerated measurements |
 
+### Phase 5 · Soundness research and Lean
+
+| Experiment | Focus |
+|---|---|
+| [048 · Literature](docs/experiments/048-proximity-literature.md) | Affine agreement and proximity gaps |
+| [049 · Theorem transfer](docs/experiments/049-theorem-transfer.md) | Hypotheses and implementation correspondence |
+| [050 · Joint proximity](docs/experiments/050-joint-proximity.md) | Conditional bounds along correlated paths |
+| [051 · Mathematical review](docs/experiments/051-independent-review.md) | AI-assisted second derivation |
+| [052 · Lean pilot](docs/experiments/052-lean-formalization.md) | Ten kernel-checked lemmas |
+
 ## Current limitations
 
 This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
-The [soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Its conservative interactive bounds leave tight joint proximity bounds unresolved. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
+The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 
 ## Research roadmap
 
-1. Review the interactive argument and tighten joint proximity bounds for correlated columns and shifted rows.
+1. Seek external review and formalize the actual-coordinate lemma and its use along adaptive paths.
 2. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 3. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
 4. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.

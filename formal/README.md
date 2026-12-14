@@ -19,13 +19,13 @@ lake env lean Stark.lean
 
 The interpreter command avoids executing the compiled cache helper, which macOS rejected on the test machine. The final command rechecks the source and prints the axiom list even on a warm build. With dependencies already cached, only the last two commands are needed. Keep .lake/ untracked.
 
-For the local Apple Silicon toolchain installed during 052, use this from the repository root before entering formal/ if Lean is absent from PATH.
+Run the same verification gate as [Lean CI](../.github/workflows/lean.yml) from this directory with Python 3 and Bash available.
 
 ```sh
-export PATH="$PWD/target/lean5b/lean-4.19.0-darwin_aarch64/bin:$PATH"
-export XDG_CACHE_HOME="$PWD/target/lean5b/cache"
-export LEAN_NUM_THREADS=3
+bash verify.sh
 ```
+
+The gate checks project sources for placeholders and custom axioms, builds the library, checks Stark.lean directly, then runs [Audit.lean](Audit.lean) against the compiled module. The audit requires all ten declarations to be theorems and checks their transitive axiom dependencies against the documented allowlist. The source check also reserves the standalone placeholder and axiom keywords in comments. Any failing command stops the job.
 
 ## Reading the proof
 
