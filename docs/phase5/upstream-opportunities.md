@@ -69,7 +69,9 @@ ArkLib `CONTRIBUTING.md` requires the following:
 - Credit AI tools in docstrings, but never list them as authors. Authors remain responsible for AI-produced content.
 - An overlap rule for inactive PRs.
 
-There are 22 open `good first issue` items; none of them is in FRI or proximity. Activity is very high: on 2026-12-14 there were 6 open WHIR PRs (#1824–#1833).
+There are 22 open `good first issue` items; none of them is in FRI or proximity.
+
+> **Correction (059, 2026-12-14).** The previous sentence is wrong. ArkLib has **22 open issues in total**, and **none** is labelled `good first issue`, `help wanted`, `documentation` or `proof wanted`. The 058 command counted all open issues; the label filter returned nothing. See [arklib-first-contributions.md](arklib-first-contributions.md). Activity is very high: on 2026-12-14 there were 6 open WHIR PRs (#1824–#1833).
 
 Other repos:
 
