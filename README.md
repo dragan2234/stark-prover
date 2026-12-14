@@ -4,7 +4,7 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[52 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
+[57 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
@@ -86,18 +86,46 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 
 ### Lean verification coverage
 
-Lean 4.19.0 and Mathlib v4.19.0 check ten supporting theorems in [Stark.lean](formal/Stark.lean). The [audit](formal/Audit.lean) checks each compiled theorem and permits only `propext`, `Classical.choice` and `Quot.sound` as logical axioms.
+Lean 4.19.0 and Mathlib v4.19.0 check **68 theorems** in the [Lean project](formal/Stark.lean). The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) records the assumptions and remaining proof obligations.
 
-| Proof component | Machine-checked declarations in namespace Stark |
-|---|---|
-| Intersections and shifted rows | `intersectionBound`, `permutationIntersection`, `shiftedAgreement` |
-| Polynomial identity, RS distance lower bound and uniqueness | `polynomialIdentity`, `rsDistance`, `uniqueDecoding` |
-| Projection size and halving sum | `fiberProjection`, `foldingSum` |
-| Ordered tuples and their rational fraction | `passingTuples`, `queryFraction` |
+| Experiment | Theorems | What Lean checks |
+|---|---:|---|
+| [052 · Foundations](formal/Stark/Basic.lean) | 10 | Finite sets, polynomial identity, RS distance lower bound, unique decoding and query counts |
+| [053 · Affine cancellation](formal/Stark/Affine.lean) | 6 | Uniform fibers, exact zero counts and a union bound over coordinates |
+| [054 · Actual-coordinate recovery](formal/Stark/Agreement.lean) | 8 | Outside one exceptional set, every close polynomial recovers joint agreement at every matching site |
+| [055 · Binary FRI](formal/Stark/Folding.lean) | 14 | Opposite signs, squaring fibers, degree bounds and one-step recovery |
+| [056 · Backward induction](docs/phase5/backward-induction.md) | 17 | Recovery on the original passing positions through any finite binary schedule, plus adaptive fold counts |
+| [057 · Single-point DEEP](docs/phase5/deep-formalization.md) | 13 | Quotient reconstruction, the claimed value at the off-domain point and combined mask and fold counts |
 
-[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Reproduction instructions](formal/README.md) · [Formal coverage and eight remaining proof tasks](docs/experiments/052-lean-formalization.md)
+**External premise.** In the unique-decoding regime, let M be the domain size and Q the field size. The BCIKS hypothesis `imageGap` says that if more than M/Q of the distinct words in a fixed affine family are close to the code, the offset and all directions agree with low-degree polynomials on a common set at the same radius. The conditional proofs take this implication explicitly. Lean has not proved BCIKS here.
 
-The complete STARK protocol has **not** been formally verified. The published affine theorem, actual-coordinate argument, adaptive backward induction, optional mask, AIR identity and probability composition still need formal integration. The model assumes binding oracle tables, faithful AIR semantics and fresh independent coins. Computational binding, correspondence with Rust and a Fiat–Shamir reduction remain open.
+**Deterministic recovery.** Outside the defined exceptional draws, the backward induction recovers a polynomial on the same passing paths, including schedules that stop with a nonconstant terminal polynomial. With one DEEP mask it also recovers the original mixed word on those sites and proves P(z) = v.
+
+**Conditional counting.** For uniform fold challenges and incoming words fixed by earlier draws, the exceptional fraction is at most (m − Mᵣ)/Q. A single mask adds at most m/Q when the word, point and claim are fixed before the mask. Here m and Mᵣ are the initial and terminal domain sizes. These counts cover only this part of the interaction.
+
+```mermaid
+flowchart TD
+    A[Checked affine cancellation and RS lemmas] --> B[Conditional actual-coordinate bound]
+    G[External BCIKS premise] --> B
+    F[Checked binary FRI and path density] --> R[Deterministic backward recovery outside exceptions]
+    R --> D[Single-point DEEP recovery outside exceptions]
+    B --> C[Conditional adaptive exception counts]
+    R --> T[Open trace and AIR argument]
+    D --> T
+    B --> T
+    T --> I[Open full interactive soundness bound]
+    C --> I
+    classDef checked fill:#e0f6e4,color:#142d19
+    classDef conditional fill:#fff0c2,color:#443400
+    classDef openTask fill:#eee,color:#222
+    class A,F,R,D checked
+    class B,C conditional
+    class G,T,I openTask
+```
+
+**Remaining work.** Connect the concrete domains and verifier openings to the model, discharge or retain the external gap premise, prove the scoped AIR identity and cancellation argument, and combine all challenge and query probabilities. The complete STARK protocol and its Rust implementation have not been formally verified. Computational commitment binding and Fiat–Shamir security require separate analysis. The one-point construction is incomplete as a full DEEP-FRI protocol.
+
+[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Detailed proof dependencies](docs/phase5/proof-dependencies.md) · [Reproduction instructions](formal/README.md)
 
 Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
 
@@ -408,6 +436,11 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [050 · Joint proximity](docs/experiments/050-joint-proximity.md) | Conditional bounds along correlated paths |
 | [051 · Mathematical review](docs/experiments/051-independent-review.md) | AI-assisted second derivation |
 | [052 · Lean pilot](docs/experiments/052-lean-formalization.md) | Ten kernel-checked lemmas |
+| [053 · Affine cancellation](docs/experiments/053-affine-cancellation.md) | Uniform fibers and exceptional-coordinate counts |
+| [054 · Actual-coordinate recovery](docs/experiments/054-actual-coordinate.md) | Conditional recovery under affine agreement |
+| [055 · Binary FRI](docs/experiments/055-fri-folding.md) | Paired domains and single-step recovery |
+| [056 · Backward FRI](docs/experiments/056-backward-fri-induction.md) | All levels and adaptive tape counts |
+| [057 · Single-point recovery](docs/experiments/057-deep-recovery.md) | Claim recovery and mask exceptions |
 
 ## Current limitations
 
@@ -417,7 +450,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 
 ## Research roadmap
 
-1. Seek external review and formalize the actual-coordinate lemma and its use along adaptive paths.
+1. Seek external review and connect projection recovery to the scoped AIR identities.
 2. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 3. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
 4. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
