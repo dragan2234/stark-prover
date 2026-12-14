@@ -22,6 +22,13 @@ Evidence and its limits:
 - **Not verified by us:** `#print axioms`. We did not build anything.
 - One docstring in `BCIKS20/EpsCa.lean` still calls `rs_epsCa_le_in_unique_decoding_range` (BCHKS25 Thm 1.3) "an external admit", although that theorem now has a proof body. This is **unresolved**: either the docstring is stale or the proof depends on something we did not trace. None of the five declarations above uses it, judging from the files read.
 
+> **Update (059, 2026-12-14).** The two open points above are now settled.
+>
+> - `#print axioms` was run on a local from-source build. It agrees with ArkLib's `axiomsweep --check`: all five declarations in the table, plus `exists_codeword_agree_on`, `Fri.Spec.soundness_proximity` and `Fri.Spec.rbr_soundness`, depend only on the three standard axioms.
+> - The "external admit" docstring **is stale**. BCHKS25 Thm 1.3 was a `sorry` until PR #756 (2026-08-18), and the theorem is now axiom-clean.
+>
+> See [059](../experiments/059-arklib-axioms.md).
+
 **Consequence for us.** Every premise our Lean development carries (`BCIKS`, `imageGap`, `foldGap`, `maskGap`) is proved in ArkLib for RS codes in the unique-decoding regime. A bridge would only need to translate representations:
 
 - `Finset F` domain ↔ `ι ↪ F`

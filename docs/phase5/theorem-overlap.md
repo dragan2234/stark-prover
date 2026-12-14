@@ -23,6 +23,8 @@ Data: [theorem-overlap.csv](theorem-overlap.csv), one row for each of the 68 aud
 - No upstream code was built or run. "Sorry-free" means that `rg '\bsorry\b'` and `rg '^\s*axiom'` find nothing in the named directories. Axioms reported by `#print axioms` were **not** checked. ArkLib has an `AxiomSweep` CI script, and one of its docstrings mentions an "external admit" (`rs_epsCa_le_in_unique_decoding_range`, BCHKS25 Thm 1.3), whose mechanism was not traced. None of the ArkLib results cited below depend on that declaration as far as the files read show, but this is **unverified**.
 - Four rows have confidence "low", where the upstream lemma was located by module but not read.
 
+> **Update (059, 2026-12-14).** The axiom caveat above is resolved. A local from-source build of ArkLib deda469 was checked with `#print axioms` and with ArkLib's `axiomsweep --check`. The seven ArkLib declarations cited here, and `rs_epsCa_le_in_unique_decoding_range`, depend only on `propext`, `Classical.choice` and `Quot.sound`. The "external admit" docstring is stale. No classification in this file changes. See [059](../experiments/059-arklib-axioms.md).
+
 ## Counts
 
 | classification | count | of which trivial or definitional |
