@@ -20,7 +20,7 @@ Take D={0,1,2,3} in F₇, k=1 and e=1. Let u=(0,0,0,2) and v=(0,0,0,3). Both dec
 
 ## Alternative and remaining work
 
-The [elementary line proof](mathematical-review.md) can replace the no-common branch for 3e<M−k+1, Q>e+1 and odd characteristic. A line with L close draws has at most Le/(L−1) sites with nonidentical discrepancies when L≥2. Thus L>e+1 forces the whole line close. Counting lines through a far point gives (e+1)/(Q−1), while an everywhere-close affine family needs the midpoint and expectation arguments. For positive e in that range, M≥3e+1 and Q≥M, hence Q(M−e−1)≥M and (e+1)/(Q−1)≤M/Q. At e=0 the exact linear-code membership argument gives ≤1/Q for a proper affine intersection. These observations are informal. The line partition, affine decoder and expectation steps remain unformalized. They cannot justify silently dropping the gap input at larger radii.
+The [elementary line proof](../phase5/mathematical-review.md) can replace the no-common branch for 3e<M−k+1, Q>e+1 and odd characteristic. A line with L close draws has at most Le/(L−1) sites with nonidentical discrepancies when L≥2. Thus L>e+1 forces the whole line close. Counting lines through a far point gives (e+1)/(Q−1), while an everywhere-close affine family needs the midpoint and expectation arguments. For positive e in that range, M≥3e+1 and Q≥M, hence Q(M−e−1)≥M and (e+1)/(Q−1)≤M/Q. At e=0 the exact linear-code membership argument gives ≤1/Q for a proper affine intersection. These observations are informal. The line partition, affine decoder and expectation steps remain unformalized. They cannot justify silently dropping the gap input at larger radii.
 
 Run `cd formal && bash verify.sh`. The common and no-common cases are separate so only the latter uses the gap.
 

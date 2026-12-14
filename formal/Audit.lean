@@ -29,7 +29,21 @@ run_cmd do
     ``Stark.shiftedAgreement,
     ``Stark.foldingSum,
     ``Stark.passingTuples,
-    ``Stark.queryFraction]
+    ``Stark.queryFraction,
+    ``Stark.reconstructEval,
+    ``Stark.evenEval,
+    ``Stark.oddEval,
+    ``Stark.foldEval,
+    ``Stark.foldDegree,
+    ``Stark.reconstructionDegree,
+    ``Stark.recoverPair,
+    ``Stark.signInvariant,
+    ``Stark.squareFiber,
+    ``Stark.squareSize,
+    ``Stark.componentWords,
+    ``Stark.cosetClosed,
+    ``Stark.projectedDensity,
+    ``Stark.recoverStep]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in required do
     let some (.thmInfo _) := (← getEnv).find? name

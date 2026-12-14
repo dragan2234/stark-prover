@@ -4,7 +4,7 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[52 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
+[55 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
@@ -86,7 +86,7 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 
 ### Lean verification coverage
 
-Lean 4.19.0 and Mathlib v4.19.0 check ten supporting theorems in [Stark.lean](formal/Stark.lean). The [audit](formal/Audit.lean) checks each compiled theorem and permits only `propext`, `Classical.choice` and `Quot.sound` as logical axioms.
+Lean 4.19.0 and Mathlib v4.19.0 check 38 supporting theorems through [Stark.lean](formal/Stark.lean). The original ten follow. The [Phase 5C register](docs/phase5/formalization-progress.md) covers the 28 additional theorems on affine cancellation, conditional recovery and binary folding. The [audit](formal/Audit.lean) checks each compiled theorem and permits only `propext`, `Classical.choice` and `Quot.sound` as logical axioms.
 
 | Proof component | Machine-checked declarations in namespace Stark |
 |---|---|
@@ -95,9 +95,9 @@ Lean 4.19.0 and Mathlib v4.19.0 check ten supporting theorems in [Stark.lean](fo
 | Projection size and halving sum | `fiberProjection`, `foldingSum` |
 | Ordered tuples and their rational fraction | `passingTuples`, `queryFraction` |
 
-[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Reproduction instructions](formal/README.md) · [Formal coverage and eight remaining proof tasks](docs/experiments/052-lean-formalization.md)
+[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Reproduction instructions](formal/README.md) · [Original pilot coverage](docs/experiments/052-lean-formalization.md)
 
-The complete STARK protocol has **not** been formally verified. The published affine theorem, actual-coordinate argument, adaptive backward induction, optional mask, AIR identity and probability composition still need formal integration. The model assumes binding oracle tables, faithful AIR semantics and fresh independent coins. Computational binding, correspondence with Rust and a Fiat–Shamir reduction remain open.
+The complete STARK protocol has **not** been formally verified. The actual-coordinate result takes an explicit agreement premise. The published theorem itself, adaptive backward induction, optional mask, AIR identity and probability composition remain open. The model assumes binding oracle tables, faithful AIR semantics and fresh independent coins. Computational binding, correspondence with Rust and a Fiat–Shamir reduction remain open.
 
 Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
 
@@ -408,6 +408,9 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [050 · Joint proximity](docs/experiments/050-joint-proximity.md) | Conditional bounds along correlated paths |
 | [051 · Mathematical review](docs/experiments/051-independent-review.md) | AI-assisted second derivation |
 | [052 · Lean pilot](docs/experiments/052-lean-formalization.md) | Ten kernel-checked lemmas |
+| [053 · Affine cancellation](docs/experiments/053-affine-cancellation.md) | Uniform fibers and exceptional-coordinate counts |
+| [054 · Actual-coordinate recovery](docs/experiments/054-actual-coordinate.md) | Conditional recovery under affine agreement |
+| [055 · Binary FRI](docs/experiments/055-fri-folding.md) | Paired domains and single-step recovery |
 
 ## Current limitations
 
@@ -417,7 +420,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 
 ## Research roadmap
 
-1. Seek external review and formalize the actual-coordinate lemma and its use along adaptive paths.
+1. Seek external review and compose the conditional actual-coordinate lemma along adaptive paths.
 2. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 3. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
 4. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.

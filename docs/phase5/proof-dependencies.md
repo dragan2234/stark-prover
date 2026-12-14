@@ -4,11 +4,16 @@ See the [second derivation](mathematical-review.md) for hypotheses and evidence.
 
 ```mermaid
 flowchart TD
-  R1[RS roots and uniqueness] --> R3[Actual-coordinate lemma]
-  R2[BCIKS affine agreement] --> R3
+  R1[052 RS roots and uniqueness] --> R3[054 conditional actual-coordinate lemma]
+  C53[053 affine counting] --> R3
+  C53 --> A
+  R2[External BCIKS affine agreement] --> R3
   R8[Elementary substitute at smaller radius] -->|alternative to BCIKS| R3
-  R3 --> R4[Backward induction]
-  F[Equal fibers and exact terminal] --> R4
+  R3 --> L55[055 one good fold step]
+  F55[055 sign pairs and degrees] --> L55
+  L55 --> R4[Open backward induction]
+  D55[055 projected density] --> R4
+  F[Terminal and path invariants] --> R4
   R4 --> M[Recover mixed word]
   R3 -->|optional mask| M
   M --> T[Decode trace and composition on S]
@@ -41,4 +46,4 @@ flowchart TD
 | §7 affine-line alternative | VERIFIED BY DIRECT DERIVATION | R8, odd characteristic and smaller radius |
 | Concrete Rust/Fiat–Shamir security | UNRESOLVED | No computational reduction |
 
-No entry in this register certifies a Lean proof. The [pilot report](../experiments/052-lean-formalization.md) records the separate kernel coverage.
+The review statuses above describe the paper arguments. See the [Phase 5C register](formalization-progress.md) for the current kernel coverage and the [pilot report](../experiments/052-lean-formalization.md) for the original ten lemmas.

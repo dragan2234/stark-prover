@@ -43,7 +43,7 @@ jobs:
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake build cache
           lake env lean --run .lake/packages/mathlib/Cache/Main.lean get \
             Mathlib.Algebra.Polynomial.Roots Mathlib.Data.Fintype.BigOperators \
-            Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs
+            Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs Mathlib.Tactic.Ring
           git diff --exit-code -- lake-manifest.json lean-toolchain
       - name: Build and check project theorems and their axioms
         run: bash verify.sh

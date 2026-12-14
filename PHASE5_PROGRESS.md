@@ -17,3 +17,5 @@ PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness star
 - [053](docs/experiments/053-affine-cancellation.md) Six affine counting results checked, 16 total. Equal fibers handle rank deficiency. Extended the source and compiled audits.
 
 - [054](docs/experiments/054-actual-coordinate.md) Eight new declarations checked, 24 total. Recovery is conditional on the explicit affine gap. No external premise in the common-witness branch.
+
+- [055](docs/experiments/055-fri-folding.md) Fourteen binary FRI declarations checked including a deterministic one-step recovery. Total 38. All audits passed. Adaptive induction remains open.

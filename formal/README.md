@@ -1,6 +1,6 @@
-# Lean pilot for the Phase 5A argument
+# Lean proofs for the Phase 5 argument
 
-This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). See the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
+This is a standalone Lake project. It needs no Cargo build, Rust bindings or proof files. [Stark.lean](Stark.lean) reexports the proofs from the Stark directory, including the original ten in [Basic.lean](Stark/Basic.lean). The [Phase 5C register](../docs/phase5/formalization-progress.md) covers all 38 declarations and their assumptions. For the pilot see the [learning guide](../docs/phase5/lean-learning-guide.md) and [scope and axioms](../docs/experiments/052-lean-formalization.md).
 
 ## Reproduce
 
@@ -12,7 +12,7 @@ lean --version
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake build cache
 lake env lean --run .lake/packages/mathlib/Cache/Main.lean get \
   Mathlib.Algebra.Polynomial.Roots Mathlib.Data.Fintype.BigOperators \
-  Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs
+  Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs Mathlib.Tactic.Ring
 lake build
 lake env lean Stark.lean
 ```
