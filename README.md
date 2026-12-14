@@ -86,18 +86,46 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 
 ### Lean verification coverage
 
-Lean 4.19.0 and Mathlib v4.19.0 check 68 supporting theorems through [Stark.lean](formal/Stark.lean). The original ten follow. The [Phase 5D register](docs/phase5/formalization-progress.md) covers the 58 additional theorems on affine cancellation, conditional recovery, adaptive folding and the single-point quotient. The [audit](formal/Audit.lean) checks each compiled theorem and permits only `propext`, `Classical.choice` and `Quot.sound` as logical axioms.
+Lean 4.19.0 and Mathlib v4.19.0 check **68 theorems** in the [Lean project](formal/Stark.lean). The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) records the assumptions and remaining proof obligations.
 
-| Proof component | Machine-checked declarations in namespace Stark |
-|---|---|
-| Intersections and shifted rows | `intersectionBound`, `permutationIntersection`, `shiftedAgreement` |
-| Polynomial identity, RS distance lower bound and uniqueness | `polynomialIdentity`, `rsDistance`, `uniqueDecoding` |
-| Projection size and halving sum | `fiberProjection`, `foldingSum` |
-| Ordered tuples and their rational fraction | `passingTuples`, `queryFraction` |
+| Experiment | Theorems | What Lean checks |
+|---|---:|---|
+| [052 · Foundations](formal/Stark/Basic.lean) | 10 | Finite sets, polynomial identity, RS distance lower bound, unique decoding and query counts |
+| [053 · Affine cancellation](formal/Stark/Affine.lean) | 6 | Uniform fibers, exact zero counts and a union bound over coordinates |
+| [054 · Actual-coordinate recovery](formal/Stark/Agreement.lean) | 8 | Outside one exceptional set, every close polynomial recovers joint agreement at every matching site |
+| [055 · Binary FRI](formal/Stark/Folding.lean) | 14 | Opposite signs, squaring fibers, degree bounds and one-step recovery |
+| [056 · Backward induction](docs/phase5/backward-induction.md) | 17 | Recovery on the original passing positions through any finite binary schedule, plus adaptive fold counts |
+| [057 · Single-point DEEP](docs/phase5/deep-formalization.md) | 13 | Quotient reconstruction, the claimed value at the off-domain point and combined mask and fold counts |
 
-[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Reproduction instructions](formal/README.md) · [Original pilot coverage](docs/experiments/052-lean-formalization.md)
+**External premise.** In the unique-decoding regime, let M be the domain size and Q the field size. The BCIKS hypothesis `imageGap` says that if more than M/Q of the distinct words in a fixed affine family are close to the code, the offset and all directions agree with low-degree polynomials on a common set at the same radius. The conditional proofs take this implication explicitly. Lean has not proved BCIKS here.
 
-The complete STARK protocol has **not** been formally verified. The actual-coordinate result takes an explicit agreement premise. Backward induction and one-point mask recovery are checked in the finite model. The published theorem itself, AIR identity and full interactive probability composition remain open. The model assumes binding oracle tables, faithful AIR semantics and fresh independent coins. Computational binding, correspondence with Rust and a Fiat–Shamir reduction remain open.
+**Deterministic recovery.** Outside the defined exceptional draws, the backward induction recovers a polynomial on the same passing paths, including schedules that stop with a nonconstant terminal polynomial. With one DEEP mask it also recovers the original mixed word on those sites and proves P(z) = v.
+
+**Conditional counting.** For uniform fold challenges and incoming words fixed by earlier draws, the exceptional fraction is at most (m − Mᵣ)/Q. A single mask adds at most m/Q when the word, point and claim are fixed before the mask. Here m and Mᵣ are the initial and terminal domain sizes. These counts cover only this part of the interaction.
+
+```mermaid
+flowchart TD
+    A[Checked affine cancellation and RS lemmas] --> B[Conditional actual-coordinate bound]
+    G[External BCIKS premise] --> B
+    F[Checked binary FRI and path density] --> R[Deterministic backward recovery outside exceptions]
+    R --> D[Single-point DEEP recovery outside exceptions]
+    B --> C[Conditional adaptive exception counts]
+    R --> T[Open trace and AIR argument]
+    D --> T
+    B --> T
+    T --> I[Open full interactive soundness bound]
+    C --> I
+    classDef checked fill:#e0f6e4,color:#142d19
+    classDef conditional fill:#fff0c2,color:#443400
+    classDef openTask fill:#eee,color:#222
+    class A,F,R,D checked
+    class B,C conditional
+    class G,T,I openTask
+```
+
+**Remaining work.** Connect the concrete domains and verifier openings to the model, discharge or retain the external gap premise, prove the scoped AIR identity and cancellation argument, and combine all challenge and query probabilities. The complete STARK protocol and its Rust implementation have not been formally verified. Computational commitment binding and Fiat–Shamir security require separate analysis. The one-point construction is incomplete as a full DEEP-FRI protocol.
+
+[Lean learning guide](docs/phase5/lean-learning-guide.md) · [Detailed proof dependencies](docs/phase5/proof-dependencies.md) · [Reproduction instructions](formal/README.md)
 
 Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
 
