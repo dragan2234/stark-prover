@@ -1,0 +1,15 @@
+# Phase 5A · Mathematical soundness
+
+PR #5 merged at 7d02130. Local branch research/phase-5a-proximity-soundness starts there. No protocol or benchmark changes.
+
+- [048](docs/experiments/048-proximity-literature.md) Reviewed primary versions. BCIKS Theorem 1.7 includes the offset. The two Gao–Kan–Li versions differ. Use the unique-decoding regime and verify path preservation separately. No Fiat–Shamir transfer.
+
+- [049](docs/experiments/049-theorem-transfer.md) Matched commitments, folding and terminal queries to Rust. Verified equal fibers and the shifted-row identity on the grid. Selected BCIKS unique branch. The hash transform and AIR semantics remain assumptions.
+
+- [050](docs/experiments/050-joint-proximity.md) Derived width-independent actual-coordinate recovery and backward path propagation in the ideal model. For b=4, q=32, n=4096 both widths give about 0.00010045243. All 84 overlapping Phase 4 upper bounds agree to relative tolerance 2×10⁻¹⁴. Verified exact regeneration of 6,720 rows, exhaustive tiny-field and index checks, and local links. No protocol changes or security-level claim. [Full derivation](docs/phase5/joint-proximity.md) · [Learning guide](docs/phase5/learning-guide.md).
+
+## Phase 5B · Local review and formalization
+
+- [051](docs/experiments/051-independent-review.md) Reconstructed R1–R8 from fa66ac7. Conditional result retained. Clarified the version 3 mask exception and odd characteristic. AI-assisted, no external review.
+
+- [052](docs/experiments/052-lean-formalization.md) Lean 4.19.0 and Mathlib v4.19.0. All nine pilot items checked in ten theorems, including the rational fraction. Lake build and separate Lean source check passed. Standard axioms only. Eight main interactive work packages remain outside the pilot. [Guide](docs/phase5/lean-learning-guide.md) · [Reproduction](formal/README.md).

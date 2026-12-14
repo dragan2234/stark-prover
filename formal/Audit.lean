@@ -1,0 +1,21 @@
+import Stark
+import Lean.Util.CollectAxioms
+
+open Lean
+
+-- Inspect the compiled declarations independently of the source's printed reports.
+run_cmd do
+  let required := [
+    ``Stark.intersectionBound, ``Stark.permutationIntersection,
+    ``Stark.polynomialIdentity, ``Stark.rsDistance, ``Stark.uniqueDecoding,
+    ``Stark.fiberProjection, ``Stark.shiftedAgreement, ``Stark.foldingSum,
+    ``Stark.passingTuples, ``Stark.queryFraction]
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in required do
+    let some (.thmInfo _) := (← getEnv).find? name
+      | throwError "Expected a theorem: {name}"
+    let deps ← collectAxioms name
+    for dep in deps do
+      unless allowed.contains dep do
+        throwError "{name} uses unapproved dependency {dep}"
+    logInfo m!"Checked {name}: {deps}"

@@ -1,0 +1,49 @@
+name: Lean verification
+
+on:
+  pull_request:
+    paths:
+      - 'formal/**'
+      - '.github/workflows/lean.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/**'
+      - '.github/workflows/lean.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: formal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean release
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^leanprover\/lean4:v//p' lean-toolchain)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" |
+            tar --zstd -xf - -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned dependencies and selected Mathlib cache
+        run: |
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake build cache
+          lake env lean --run .lake/packages/mathlib/Cache/Main.lean get \
+            Mathlib.Algebra.Polynomial.Roots Mathlib.Data.Fintype.BigOperators \
+            Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Data.Rat.Defs
+          git diff --exit-code -- lake-manifest.json lean-toolchain
+      - name: Build and check ten theorems and their axioms
+        run: bash verify.sh
