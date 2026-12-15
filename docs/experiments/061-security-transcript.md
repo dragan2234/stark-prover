@@ -1,6 +1,6 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** in progress (Stage 2 done: no transcript gap; Stage 3 next, H2 first) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** in progress (Stage 2 done: no transcript gap; Stage 3: H2 confirmed by a measured attack, calculator next) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). Commit the first four sections before collecting any results.
 
@@ -290,6 +290,120 @@ After the last challenge the proof carries only openings, which nothing depends 
   - v1: [verifier.rs:30-34](../../crates/core/src/verifier.rs#L30-L34)
   - v1 VM: [verification.rs:35](../../crates/vm/src/verification.rs#L35), [:56-59](../../crates/vm/src/verification.rs#L56-L59)
   - quartic modes: [experimental.rs:439-442](../../crates/core/src/experimental.rs#L439-L442)
+
+### H2: AIR checked only at query points
+
+**Result: confirmed by a measured attack.** No mode checks the AIR identity outside the evaluation domain D.
+- **The attack.** A cheating prover makes a false statement pass each query with probability 1/2, at any blowup. A refinement raises this toward (1+ρ)/2.
+- **What it limits.**
+  - For the Fibonacci AIR, no analysis can give more than about q·log₂(2/(1+ρ)) bits at q queries: 21.7 bits at q = 32 and b = 4, not the legacy 64.
+  - For the VM, only the basic attack was run, which caps it at q bits.
+- **The fix.** The standard fix, an out-of-domain AIR check (DEEP-ALI), changes the proof format, so it waits for Dragan's approval. Nothing was changed.
+
+**What the verifiers check.** At a query x ∈ D every mode opens the trace rows at x and −x for FRI, and the row at ωx for the AIR. It then checks one equation at x:
+
+    C(x) = Σᵢ (aᵢ + bᵢ·sᵢ(x)) · vᵢ(T(x), T(ωx)) · fᵢ(x)
+
+Here vᵢ is constraint i's residual, fᵢ its scope factor (for example (x − ω^{n−1})/(xⁿ − 1) for a transition) and sᵢ its degree shift. The modes differ only in how FRI reads the trace:
+- **Quartic modes.** The check is at [experimental.rs:439-442](../../crates/core/src/experimental.rs#L439-L442). The FRI input is C + Σⱼ γⱼTⱼ at x and −x ([:443-448](../../crates/core/src/experimental.rs#L443-L448)), with γ drawn after both roots.
+- **v1 Fibonacci.** The check is at [verifier.rs:23-35](../../crates/core/src/verifier.rs#L23-L35). FRI folds T₀, T₁ and C coordinate-wise with shared β ([fri.rs:231](../../crates/core/src/fri.rs#L231)).
+- **v1 VM.** The check is at [verification.rs:35-59](../../crates/vm/src/verification.rs#L35-L59). FRI tests two committed projections of the wide trace. The projection check at ωx is against an opening that FRI never folds.
+
+In every mode the row at ωx is authenticated by its Merkle path, but no low-degree test reads it.
+
+**The attack: next-row substitution** ([tests/query_point_attack.rs](../../tests/query_point_attack.rs)).
+1. **Choose P.** Take columns through the false statement's first and last rows, random in between, and let P be their low-degree extension. P meets every boundary constraint and almost no transition.
+2. **Substitute.** D splits into b orbits of x ↦ ωx, because index i maps to i + b. In each orbit, store P at even positions. At odd positions store step(P(x/ω)), the successor of the row before. Odd positions are closed under x ↦ −x when n ≥ 4, so each FRI pair is either untouched or wholly substituted.
+3. **Commit.** Commit G, the composition computed as if every transition held. Only boundary terms remain, so G is a polynomial of degree < n. Run FRI on the low-degree words built from P and G, and open the stored rows.
+
+**Why it works.**
+- **At an even x,** the stored next row satisfies every transition. The AIR check reduces to G(x) and passes, and so does FRI.
+- **At an odd x,** FRI sees substituted rows and rejects.
+
+So each query passes with probability 1/2, up to accidental equalities.
+
+**Refinement: a reserved orbit.**
+- **Construction.**
+  - Keep one orbit s·H unsubstituted, and choose P so that the transitions hold at n − 3 of its points.
+  - Write Q(y) = P(s·y). The recurrence from an unknown start fixes Q's first n − 2 values on H. Of the last two, one is solved for and one is random.
+  - Four linear equations then make P meet the boundary constraints ([`reserved_trace`](../../tests/query_point_attack.rs)).
+- **Pass rate.** The reserved orbit passes at n − 3 of its n points, and every other orbit at half its points. Per query this is (n − 3 + (b − 1)·n/2)/(b·n), which tends to (1+ρ)/2 = 0.625 at b = 4.
+- **Why not a whole orbit.** A transition residual has degree ≤ n − 1. If it vanished on all n points of a coset it would vanish identically, and P would then be a valid trace for the false statement, which is impossible.
+
+**Measured.** Release build, `cargo test --release --test query_point_attack -- --nocapture`. Each run is one query, with the seed equal to the run index. The false Fibonacci statement raises the last claimed element by one. The false VM statement claims R0 one higher than the true value. Its P is the honest trace with that register raised in the last row only, where HALT reads no register.
+
+| Mode | AIR, rows | Cheat | Runs | Accepted | Predicted |
+|---|---|---|---:|---:|---:|
+| v1 | Fibonacci, 16 | substitution | 2,000 | 0.490 | 0.5 |
+| ext | Fibonacci, 16 | substitution | 2,000 | 0.503 | 0.5 |
+| deep | Fibonacci, 16 | substitution | 2,000 | 0.511 | 0.5 |
+| ext | VM, `fibonacci.asm` | substitution | 400 | 0.482 | 0.5 |
+| v1 | Fibonacci, 32 | reserved orbit | 1,000 | 0.610 | 0.602 |
+| ext | Fibonacci, 32 | reserved orbit | 1,000 | 0.604 | 0.602 |
+| deep | Fibonacci, 32 | reserved orbit | 1,000 | 0.591 | 0.602 |
+
+- **Controls.** The same provers with P stored unchanged were accepted 0 times in 500 runs (each Fibonacci mode) and 0 times in 100 runs (VM).
+- **Complete forgeries.**
+  - The false Fibonacci statement was accepted with 8 queries, at seeds 871 (v1), 260 (ext) and 102 (deep).
+  - The false VM statement was accepted with 6 queries at seed 22.
+- **Assertions.** The test asserts each rate within four standard errors of its prediction. The debug build takes about 21 s.
+
+**Affected modes: all six.**
+
+| Mode | Evidence |
+|---|---|
+| v1 Fibonacci | Attack and refinement measured |
+| ext, deep | Attack and refinement measured on Fibonacci; ext attack also measured on the VM |
+| extmp, deepmp | Same IOP as ext and deep. Only the opening encoding differs ([Stage 2](#stage-2--transcript-audit), design note 1) |
+| v1 VM | Same check. The cheater commits the projections of the stored rows, and FRI reads those only at x and −x. Not run |
+| mem | Same check. Substituting only the CPU part of the next row leaves every memory relation and the product column honest. Not run |
+
+**Bounds from below (derived; critic pending).** The attack bounds security from above. Three conditional analyses bound it from below. All are for one ideal interaction without Fiat–Shamir, a false statement and unique decoding. Let κ = (2n − 1)/|D|.
+
+*Degree lemma.* Take any polynomial G of degree < n and any decoded trace P. Write R(x) for the right-hand side of the check, evaluated on P(x) and P(ωx).
+- **Degree.** Every scope denominator divides Z_H = Xⁿ − 1, and every constraint has degree ≤ 2. So Z_H·R is a polynomial of degree ≤ 2n − 1, as [050 §4](../phase5/joint-proximity.md) also counts, and so is Z_H·(G − R).
+- **ALI.** If the statement is false, fix P before the AIR weights. In mem this also needs P to lie outside M5's product-collision event. Except with probability 1/|F_ch| over those weights, R is not a polynomial: some unmet relation contributes an independent weight. Then Z_H·(G − R) is nonzero.
+- **Agreement set.** Z_H has no root on D. So G(x) = R(x) on a set I with |I| ≤ 2n − 1 = κ|D|.
+
+1. **061 elementary bound, from published theorems only.** Fix δ < (1−ρ)/2. There are two cases.
+   - **The FRI input is δ-far from the code.** Unique-decoding FRI soundness then accepts each query with probability ≤ 1 − δ, up to the fold exceptions. In deep, [050 §3](../phase5/joint-proximity.md) carries this from the masked word back to C + Σγⱼ Tⱼ, at a cost of |D|/|E|. That step needs δ ≤ 1/2 − ρ, which the optimum below meets for b ≥ 4.
+   - **The input is δ-close.**
+     - **Common set.** In the quartic modes, correlated agreement (BCIKS20 unique branch, as in F8) gives one set S with |S| ≥ (1−δ)|D|, except with the batching probability. On S, C = G and every Tⱼ = Pⱼ. Pⱼ is Tⱼ's unique decoding, so it is fixed by the trace root, before the AIR weights.
+     - **Per query.** A query at x passes only if x ∉ S, ωx ∉ S or x ∈ I. That has probability at most 2δ + κ.
+   - **Quartic modes.** The per-query bound is max(1 − δ, 2δ + κ), which is smallest at δ = (1−κ)/3. That gives **(2+κ)/3**.
+   - **v1 Fibonacci.** FRI tests T₀, T₁ and C separately, so there is no common set. Each of C(x), T₀(x), T₁(x), T₀(ωx) and T₁(ωx) can miss its own set, which gives 5δ + κ and **(5+κ)/6**.
+   - **v1 VM, also (5+κ)/6.** There are two cases.
+     - **The wide trace has no common 2δ-agreement.** Then the projection Σaⱼ Tⱼ is 2δ-far, except with the batching probability over the base field. The projection check at x then passes with probability ≤ δ + (1 − 2δ).
+     - **Otherwise,** the AIR check passes with probability ≤ δ + 2·2δ + κ.
+   - **Johnson does not help.** The optimal δ, about 1/6, lies well inside unique decoding.
+2. **050 path bound (F9), ext and deep.**
+   - **The argument.** [Experiment 050](050-joint-proximity.md) shows that the set of query indices that would pass is itself a common agreement set. Its intersection with its shift by b has at least 2|S| − |D| elements.
+   - **The bound.** Per query this gives **1/2 + ρ**, that is (1+κ)/2 up to 1/(2|D|).
+   - **Status.** The argument is conditional and has only had AI review (F9). The attack does not contradict it, because (1+ρ)/2 < 1/2 + ρ. It covers neither v1 nor mem.
+3. **The remaining gap** is ρ/2 per query, between the reserved-orbit attack and the path bound.
+
+At q = 32 and n = 2¹², ignoring the field-size terms that the calculator adds:
+
+| b | Attack: at most | 050 path: at least | 061 quartic: at least | 061 v1: at least | Legacy q·log₂ b |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 21.7 | 13.3 | 8.4 | 4.0 | 64 |
+| 8 | 26.6 | 21.7 | 13.3 | 6.2 | 96 |
+| 16 | 29.2 | 26.6 | 15.9 | 7.3 | 128 |
+
+At any blowup the attack keeps each query below 1 bit. Reaching 128 bits therefore needs more than 128 queries even under the best analysis: about 141 at b = 16.
+
+**What fixes it.** An out-of-domain AIR check, as in ethSTARK, Plonky3 and Winterfell (DEEP-ALI):
+1. After the composition root, draw z ∈ E outside D.
+2. The prover sends T(z), T(ωz) and C(z), and the verifier checks the AIR there.
+3. FRI then tests the quotients (T − T(z))/(X − z), (T − T(ωz))/(X − ωz) and (C − C(z))/(X − z).
+
+A false identity then survives only for O(n) of the |E| possible z; this is soundcalc's DEEP term. The per-query term returns to FRI's own 1 − δ, up to unique decoding or Johnson.
+
+Our deep mode does not do this: its one point is on the FRI input, and "no AIR evaluation at z occurs" ([protocol model](../phase5/protocol-model.md)). The fix changes the proof format and waits for approval.
+
+**H2 verdict.** Confirmed in its conclusion and wrong in its mechanism.
+- **Predicted:** a false identity agreeing on about d·n points, costing log₂(b/d) bits per query.
+- **Found:** the attack substitutes the next row, which no low-degree test reads. Per-query security stays below 1 bit at every blowup and constraint degree.
 
 ## Critic review
 
