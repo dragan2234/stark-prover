@@ -1,6 +1,6 @@
 # 060 · Read/write memory for the VM
 
-**Status:** in progress (Stage 1 design, waiting for Dragan's OK) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agent:** Claude Code
+**Status:** in progress (Stage 2 complete, Stage 3 next) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
 
 <!-- Status moves through: in progress → awaiting critic → awaiting Dragan → done (check questions passed YYYY-MM-DD). It can also end as stopped (prior art or stop criterion). -->
 
@@ -184,7 +184,20 @@ in α and γ, where t and s are the two lists. It is nonzero whenever the two mu
 
 ## Results
 
-Pending (Stages 2–3).
+### Stage 2 · execution and constraints
+
+Stage 1 was approved after the prior-art stop. The repository groups Stages 2 and 3 together. We split at the trace interface. Stage 2 adds execution, the access log, sorted rows, direct grid checks and legacy rejection. Stage 3 owns the two commitments, CLI and cost check.
+
+**Degree correction to the plan.** A quadratic numerator divided by one boundary factor can still have degree 2n−3, above the degree-below-n target. Evaluate T7 on all rows cyclically. Its last edge uses Z(1)=1 (B2), giving B3. Likewise use T5 cyclically and constrain the last keep flag to zero with a linear boundary. The wrap edge gives B1. T3 and T4 remain step-only. All-row quadratic quotients have degree at most n−2 before the existing linear shift, step quotients at most n−1 without a shift. The four coordinates of each extension equality get separate weights. See [memory.rs](../../crates/vm/src/memory.rs). The honest prover aborts on a zero denominator.
+
+**Compatibility fixture.** SHA-256 of the release CLI output on the pre-change commit `3c613a3`, using `examples/programs/fibonacci.asm`, 54 steps, eight zero initial registers and output `89,144,0,144,0,0,0,0`. Stage 2 reproduced each byte and verified the results.
+
+| Mode | SHA-256 |
+|---|---|
+| ext | `e16c0f285ebc90eb93006b84c587efdb24977fd186475ccc2e7837689fb22a95` |
+| extmp | `1216c8159175caea1f6ace6aa4b90ab3e15cdd937d0e032c0d815813646550fa` |
+| deep | `869399c37d3a28e309c53b66d55ae2be4e3e110a678b3f441ce3a20bc14cead3` |
+| deepmp | `6cd07f93dc97ba7d998560466ac2fd9955f1d3fc2588dff4bb139c598fc19320` |
 
 ## Critic review
 

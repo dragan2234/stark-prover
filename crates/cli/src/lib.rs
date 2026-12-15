@@ -21,6 +21,9 @@ pub fn run() -> Result<()> {
         .next()
         .ok_or("vm run|trace|prove|verify PROGRAM [PROOF]")?;
     let program: Program = fs::read_to_string(args.next().ok_or("missing program")?)?.parse()?;
+    if program.uses_memory() && cmd != "run" {
+        return Err(Error::MemoryProgram.into());
+    }
     let verifying = cmd == "verify";
     let file = if verifying {
         Some(args.next().ok_or("missing proof")?)
@@ -132,7 +135,10 @@ pub fn phase4() -> Result<()> {
             process(&p, cmd, Mode::parse(m)?, file)
         }
         [cmd, m, file, kind, source, steps, initial, outputs] if kind == "vm" => {
-            let program = fs::read_to_string(source)?.parse()?;
+            let program: Program = fs::read_to_string(source)?.parse()?;
+            if program.uses_memory() {
+                return Err(Error::MemoryProgram.into());
+            }
             let air = CpuAir {
                 program: &program,
                 initial: registers(initial)?,

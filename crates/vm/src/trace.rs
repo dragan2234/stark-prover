@@ -26,12 +26,15 @@ impl Row {
         37 + program.instructions().len()
     }
 
-    fn witness(program: &Program, state: State, next: State) -> Self {
+    pub(super) fn witness(program: &Program, state: State, next: State) -> Self {
         let instruction = program.instructions()[state.pc].decode();
         let mut fetch = vec![F::ZERO; program.instructions().len()];
         fetch[state.pc] = F::ONE;
         let mut ops = [F::ZERO; 10];
-        ops[instruction.op as usize] = F::ONE;
+        // Memory flags live in the appended table, outside the ten legacy columns.
+        if let Some(flag) = ops.get_mut(instruction.op as usize) {
+            *flag = F::ONE;
+        }
         let mut dst = [F::ZERO; 8];
         let mut result = F::ZERO;
         if let Some(r) = instruction.dst {
@@ -75,6 +78,9 @@ pub struct Trace {
 impl Trace {
     /// Record one pre-state per step, then the halted state and identical padding.
     pub fn generate(program: &Program, initial: Registers, limit: u32) -> Result<Self, Error> {
+        if program.uses_memory() {
+            return Err(Error::MemoryProgram);
+        }
         let mut vm = Interpreter::new(program, initial, limit)?;
         let mut rows = Vec::new();
         while !vm.state().halted {

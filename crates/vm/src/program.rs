@@ -18,6 +18,11 @@ impl Program {
         }
         Ok(Self(code))
     }
+    pub fn uses_memory(&self) -> bool {
+        self.0
+            .iter()
+            .any(|i| matches!(i, Instruction::Load(..) | Instruction::Store(..)))
+    }
     pub fn instructions(&self) -> &[Instruction] {
         &self.0
     }
@@ -61,7 +66,24 @@ fn parse_line(s: &str, labels: &BTreeMap<&str, usize>) -> Result<Instruction, &'
         Ok(r) => Ok(Operand::Reg(r)),
         Err(_) => immediate(arg).map(Operand::Imm),
     };
+    let address = |arg: &str| {
+        let inner = arg
+            .strip_prefix('[')
+            .and_then(|x| x.strip_suffix(']'))
+            .ok_or("expected [address]")?
+            .trim();
+        if let Ok(r) = register(inner) {
+            Ok(Operand::Reg(r))
+        } else {
+            inner
+                .parse::<u8>()
+                .map(|i| Operand::Imm(F::new(i.into())))
+                .map_err(|_| "address outside 0..255")
+        }
+    };
     Ok(match (op.to_ascii_uppercase().as_str(), args.as_slice()) {
+        ("LOAD", [d, a]) => Load(register(d)?, address(a)?),
+        ("STORE", [a, r]) => Store(address(a)?, register(r)?),
         ("NOP", []) => Nop,
         ("HALT", []) => Halt,
         ("SET", [d, k]) => Set(register(d)?, immediate(k)?),

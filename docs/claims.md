@@ -106,6 +106,13 @@ Source sections in README: *Supported AIRs*, *Implementation choices*, chart cap
 | L7 | The VM runs a custom field-native ISA with no RISC-V compatibility and no general-purpose RAM. One-hot binding adds O(P) width. The VM measurements cover one loop on one machine. Metal support is experimental and platform-dependent. | limitation | README, *Current limitations*; [VM verification](vm/verification.md) | The missing support is added and measured |
 | L8 | The Plonky3 and Winterfell comparisons do not establish equal security or a universal ranking. Fields, hashes, blowup, queries and grinding differ, and Winterfell uses Goldilocks. | limitation | [024](experiments/024-competitive-benchmarking.md) | A comparison at matched security parameters |
 
+## VM memory (060)
+
+| ID | Claim | Status | Evidence | Falsifier |
+|---|---|---|---|---|
+| M1 | On the documented Fibonacci fixture the four pre-existing quartic modes reproduce the pre-memory proof bytes. | measured | [060 hashes](experiments/060-vm-memory.md#results) | Any SHA-256 changes on that statement |
+| M2 | The cyclic boundary implementation fits degree below n given trace columns of degree below n and vanishing grid residuals. | conditional | [060 degree argument](experiments/060-vm-memory.md#results) | A shifted quotient exceeds n−1 under those conditions |
+
 ## Not in the register
 
 How-to text, commands and design descriptions are documentation, not claims. Examples are the instruction set, the AIR shape (P + 37 columns and P + 75 constraints), parameter choices and the quick-start example. Tests and review cover them.

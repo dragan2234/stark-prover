@@ -24,6 +24,8 @@ pub enum Error {
     Halted,
     InvalidPc(usize),
     InvalidTrace,
+    MemoryProgram,
+    Address(u32),
     Violation {
         row: usize,
         constraint: &'static str,
@@ -38,6 +40,8 @@ impl std::fmt::Display for Error {
             Self::InvalidTarget { pc, target } => write!(f, "invalid target {target} at pc {pc}"),
             Self::InvalidLimit(n) => write!(f, "invalid clock limit {n}"),
             Self::StepLimit => f.write_str("execution limit reached"),
+            Self::MemoryProgram => f.write_str("LOAD and STORE require mem mode"),
+            Self::Address(a) => write!(f, "memory address {a} outside 0..255"),
             Self::InvalidTrace => f.write_str("invalid CPU trace dimensions"),
             Self::Violation { row, constraint } => write!(f, "row {row}: {constraint}"),
             Self::Halted => f.write_str("machine already halted"),
@@ -48,7 +52,8 @@ impl std::fmt::Display for Error {
 impl std::error::Error for Error {}
 
 mod interpreter;
-pub use interpreter::Interpreter;
+pub use interpreter::{Access, Interpreter};
+mod memory;
 
 mod trace;
 pub use trace::{Row, Trace};

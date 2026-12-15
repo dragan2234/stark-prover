@@ -85,3 +85,8 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 - `d6b5e4c` 014: Bound FFT claims with small-batch reproductions and document research opportunities
 - `ec96c89` Validate full-size proof bytes, isolate the Metal CPU oracle and measure actual buffer capacities
 - `d3e9f1e` Complete Apple Silicon research report, limitations, reproduction matrix and experiment log
+
+## [060 · VM memory](docs/experiments/060-vm-memory.md)
+
+- Stage 1 at `3c613a3` recorded prior art, stops and design. The user approved continuing for engineering and learning.
+- Stage 2 implemented execution and grid constraints. VM unit, VM integration and Phase 4 tests passed. Legacy fixtures matched. Next integrate both commitments and measure the 3× stop before review.

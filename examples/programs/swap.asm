@@ -1,0 +1,5 @@
+STORE [0], R0
+STORE [255], R1
+LOAD R0, [255]
+LOAD R1, [0]
+HALT
