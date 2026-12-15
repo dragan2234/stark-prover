@@ -1,6 +1,6 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** in progress (Stages 1 to 3c done; 3d and 4 to do) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** in progress (Stages 1 to 3d done; Stage 4 to do) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
 ## Progress log
 
@@ -13,8 +13,8 @@ Work stopped after Stage 3a for lack of context and resumed the same day from th
 | 3a | 0304f6d | H2 confirmed by a measured attack ([evidence](../../tests/query_point_attack.rs)); claims T1 and T2. |
 | Handoff | 3f31ee2 | State, formulas and design for Stage 3b, and five open questions. The handoff text is in that commit. |
 | 3b | ff62c2a | The calculator `stark_core::security` and `stark4 security`. |
-| 3c | this log's next update | Comparison with soundcalc, `p3-security` and `winter-air`. |
-| 3d | pending | Parameter sweep and costs. |
+| 3c | 5db9ff9 | Comparison with soundcalc, `p3-security` and `winter-air`. |
+| 3d | this log's next update | Parameter sweep, costs, chart, and the H1, H3 and H4 verdicts. |
 | 4 | pending | Critic, claims, README, progress log, learning notes, check questions. |
 
 **Dragan's decisions on the five open questions (2026-12-15).**
@@ -555,6 +555,84 @@ Also in the CSVs: k = 5 at b = 2, 8 and 32.
 | Conjectured and legacy at b = 16: p3 107.00; Winterfell 123 and the q·log₂ b figure of 128 | 16 to 21 | p3 keeps its field terms (about 107 to 109 bits at 123 field bits) in these reports. Winterfell's conjectured formula is min(field bits, q·log₂ b) − 1. |
 
 **What the tools would say about the implemented protocols.** Applied to ext at b = 4 and q = 32, all three report 21 bits (unique decoding), 30 to 32 bits (Johnson) and 63 to 64 bits (conjectured and legacy). T1's attack succeeds with probability 2^−21.71 against that protocol. So the Johnson and conjectured figures are false for it, and the unique-decoding figure is exactly the attack's ceiling, with no margin. The derived headline is 8.42 bits. Using a DEEP-ALI estimator on a protocol without an out-of-domain AIR check misapplies its theorems. This is why the calculator prints "no applicable proven estimate" rather than borrow one.
+
+### Stage 3d · Parameters and costs
+
+**Result.** The implemented protocols can reach 100 bits under the headline bound today, with b = 16 and about 202 queries. 128 bits needs a larger challenge field: no setting reaches it with BabyBear⁴.
+
+**Labels.** Every number below is one of:
+- **measured:** one run on this machine;
+- **analytical:** computed by the calculator;
+- **extrapolated:** scaled from a measurement;
+- **unsupported:** no implementation exists.
+
+No historical benchmark was rerun.
+
+**Sweep (analytical),** [docs/results/061-parameters.csv](../results/061-parameters.csv), with `cargo run --release --example security_sweep -- parameters`.
+- **Coverage.** 1,800 rows:
+  - estimates: the 5 named in the table below;
+  - modes and AIRs: v1, ext, deep and mem on Fibonacci and the VM;
+  - n: 2¹² and the largest statement each blowup accepts (max_domain/b);
+  - b = 4, 8 and 16; g = 0, 16 and 20; k = 4 and 5 (1 for v1);
+  - targets of 100 and 128 bits.
+- **Method.** Each row gives the fewest queries, up to 1024, that reach the target in interactive bits. extmp and deepmp have the same terms as ext and deep.
+
+Cheapest settings without grinding, at n = 2¹² (the largest accepted statement in parentheses):
+
+| Estimate | 100 bits | 128 bits |
+|---|---|---|
+| **Headline**, ext, deep or mem, BabyBear⁴ | b = 16, q = 202 (203 to 204). **Valid today**, conditional on the derivation | Unreachable. At b = 16 the field terms cap the sum at 107.7 (101.7) bits in ext |
+| Headline, BabyBear⁵ (a format change) | b = 16, q = 202 | b = 16, q = 258. That exceeds StarkConfig's limit of 256 queries |
+| 050 path bound, ext or deep, BabyBear⁴ | b = 16, q = 121 (122 to 123). Valid today, conditional and AI-reviewed only | Unreachable with BabyBear⁴. With BabyBear⁵: q = 155 |
+| T1 ceiling, Fibonacci | At least q = 110 at b = 16 | At least 141 |
+| T1 ceiling, VM (basic attack only) | At least q = 100 at any blowup | At least 128 |
+| v1, every mode and setting | Unreachable. The base-field terms cap it at 16.7 (8.7) bits | Unreachable |
+| DEEP-ALI, unique decoding, BabyBear⁴ (not implemented) | b = 16, q = 110 (111) | Unreachable: cap 107.5 (101.5) |
+| DEEP-ALI, unique decoding, BabyBear⁵ | b = 16, q = 110 | b = 16, q = 141 |
+| DEEP-ALI, Johnson with soundcalc's gap, BabyBear⁴ | Unreachable: the batching term caps it at 84.4 (76.4) | Unreachable |
+| DEEP-ALI, Johnson, BabyBear⁵ | b = 16, q = 51 (at the largest statement: b = 4, q = 103) | Unreachable: cap 108.8 (100.8) |
+
+Grinding g lowers the query count by about g divided by the bits per query. For example, the headline needs q = 161 instead of 202 with g = 20. But no proof-of-work exists here, so grinding is a format change.
+
+![Bits against queries](../results/061-bits.svg)
+
+The chart is drawn by `python3 -I scripts/security/chart.py docs/results/061-bits.csv docs/results/061-bits.svg` from `cargo run --release --example security_sweep -- series`. Two features stand out:
+- **The DEEP-ALI unique-decoding line lies on the T1 ceiling** until its field terms bind. Its per-query rate (1 + ρ)/2 equals the rate the reserved-orbit attack approaches. The coincidence affects the implemented protocol only as an upper bound.
+- **The headline climbs at half the slope of the ceiling**, 0.50 against 0.91 bits per query. That gap is the price of the unreviewed elementary bound.
+
+**Costs, measured:** [docs/results/061-costs.csv](../results/061-costs.csv), from `cargo run --release --example security_sweep -- costs`.
+- **Setup.** Apple M1 Pro with 16 GB, release build, no Metal, mode ext, n = 2¹². Each proof was verified. Each time is one wall-clock run after a warm-up, not a benchmark.
+- **The VM statement** is the [phase4 example](../../examples/phase4.rs) loop: 43 columns and 81 constraints.
+
+| b | q | Reaches | Fibonacci bytes | VM bytes | Fibonacci ms | VM ms |
+|---:|---:|---|---:|---:|---:|---:|
+| 4 | 32 | Today's default: 8.42 bits headline | 249,000 | 264,743 | 17.2 | 68.0 |
+| 4 | 241 | 100 bits, path bound | 1,872,512 | 1,991,083 | 17.1 | 70.6 |
+| 8 | 148 | 100 bits, path bound | 1,311,112 | 1,383,927 | 33.5 | 138.8 |
+| 8 | 241 | 100 bits, headline | 2,134,720 | 2,253,291 | 33.4 | 124.3 |
+| 16 | 121 | 100 bits, path bound | 1,211,408 | 1,270,939 | 66.6 | 279.3 |
+| 16 | 202 | 100 bits, headline | 2,022,056 | 2,121,439 | 67.9 | 269.8 |
+| 16 | 256 | The largest q allowed | 2,562,488 | 2,688,439 | 67.5 | 277.7 |
+
+- **Size.** Proofs grow by 7.8 to 10 KB per query.
+- **Time.** Prover time roughly doubles with b and barely depends on q at this size.
+- **Cheapest 100-bit setting by size,** under the headline: b = 16, q = 202, about 2.0 MB. That is 8 times today's default proof, for a bound that is still conditional.
+
+**Estimates, not measured.**
+- **Grinding (analytical).** 2¹⁶ BLAKE3 calls take about 5.6 ms and 2²⁰ about 90 ms, at the measured 85 ns per call on one thread. No proof-of-work code exists.
+- **BabyBear⁵ (analytical).** Each extension element grows from 16 to 20 bytes and the digests do not grow, so proofs grow by less than 25%. This is an upper bound, not a measurement.
+- **Larger statements (extrapolated).** Prover time scales with |D|·log|D|. From the b = 16 runs, the largest accepted statement (n = 2¹⁸) would take about 6 s for Fibonacci and 25 s for the VM. Not measured.
+- **DEEP-ALI: unsupported.** No implementation exists, so there are no proof sizes or times.
+
+**Hypotheses.**
+- **H1. Confirmed as formulas, superseded for the implemented protocols.**
+  - At ρ = 1/4 and q = 32, FRI's query term gives 21.70 bits under unique decoding, 30.86 under Johnson (soundcalc's gap) and 64 under the legacy heuristic, as predicted.
+  - But those are the query terms of a DEEP-ALI protocol. For the implemented protocols, T1 shows that no analysis gives more than 21.71 bits, and the derived headline is 8.42.
+- **H3. Confirmed.**
+  - **v1 Fibonacci.** Its fold terms over the base field cap it at 17.7 bits at n = 2¹² and 9.7 bits at 2²⁰.
+  - **v1 VM.** Its projection term caps it at 18.3 and 10.3 bits.
+  - These caps do not depend on q. In practice the query term binds first: 4.0 bits at q = 32.
+- **H4. Confirmed.** With BabyBear⁴ the unique-decoding field terms cap any estimate at about 110 bits (b = 4, n = 2¹²) down to about 102 bits (the largest statements), and Johnson batching caps the DEEP-ALI projection at 76 to 85 bits. 128 bits therefore needs a larger field. With BabyBear⁵ the unique-decoding field terms reach about 140 bits, while Johnson with soundcalc's gap still caps at about 109.
 
 ## Critic review
 

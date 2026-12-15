@@ -1,0 +1,25 @@
+air,mode,n,blowup,queries,proof_bytes,prove_ms,kind
+Fibonacci,ext,4096,4,32,249000,17.2,measured: one run, release, no Metal
+VM,ext,4096,4,32,264743,68.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,4,241,1872512,17.1,measured: one run, release, no Metal
+VM,ext,4096,4,241,1991083,70.6,measured: one run, release, no Metal
+Fibonacci,ext,4096,4,256,1989032,17.4,measured: one run, release, no Metal
+VM,ext,4096,4,256,2114983,70.3,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,32,283816,32.9,measured: one run, release, no Metal
+VM,ext,4096,8,32,299559,138.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,148,1311112,33.5,measured: one run, release, no Metal
+VM,ext,4096,8,148,1383927,138.8,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,241,2134720,33.4,measured: one run, release, no Metal
+VM,ext,4096,8,241,2253291,124.3,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,256,2267560,34.4,measured: one run, release, no Metal
+VM,ext,4096,8,256,2393511,135.7,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,32,320696,67.5,measured: one run, release, no Metal
+VM,ext,4096,16,32,336439,275.6,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,121,1211408,66.6,measured: one run, release, no Metal
+VM,ext,4096,16,121,1270939,279.3,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,202,2022056,67.9,measured: one run, release, no Metal
+VM,ext,4096,16,202,2121439,269.8,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,256,2562488,67.5,measured: one run, release, no Metal
+VM,ext,4096,16,256,2688439,277.7,measured: one run, release, no Metal
+grinding,16 bits,,,,,5.6,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each
+grinding,20 bits,,,,,89.5,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each

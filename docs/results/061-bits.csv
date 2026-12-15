@@ -1,0 +1,1281 @@
+estimate,queries,bits
+headline (061 elementary),1,0.498
+headline (061 elementary),2,0.995
+headline (061 elementary),3,1.493
+headline (061 elementary),4,1.990
+headline (061 elementary),5,2.488
+headline (061 elementary),6,2.985
+headline (061 elementary),7,3.483
+headline (061 elementary),8,3.980
+headline (061 elementary),9,4.478
+headline (061 elementary),10,4.975
+headline (061 elementary),11,5.473
+headline (061 elementary),12,5.970
+headline (061 elementary),13,6.468
+headline (061 elementary),14,6.965
+headline (061 elementary),15,7.463
+headline (061 elementary),16,7.960
+headline (061 elementary),17,8.458
+headline (061 elementary),18,8.955
+headline (061 elementary),19,9.453
+headline (061 elementary),20,9.950
+headline (061 elementary),21,10.448
+headline (061 elementary),22,10.945
+headline (061 elementary),23,11.443
+headline (061 elementary),24,11.940
+headline (061 elementary),25,12.438
+headline (061 elementary),26,12.935
+headline (061 elementary),27,13.433
+headline (061 elementary),28,13.930
+headline (061 elementary),29,14.428
+headline (061 elementary),30,14.925
+headline (061 elementary),31,15.423
+headline (061 elementary),32,15.920
+headline (061 elementary),33,16.418
+headline (061 elementary),34,16.915
+headline (061 elementary),35,17.413
+headline (061 elementary),36,17.910
+headline (061 elementary),37,18.408
+headline (061 elementary),38,18.905
+headline (061 elementary),39,19.403
+headline (061 elementary),40,19.900
+headline (061 elementary),41,20.398
+headline (061 elementary),42,20.895
+headline (061 elementary),43,21.393
+headline (061 elementary),44,21.890
+headline (061 elementary),45,22.388
+headline (061 elementary),46,22.885
+headline (061 elementary),47,23.383
+headline (061 elementary),48,23.880
+headline (061 elementary),49,24.378
+headline (061 elementary),50,24.876
+headline (061 elementary),51,25.373
+headline (061 elementary),52,25.871
+headline (061 elementary),53,26.368
+headline (061 elementary),54,26.866
+headline (061 elementary),55,27.363
+headline (061 elementary),56,27.861
+headline (061 elementary),57,28.358
+headline (061 elementary),58,28.856
+headline (061 elementary),59,29.353
+headline (061 elementary),60,29.851
+headline (061 elementary),61,30.348
+headline (061 elementary),62,30.846
+headline (061 elementary),63,31.343
+headline (061 elementary),64,31.841
+headline (061 elementary),65,32.338
+headline (061 elementary),66,32.836
+headline (061 elementary),67,33.333
+headline (061 elementary),68,33.831
+headline (061 elementary),69,34.328
+headline (061 elementary),70,34.826
+headline (061 elementary),71,35.323
+headline (061 elementary),72,35.821
+headline (061 elementary),73,36.318
+headline (061 elementary),74,36.816
+headline (061 elementary),75,37.313
+headline (061 elementary),76,37.811
+headline (061 elementary),77,38.308
+headline (061 elementary),78,38.806
+headline (061 elementary),79,39.303
+headline (061 elementary),80,39.801
+headline (061 elementary),81,40.298
+headline (061 elementary),82,40.796
+headline (061 elementary),83,41.293
+headline (061 elementary),84,41.791
+headline (061 elementary),85,42.288
+headline (061 elementary),86,42.786
+headline (061 elementary),87,43.283
+headline (061 elementary),88,43.781
+headline (061 elementary),89,44.278
+headline (061 elementary),90,44.776
+headline (061 elementary),91,45.273
+headline (061 elementary),92,45.771
+headline (061 elementary),93,46.268
+headline (061 elementary),94,46.766
+headline (061 elementary),95,47.263
+headline (061 elementary),96,47.761
+headline (061 elementary),97,48.258
+headline (061 elementary),98,48.756
+headline (061 elementary),99,49.253
+headline (061 elementary),100,49.751
+headline (061 elementary),101,50.249
+headline (061 elementary),102,50.746
+headline (061 elementary),103,51.244
+headline (061 elementary),104,51.741
+headline (061 elementary),105,52.239
+headline (061 elementary),106,52.736
+headline (061 elementary),107,53.234
+headline (061 elementary),108,53.731
+headline (061 elementary),109,54.229
+headline (061 elementary),110,54.726
+headline (061 elementary),111,55.224
+headline (061 elementary),112,55.721
+headline (061 elementary),113,56.219
+headline (061 elementary),114,56.716
+headline (061 elementary),115,57.214
+headline (061 elementary),116,57.711
+headline (061 elementary),117,58.209
+headline (061 elementary),118,58.706
+headline (061 elementary),119,59.204
+headline (061 elementary),120,59.701
+headline (061 elementary),121,60.199
+headline (061 elementary),122,60.696
+headline (061 elementary),123,61.194
+headline (061 elementary),124,61.691
+headline (061 elementary),125,62.189
+headline (061 elementary),126,62.686
+headline (061 elementary),127,63.184
+headline (061 elementary),128,63.681
+headline (061 elementary),129,64.179
+headline (061 elementary),130,64.676
+headline (061 elementary),131,65.174
+headline (061 elementary),132,65.671
+headline (061 elementary),133,66.169
+headline (061 elementary),134,66.666
+headline (061 elementary),135,67.164
+headline (061 elementary),136,67.661
+headline (061 elementary),137,68.159
+headline (061 elementary),138,68.656
+headline (061 elementary),139,69.154
+headline (061 elementary),140,69.651
+headline (061 elementary),141,70.149
+headline (061 elementary),142,70.646
+headline (061 elementary),143,71.144
+headline (061 elementary),144,71.641
+headline (061 elementary),145,72.139
+headline (061 elementary),146,72.636
+headline (061 elementary),147,73.134
+headline (061 elementary),148,73.631
+headline (061 elementary),149,74.129
+headline (061 elementary),150,74.627
+headline (061 elementary),151,75.124
+headline (061 elementary),152,75.622
+headline (061 elementary),153,76.119
+headline (061 elementary),154,76.617
+headline (061 elementary),155,77.114
+headline (061 elementary),156,77.612
+headline (061 elementary),157,78.109
+headline (061 elementary),158,78.607
+headline (061 elementary),159,79.104
+headline (061 elementary),160,79.602
+headline (061 elementary),161,80.099
+headline (061 elementary),162,80.597
+headline (061 elementary),163,81.094
+headline (061 elementary),164,81.592
+headline (061 elementary),165,82.089
+headline (061 elementary),166,82.587
+headline (061 elementary),167,83.084
+headline (061 elementary),168,83.582
+headline (061 elementary),169,84.079
+headline (061 elementary),170,84.577
+headline (061 elementary),171,85.074
+headline (061 elementary),172,85.572
+headline (061 elementary),173,86.069
+headline (061 elementary),174,86.567
+headline (061 elementary),175,87.064
+headline (061 elementary),176,87.562
+headline (061 elementary),177,88.059
+headline (061 elementary),178,88.557
+headline (061 elementary),179,89.054
+headline (061 elementary),180,89.552
+headline (061 elementary),181,90.049
+headline (061 elementary),182,90.547
+headline (061 elementary),183,91.044
+headline (061 elementary),184,91.542
+headline (061 elementary),185,92.039
+headline (061 elementary),186,92.537
+headline (061 elementary),187,93.034
+headline (061 elementary),188,93.532
+headline (061 elementary),189,94.029
+headline (061 elementary),190,94.527
+headline (061 elementary),191,95.024
+headline (061 elementary),192,95.522
+headline (061 elementary),193,96.019
+headline (061 elementary),194,96.516
+headline (061 elementary),195,97.014
+headline (061 elementary),196,97.511
+headline (061 elementary),197,98.008
+headline (061 elementary),198,98.505
+headline (061 elementary),199,99.001
+headline (061 elementary),200,99.497
+headline (061 elementary),201,99.993
+headline (061 elementary),202,100.487
+headline (061 elementary),203,100.981
+headline (061 elementary),204,101.473
+headline (061 elementary),205,101.963
+headline (061 elementary),206,102.449
+headline (061 elementary),207,102.931
+headline (061 elementary),208,103.408
+headline (061 elementary),209,103.876
+headline (061 elementary),210,104.332
+headline (061 elementary),211,104.774
+headline (061 elementary),212,105.197
+headline (061 elementary),213,105.594
+headline (061 elementary),214,105.962
+headline (061 elementary),215,106.294
+headline (061 elementary),216,106.586
+headline (061 elementary),217,106.835
+headline (061 elementary),218,107.042
+headline (061 elementary),219,107.209
+headline (061 elementary),220,107.341
+headline (061 elementary),221,107.442
+headline (061 elementary),222,107.518
+headline (061 elementary),223,107.574
+headline (061 elementary),224,107.615
+headline (061 elementary),225,107.645
+headline (061 elementary),226,107.667
+headline (061 elementary),227,107.682
+headline (061 elementary),228,107.693
+headline (061 elementary),229,107.701
+headline (061 elementary),230,107.707
+headline (061 elementary),231,107.711
+headline (061 elementary),232,107.714
+headline (061 elementary),233,107.716
+headline (061 elementary),234,107.717
+headline (061 elementary),235,107.718
+headline (061 elementary),236,107.719
+headline (061 elementary),237,107.719
+headline (061 elementary),238,107.720
+headline (061 elementary),239,107.720
+headline (061 elementary),240,107.720
+headline (061 elementary),241,107.720
+headline (061 elementary),242,107.720
+headline (061 elementary),243,107.720
+headline (061 elementary),244,107.720
+headline (061 elementary),245,107.720
+headline (061 elementary),246,107.720
+headline (061 elementary),247,107.720
+headline (061 elementary),248,107.720
+headline (061 elementary),249,107.720
+headline (061 elementary),250,107.721
+headline (061 elementary),251,107.721
+headline (061 elementary),252,107.721
+headline (061 elementary),253,107.721
+headline (061 elementary),254,107.721
+headline (061 elementary),255,107.721
+headline (061 elementary),256,107.721
+050 path,1,0.830
+050 path,2,1.660
+050 path,3,2.490
+050 path,4,3.320
+050 path,5,4.150
+050 path,6,4.980
+050 path,7,5.811
+050 path,8,6.641
+050 path,9,7.471
+050 path,10,8.301
+050 path,11,9.131
+050 path,12,9.961
+050 path,13,10.791
+050 path,14,11.621
+050 path,15,12.451
+050 path,16,13.281
+050 path,17,14.111
+050 path,18,14.941
+050 path,19,15.771
+050 path,20,16.601
+050 path,21,17.432
+050 path,22,18.262
+050 path,23,19.092
+050 path,24,19.922
+050 path,25,20.752
+050 path,26,21.582
+050 path,27,22.412
+050 path,28,23.242
+050 path,29,24.072
+050 path,30,24.902
+050 path,31,25.732
+050 path,32,26.562
+050 path,33,27.392
+050 path,34,28.223
+050 path,35,29.053
+050 path,36,29.883
+050 path,37,30.713
+050 path,38,31.543
+050 path,39,32.373
+050 path,40,33.203
+050 path,41,34.033
+050 path,42,34.863
+050 path,43,35.693
+050 path,44,36.523
+050 path,45,37.353
+050 path,46,38.183
+050 path,47,39.014
+050 path,48,39.844
+050 path,49,40.674
+050 path,50,41.504
+050 path,51,42.334
+050 path,52,43.164
+050 path,53,43.994
+050 path,54,44.824
+050 path,55,45.654
+050 path,56,46.484
+050 path,57,47.314
+050 path,58,48.144
+050 path,59,48.974
+050 path,60,49.804
+050 path,61,50.635
+050 path,62,51.465
+050 path,63,52.295
+050 path,64,53.125
+050 path,65,53.955
+050 path,66,54.785
+050 path,67,55.615
+050 path,68,56.445
+050 path,69,57.275
+050 path,70,58.105
+050 path,71,58.935
+050 path,72,59.765
+050 path,73,60.595
+050 path,74,61.426
+050 path,75,62.256
+050 path,76,63.086
+050 path,77,63.916
+050 path,78,64.746
+050 path,79,65.576
+050 path,80,66.406
+050 path,81,67.236
+050 path,82,68.066
+050 path,83,68.896
+050 path,84,69.726
+050 path,85,70.556
+050 path,86,71.386
+050 path,87,72.217
+050 path,88,73.047
+050 path,89,73.877
+050 path,90,74.707
+050 path,91,75.537
+050 path,92,76.367
+050 path,93,77.197
+050 path,94,78.027
+050 path,95,78.857
+050 path,96,79.687
+050 path,97,80.517
+050 path,98,81.347
+050 path,99,82.177
+050 path,100,83.007
+050 path,101,83.838
+050 path,102,84.668
+050 path,103,85.498
+050 path,104,86.328
+050 path,105,87.158
+050 path,106,87.988
+050 path,107,88.818
+050 path,108,89.648
+050 path,109,90.478
+050 path,110,91.308
+050 path,111,92.138
+050 path,112,92.968
+050 path,113,93.798
+050 path,114,94.628
+050 path,115,95.458
+050 path,116,96.288
+050 path,117,97.118
+050 path,118,97.947
+050 path,119,98.776
+050 path,120,99.604
+050 path,121,100.430
+050 path,122,101.253
+050 path,123,102.070
+050 path,124,102.878
+050 path,125,103.670
+050 path,126,104.434
+050 path,127,105.153
+050 path,128,105.805
+050 path,129,106.365
+050 path,130,106.812
+050 path,131,107.142
+050 path,132,107.367
+050 path,133,107.511
+050 path,134,107.599
+050 path,135,107.651
+050 path,136,107.681
+050 path,137,107.698
+050 path,138,107.708
+050 path,139,107.713
+050 path,140,107.717
+050 path,141,107.718
+050 path,142,107.719
+050 path,143,107.720
+050 path,144,107.720
+050 path,145,107.720
+050 path,146,107.720
+050 path,147,107.720
+050 path,148,107.720
+050 path,149,107.720
+050 path,150,107.721
+050 path,151,107.721
+050 path,152,107.721
+050 path,153,107.721
+050 path,154,107.721
+050 path,155,107.721
+050 path,156,107.721
+050 path,157,107.721
+050 path,158,107.721
+050 path,159,107.721
+050 path,160,107.721
+050 path,161,107.721
+050 path,162,107.721
+050 path,163,107.721
+050 path,164,107.721
+050 path,165,107.721
+050 path,166,107.721
+050 path,167,107.721
+050 path,168,107.721
+050 path,169,107.721
+050 path,170,107.721
+050 path,171,107.721
+050 path,172,107.721
+050 path,173,107.721
+050 path,174,107.721
+050 path,175,107.721
+050 path,176,107.721
+050 path,177,107.721
+050 path,178,107.721
+050 path,179,107.721
+050 path,180,107.721
+050 path,181,107.721
+050 path,182,107.721
+050 path,183,107.721
+050 path,184,107.721
+050 path,185,107.721
+050 path,186,107.721
+050 path,187,107.721
+050 path,188,107.721
+050 path,189,107.721
+050 path,190,107.721
+050 path,191,107.721
+050 path,192,107.721
+050 path,193,107.721
+050 path,194,107.721
+050 path,195,107.721
+050 path,196,107.721
+050 path,197,107.721
+050 path,198,107.721
+050 path,199,107.721
+050 path,200,107.721
+050 path,201,107.721
+050 path,202,107.721
+050 path,203,107.721
+050 path,204,107.721
+050 path,205,107.721
+050 path,206,107.721
+050 path,207,107.721
+050 path,208,107.721
+050 path,209,107.721
+050 path,210,107.721
+050 path,211,107.721
+050 path,212,107.721
+050 path,213,107.721
+050 path,214,107.721
+050 path,215,107.721
+050 path,216,107.721
+050 path,217,107.721
+050 path,218,107.721
+050 path,219,107.721
+050 path,220,107.721
+050 path,221,107.721
+050 path,222,107.721
+050 path,223,107.721
+050 path,224,107.721
+050 path,225,107.721
+050 path,226,107.721
+050 path,227,107.721
+050 path,228,107.721
+050 path,229,107.721
+050 path,230,107.721
+050 path,231,107.721
+050 path,232,107.721
+050 path,233,107.721
+050 path,234,107.721
+050 path,235,107.721
+050 path,236,107.721
+050 path,237,107.721
+050 path,238,107.721
+050 path,239,107.721
+050 path,240,107.721
+050 path,241,107.721
+050 path,242,107.721
+050 path,243,107.721
+050 path,244,107.721
+050 path,245,107.721
+050 path,246,107.721
+050 path,247,107.721
+050 path,248,107.721
+050 path,249,107.721
+050 path,250,107.721
+050 path,251,107.721
+050 path,252,107.721
+050 path,253,107.721
+050 path,254,107.721
+050 path,255,107.721
+050 path,256,107.721
+T1 ceiling,1,0.913
+T1 ceiling,2,1.825
+T1 ceiling,3,2.738
+T1 ceiling,4,3.651
+T1 ceiling,5,4.563
+T1 ceiling,6,5.476
+T1 ceiling,7,6.389
+T1 ceiling,8,7.301
+T1 ceiling,9,8.214
+T1 ceiling,10,9.127
+T1 ceiling,11,10.039
+T1 ceiling,12,10.952
+T1 ceiling,13,11.865
+T1 ceiling,14,12.777
+T1 ceiling,15,13.690
+T1 ceiling,16,14.603
+T1 ceiling,17,15.515
+T1 ceiling,18,16.428
+T1 ceiling,19,17.341
+T1 ceiling,20,18.253
+T1 ceiling,21,19.166
+T1 ceiling,22,20.079
+T1 ceiling,23,20.991
+T1 ceiling,24,21.904
+T1 ceiling,25,22.817
+T1 ceiling,26,23.729
+T1 ceiling,27,24.642
+T1 ceiling,28,25.555
+T1 ceiling,29,26.467
+T1 ceiling,30,27.380
+T1 ceiling,31,28.293
+T1 ceiling,32,29.205
+T1 ceiling,33,30.118
+T1 ceiling,34,31.030
+T1 ceiling,35,31.943
+T1 ceiling,36,32.856
+T1 ceiling,37,33.768
+T1 ceiling,38,34.681
+T1 ceiling,39,35.594
+T1 ceiling,40,36.506
+T1 ceiling,41,37.419
+T1 ceiling,42,38.332
+T1 ceiling,43,39.244
+T1 ceiling,44,40.157
+T1 ceiling,45,41.070
+T1 ceiling,46,41.982
+T1 ceiling,47,42.895
+T1 ceiling,48,43.808
+T1 ceiling,49,44.720
+T1 ceiling,50,45.633
+T1 ceiling,51,46.546
+T1 ceiling,52,47.458
+T1 ceiling,53,48.371
+T1 ceiling,54,49.284
+T1 ceiling,55,50.196
+T1 ceiling,56,51.109
+T1 ceiling,57,52.022
+T1 ceiling,58,52.934
+T1 ceiling,59,53.847
+T1 ceiling,60,54.760
+T1 ceiling,61,55.672
+T1 ceiling,62,56.585
+T1 ceiling,63,57.498
+T1 ceiling,64,58.410
+T1 ceiling,65,59.323
+T1 ceiling,66,60.236
+T1 ceiling,67,61.148
+T1 ceiling,68,62.061
+T1 ceiling,69,62.974
+T1 ceiling,70,63.886
+T1 ceiling,71,64.799
+T1 ceiling,72,65.712
+T1 ceiling,73,66.624
+T1 ceiling,74,67.537
+T1 ceiling,75,68.450
+T1 ceiling,76,69.362
+T1 ceiling,77,70.275
+T1 ceiling,78,71.188
+T1 ceiling,79,72.100
+T1 ceiling,80,73.013
+T1 ceiling,81,73.926
+T1 ceiling,82,74.838
+T1 ceiling,83,75.751
+T1 ceiling,84,76.664
+T1 ceiling,85,77.576
+T1 ceiling,86,78.489
+T1 ceiling,87,79.402
+T1 ceiling,88,80.314
+T1 ceiling,89,81.227
+T1 ceiling,90,82.140
+T1 ceiling,91,83.052
+T1 ceiling,92,83.965
+T1 ceiling,93,84.878
+T1 ceiling,94,85.790
+T1 ceiling,95,86.703
+T1 ceiling,96,87.616
+T1 ceiling,97,88.528
+T1 ceiling,98,89.441
+T1 ceiling,99,90.353
+T1 ceiling,100,91.266
+T1 ceiling,101,92.179
+T1 ceiling,102,93.091
+T1 ceiling,103,94.004
+T1 ceiling,104,94.917
+T1 ceiling,105,95.829
+T1 ceiling,106,96.742
+T1 ceiling,107,97.655
+T1 ceiling,108,98.567
+T1 ceiling,109,99.480
+T1 ceiling,110,100.393
+T1 ceiling,111,101.305
+T1 ceiling,112,102.218
+T1 ceiling,113,103.131
+T1 ceiling,114,104.043
+T1 ceiling,115,104.956
+T1 ceiling,116,105.869
+T1 ceiling,117,106.781
+T1 ceiling,118,107.694
+T1 ceiling,119,108.607
+T1 ceiling,120,109.519
+T1 ceiling,121,110.432
+T1 ceiling,122,111.345
+T1 ceiling,123,112.257
+T1 ceiling,124,113.170
+T1 ceiling,125,114.083
+T1 ceiling,126,114.995
+T1 ceiling,127,115.908
+T1 ceiling,128,116.821
+T1 ceiling,129,117.733
+T1 ceiling,130,118.646
+T1 ceiling,131,119.559
+T1 ceiling,132,120.471
+T1 ceiling,133,121.384
+T1 ceiling,134,122.297
+T1 ceiling,135,123.209
+T1 ceiling,136,124.122
+T1 ceiling,137,125.035
+T1 ceiling,138,125.947
+T1 ceiling,139,126.860
+T1 ceiling,140,127.773
+T1 ceiling,141,128.685
+T1 ceiling,142,129.598
+T1 ceiling,143,130.511
+T1 ceiling,144,131.423
+T1 ceiling,145,132.336
+T1 ceiling,146,133.249
+T1 ceiling,147,134.161
+T1 ceiling,148,135.074
+T1 ceiling,149,135.987
+T1 ceiling,150,136.899
+T1 ceiling,151,137.812
+T1 ceiling,152,138.725
+T1 ceiling,153,139.637
+T1 ceiling,154,140.550
+T1 ceiling,155,141.463
+T1 ceiling,156,142.375
+T1 ceiling,157,143.288
+T1 ceiling,158,144.201
+T1 ceiling,159,145.113
+T1 ceiling,160,146.026
+T1 ceiling,161,146.938
+T1 ceiling,162,147.851
+T1 ceiling,163,148.764
+T1 ceiling,164,149.676
+T1 ceiling,165,150.589
+T1 ceiling,166,151.502
+T1 ceiling,167,152.414
+T1 ceiling,168,153.327
+T1 ceiling,169,154.240
+T1 ceiling,170,155.152
+T1 ceiling,171,156.065
+T1 ceiling,172,156.978
+T1 ceiling,173,157.890
+T1 ceiling,174,158.803
+T1 ceiling,175,159.716
+T1 ceiling,176,160.628
+T1 ceiling,177,161.541
+T1 ceiling,178,162.454
+T1 ceiling,179,163.366
+T1 ceiling,180,164.279
+T1 ceiling,181,165.192
+T1 ceiling,182,166.104
+T1 ceiling,183,167.017
+T1 ceiling,184,167.930
+T1 ceiling,185,168.842
+T1 ceiling,186,169.755
+T1 ceiling,187,170.668
+T1 ceiling,188,171.580
+T1 ceiling,189,172.493
+T1 ceiling,190,173.406
+T1 ceiling,191,174.318
+T1 ceiling,192,175.231
+T1 ceiling,193,176.144
+T1 ceiling,194,177.056
+T1 ceiling,195,177.969
+T1 ceiling,196,178.882
+T1 ceiling,197,179.794
+T1 ceiling,198,180.707
+T1 ceiling,199,181.620
+T1 ceiling,200,182.532
+T1 ceiling,201,183.445
+T1 ceiling,202,184.358
+T1 ceiling,203,185.270
+T1 ceiling,204,186.183
+T1 ceiling,205,187.096
+T1 ceiling,206,188.008
+T1 ceiling,207,188.921
+T1 ceiling,208,189.834
+T1 ceiling,209,190.746
+T1 ceiling,210,191.659
+T1 ceiling,211,192.572
+T1 ceiling,212,193.484
+T1 ceiling,213,194.397
+T1 ceiling,214,195.310
+T1 ceiling,215,196.222
+T1 ceiling,216,197.135
+T1 ceiling,217,198.048
+T1 ceiling,218,198.960
+T1 ceiling,219,199.873
+T1 ceiling,220,200.786
+T1 ceiling,221,201.698
+T1 ceiling,222,202.611
+T1 ceiling,223,203.524
+T1 ceiling,224,204.436
+T1 ceiling,225,205.349
+T1 ceiling,226,206.261
+T1 ceiling,227,207.174
+T1 ceiling,228,208.087
+T1 ceiling,229,208.999
+T1 ceiling,230,209.912
+T1 ceiling,231,210.825
+T1 ceiling,232,211.737
+T1 ceiling,233,212.650
+T1 ceiling,234,213.563
+T1 ceiling,235,214.475
+T1 ceiling,236,215.388
+T1 ceiling,237,216.301
+T1 ceiling,238,217.213
+T1 ceiling,239,218.126
+T1 ceiling,240,219.039
+T1 ceiling,241,219.951
+T1 ceiling,242,220.864
+T1 ceiling,243,221.777
+T1 ceiling,244,222.689
+T1 ceiling,245,223.602
+T1 ceiling,246,224.515
+T1 ceiling,247,225.427
+T1 ceiling,248,226.340
+T1 ceiling,249,227.253
+T1 ceiling,250,228.165
+T1 ceiling,251,229.078
+T1 ceiling,252,229.991
+T1 ceiling,253,230.903
+T1 ceiling,254,231.816
+T1 ceiling,255,232.729
+T1 ceiling,256,233.641
+DEEP-ALI unique decoding,1,0.913
+DEEP-ALI unique decoding,2,1.825
+DEEP-ALI unique decoding,3,2.738
+DEEP-ALI unique decoding,4,3.650
+DEEP-ALI unique decoding,5,4.563
+DEEP-ALI unique decoding,6,5.475
+DEEP-ALI unique decoding,7,6.388
+DEEP-ALI unique decoding,8,7.300
+DEEP-ALI unique decoding,9,8.213
+DEEP-ALI unique decoding,10,9.125
+DEEP-ALI unique decoding,11,10.038
+DEEP-ALI unique decoding,12,10.950
+DEEP-ALI unique decoding,13,11.863
+DEEP-ALI unique decoding,14,12.776
+DEEP-ALI unique decoding,15,13.688
+DEEP-ALI unique decoding,16,14.601
+DEEP-ALI unique decoding,17,15.513
+DEEP-ALI unique decoding,18,16.426
+DEEP-ALI unique decoding,19,17.338
+DEEP-ALI unique decoding,20,18.251
+DEEP-ALI unique decoding,21,19.163
+DEEP-ALI unique decoding,22,20.076
+DEEP-ALI unique decoding,23,20.988
+DEEP-ALI unique decoding,24,21.901
+DEEP-ALI unique decoding,25,22.813
+DEEP-ALI unique decoding,26,23.726
+DEEP-ALI unique decoding,27,24.639
+DEEP-ALI unique decoding,28,25.551
+DEEP-ALI unique decoding,29,26.464
+DEEP-ALI unique decoding,30,27.376
+DEEP-ALI unique decoding,31,28.289
+DEEP-ALI unique decoding,32,29.201
+DEEP-ALI unique decoding,33,30.114
+DEEP-ALI unique decoding,34,31.026
+DEEP-ALI unique decoding,35,31.939
+DEEP-ALI unique decoding,36,32.851
+DEEP-ALI unique decoding,37,33.764
+DEEP-ALI unique decoding,38,34.676
+DEEP-ALI unique decoding,39,35.589
+DEEP-ALI unique decoding,40,36.501
+DEEP-ALI unique decoding,41,37.414
+DEEP-ALI unique decoding,42,38.327
+DEEP-ALI unique decoding,43,39.239
+DEEP-ALI unique decoding,44,40.152
+DEEP-ALI unique decoding,45,41.064
+DEEP-ALI unique decoding,46,41.977
+DEEP-ALI unique decoding,47,42.889
+DEEP-ALI unique decoding,48,43.802
+DEEP-ALI unique decoding,49,44.714
+DEEP-ALI unique decoding,50,45.627
+DEEP-ALI unique decoding,51,46.539
+DEEP-ALI unique decoding,52,47.452
+DEEP-ALI unique decoding,53,48.364
+DEEP-ALI unique decoding,54,49.277
+DEEP-ALI unique decoding,55,50.190
+DEEP-ALI unique decoding,56,51.102
+DEEP-ALI unique decoding,57,52.015
+DEEP-ALI unique decoding,58,52.927
+DEEP-ALI unique decoding,59,53.840
+DEEP-ALI unique decoding,60,54.752
+DEEP-ALI unique decoding,61,55.665
+DEEP-ALI unique decoding,62,56.577
+DEEP-ALI unique decoding,63,57.490
+DEEP-ALI unique decoding,64,58.402
+DEEP-ALI unique decoding,65,59.315
+DEEP-ALI unique decoding,66,60.227
+DEEP-ALI unique decoding,67,61.140
+DEEP-ALI unique decoding,68,62.053
+DEEP-ALI unique decoding,69,62.965
+DEEP-ALI unique decoding,70,63.878
+DEEP-ALI unique decoding,71,64.790
+DEEP-ALI unique decoding,72,65.703
+DEEP-ALI unique decoding,73,66.615
+DEEP-ALI unique decoding,74,67.528
+DEEP-ALI unique decoding,75,68.440
+DEEP-ALI unique decoding,76,69.353
+DEEP-ALI unique decoding,77,70.265
+DEEP-ALI unique decoding,78,71.178
+DEEP-ALI unique decoding,79,72.090
+DEEP-ALI unique decoding,80,73.003
+DEEP-ALI unique decoding,81,73.916
+DEEP-ALI unique decoding,82,74.828
+DEEP-ALI unique decoding,83,75.741
+DEEP-ALI unique decoding,84,76.653
+DEEP-ALI unique decoding,85,77.566
+DEEP-ALI unique decoding,86,78.478
+DEEP-ALI unique decoding,87,79.391
+DEEP-ALI unique decoding,88,80.303
+DEEP-ALI unique decoding,89,81.216
+DEEP-ALI unique decoding,90,82.128
+DEEP-ALI unique decoding,91,83.041
+DEEP-ALI unique decoding,92,83.953
+DEEP-ALI unique decoding,93,84.866
+DEEP-ALI unique decoding,94,85.778
+DEEP-ALI unique decoding,95,86.691
+DEEP-ALI unique decoding,96,87.604
+DEEP-ALI unique decoding,97,88.516
+DEEP-ALI unique decoding,98,89.429
+DEEP-ALI unique decoding,99,90.341
+DEEP-ALI unique decoding,100,91.254
+DEEP-ALI unique decoding,101,92.166
+DEEP-ALI unique decoding,102,93.079
+DEEP-ALI unique decoding,103,93.991
+DEEP-ALI unique decoding,104,94.904
+DEEP-ALI unique decoding,105,95.816
+DEEP-ALI unique decoding,106,96.728
+DEEP-ALI unique decoding,107,97.640
+DEEP-ALI unique decoding,108,98.551
+DEEP-ALI unique decoding,109,99.461
+DEEP-ALI unique decoding,110,100.369
+DEEP-ALI unique decoding,111,101.273
+DEEP-ALI unique decoding,112,102.169
+DEEP-ALI unique decoding,113,103.051
+DEEP-ALI unique decoding,114,103.908
+DEEP-ALI unique decoding,115,104.721
+DEEP-ALI unique decoding,116,105.464
+DEEP-ALI unique decoding,117,106.102
+DEEP-ALI unique decoding,118,106.608
+DEEP-ALI unique decoding,119,106.972
+DEEP-ALI unique decoding,120,107.211
+DEEP-ALI unique decoding,121,107.356
+DEEP-ALI unique decoding,122,107.439
+DEEP-ALI unique decoding,123,107.485
+DEEP-ALI unique decoding,124,107.511
+DEEP-ALI unique decoding,125,107.524
+DEEP-ALI unique decoding,126,107.532
+DEEP-ALI unique decoding,127,107.535
+DEEP-ALI unique decoding,128,107.538
+DEEP-ALI unique decoding,129,107.539
+DEEP-ALI unique decoding,130,107.539
+DEEP-ALI unique decoding,131,107.540
+DEEP-ALI unique decoding,132,107.540
+DEEP-ALI unique decoding,133,107.540
+DEEP-ALI unique decoding,134,107.540
+DEEP-ALI unique decoding,135,107.540
+DEEP-ALI unique decoding,136,107.540
+DEEP-ALI unique decoding,137,107.540
+DEEP-ALI unique decoding,138,107.540
+DEEP-ALI unique decoding,139,107.540
+DEEP-ALI unique decoding,140,107.540
+DEEP-ALI unique decoding,141,107.540
+DEEP-ALI unique decoding,142,107.540
+DEEP-ALI unique decoding,143,107.540
+DEEP-ALI unique decoding,144,107.540
+DEEP-ALI unique decoding,145,107.540
+DEEP-ALI unique decoding,146,107.540
+DEEP-ALI unique decoding,147,107.540
+DEEP-ALI unique decoding,148,107.540
+DEEP-ALI unique decoding,149,107.540
+DEEP-ALI unique decoding,150,107.540
+DEEP-ALI unique decoding,151,107.540
+DEEP-ALI unique decoding,152,107.540
+DEEP-ALI unique decoding,153,107.540
+DEEP-ALI unique decoding,154,107.540
+DEEP-ALI unique decoding,155,107.540
+DEEP-ALI unique decoding,156,107.540
+DEEP-ALI unique decoding,157,107.540
+DEEP-ALI unique decoding,158,107.540
+DEEP-ALI unique decoding,159,107.540
+DEEP-ALI unique decoding,160,107.540
+DEEP-ALI unique decoding,161,107.540
+DEEP-ALI unique decoding,162,107.540
+DEEP-ALI unique decoding,163,107.540
+DEEP-ALI unique decoding,164,107.540
+DEEP-ALI unique decoding,165,107.540
+DEEP-ALI unique decoding,166,107.540
+DEEP-ALI unique decoding,167,107.540
+DEEP-ALI unique decoding,168,107.540
+DEEP-ALI unique decoding,169,107.540
+DEEP-ALI unique decoding,170,107.540
+DEEP-ALI unique decoding,171,107.540
+DEEP-ALI unique decoding,172,107.540
+DEEP-ALI unique decoding,173,107.540
+DEEP-ALI unique decoding,174,107.540
+DEEP-ALI unique decoding,175,107.540
+DEEP-ALI unique decoding,176,107.540
+DEEP-ALI unique decoding,177,107.540
+DEEP-ALI unique decoding,178,107.540
+DEEP-ALI unique decoding,179,107.540
+DEEP-ALI unique decoding,180,107.540
+DEEP-ALI unique decoding,181,107.540
+DEEP-ALI unique decoding,182,107.540
+DEEP-ALI unique decoding,183,107.540
+DEEP-ALI unique decoding,184,107.540
+DEEP-ALI unique decoding,185,107.540
+DEEP-ALI unique decoding,186,107.540
+DEEP-ALI unique decoding,187,107.540
+DEEP-ALI unique decoding,188,107.540
+DEEP-ALI unique decoding,189,107.540
+DEEP-ALI unique decoding,190,107.540
+DEEP-ALI unique decoding,191,107.540
+DEEP-ALI unique decoding,192,107.540
+DEEP-ALI unique decoding,193,107.540
+DEEP-ALI unique decoding,194,107.540
+DEEP-ALI unique decoding,195,107.540
+DEEP-ALI unique decoding,196,107.540
+DEEP-ALI unique decoding,197,107.540
+DEEP-ALI unique decoding,198,107.540
+DEEP-ALI unique decoding,199,107.540
+DEEP-ALI unique decoding,200,107.540
+DEEP-ALI unique decoding,201,107.540
+DEEP-ALI unique decoding,202,107.540
+DEEP-ALI unique decoding,203,107.540
+DEEP-ALI unique decoding,204,107.540
+DEEP-ALI unique decoding,205,107.540
+DEEP-ALI unique decoding,206,107.540
+DEEP-ALI unique decoding,207,107.540
+DEEP-ALI unique decoding,208,107.540
+DEEP-ALI unique decoding,209,107.540
+DEEP-ALI unique decoding,210,107.540
+DEEP-ALI unique decoding,211,107.540
+DEEP-ALI unique decoding,212,107.540
+DEEP-ALI unique decoding,213,107.540
+DEEP-ALI unique decoding,214,107.540
+DEEP-ALI unique decoding,215,107.540
+DEEP-ALI unique decoding,216,107.540
+DEEP-ALI unique decoding,217,107.540
+DEEP-ALI unique decoding,218,107.540
+DEEP-ALI unique decoding,219,107.540
+DEEP-ALI unique decoding,220,107.540
+DEEP-ALI unique decoding,221,107.540
+DEEP-ALI unique decoding,222,107.540
+DEEP-ALI unique decoding,223,107.540
+DEEP-ALI unique decoding,224,107.540
+DEEP-ALI unique decoding,225,107.540
+DEEP-ALI unique decoding,226,107.540
+DEEP-ALI unique decoding,227,107.540
+DEEP-ALI unique decoding,228,107.540
+DEEP-ALI unique decoding,229,107.540
+DEEP-ALI unique decoding,230,107.540
+DEEP-ALI unique decoding,231,107.540
+DEEP-ALI unique decoding,232,107.540
+DEEP-ALI unique decoding,233,107.540
+DEEP-ALI unique decoding,234,107.540
+DEEP-ALI unique decoding,235,107.540
+DEEP-ALI unique decoding,236,107.540
+DEEP-ALI unique decoding,237,107.540
+DEEP-ALI unique decoding,238,107.540
+DEEP-ALI unique decoding,239,107.540
+DEEP-ALI unique decoding,240,107.540
+DEEP-ALI unique decoding,241,107.540
+DEEP-ALI unique decoding,242,107.540
+DEEP-ALI unique decoding,243,107.540
+DEEP-ALI unique decoding,244,107.540
+DEEP-ALI unique decoding,245,107.540
+DEEP-ALI unique decoding,246,107.540
+DEEP-ALI unique decoding,247,107.540
+DEEP-ALI unique decoding,248,107.540
+DEEP-ALI unique decoding,249,107.540
+DEEP-ALI unique decoding,250,107.540
+DEEP-ALI unique decoding,251,107.540
+DEEP-ALI unique decoding,252,107.540
+DEEP-ALI unique decoding,253,107.540
+DEEP-ALI unique decoding,254,107.540
+DEEP-ALI unique decoding,255,107.540
+DEEP-ALI unique decoding,256,107.540
+DEEP-ALI Johnson,1,1.982
+DEEP-ALI Johnson,2,3.964
+DEEP-ALI Johnson,3,5.946
+DEEP-ALI Johnson,4,7.928
+DEEP-ALI Johnson,5,9.910
+DEEP-ALI Johnson,6,11.892
+DEEP-ALI Johnson,7,13.875
+DEEP-ALI Johnson,8,15.857
+DEEP-ALI Johnson,9,17.839
+DEEP-ALI Johnson,10,19.821
+DEEP-ALI Johnson,11,21.803
+DEEP-ALI Johnson,12,23.785
+DEEP-ALI Johnson,13,25.767
+DEEP-ALI Johnson,14,27.749
+DEEP-ALI Johnson,15,29.731
+DEEP-ALI Johnson,16,31.713
+DEEP-ALI Johnson,17,33.695
+DEEP-ALI Johnson,18,35.677
+DEEP-ALI Johnson,19,37.659
+DEEP-ALI Johnson,20,39.642
+DEEP-ALI Johnson,21,41.624
+DEEP-ALI Johnson,22,43.606
+DEEP-ALI Johnson,23,45.588
+DEEP-ALI Johnson,24,47.570
+DEEP-ALI Johnson,25,49.552
+DEEP-ALI Johnson,26,51.534
+DEEP-ALI Johnson,27,53.516
+DEEP-ALI Johnson,28,55.498
+DEEP-ALI Johnson,29,57.480
+DEEP-ALI Johnson,30,59.462
+DEEP-ALI Johnson,31,61.444
+DEEP-ALI Johnson,32,63.426
+DEEP-ALI Johnson,33,65.406
+DEEP-ALI Johnson,34,67.380
+DEEP-ALI Johnson,35,69.332
+DEEP-ALI Johnson,36,71.202
+DEEP-ALI Johnson,37,72.808
+DEEP-ALI Johnson,38,73.861
+DEEP-ALI Johnson,39,74.318
+DEEP-ALI Johnson,40,74.462
+DEEP-ALI Johnson,41,74.500
+DEEP-ALI Johnson,42,74.510
+DEEP-ALI Johnson,43,74.513
+DEEP-ALI Johnson,44,74.513
+DEEP-ALI Johnson,45,74.513
+DEEP-ALI Johnson,46,74.513
+DEEP-ALI Johnson,47,74.513
+DEEP-ALI Johnson,48,74.513
+DEEP-ALI Johnson,49,74.513
+DEEP-ALI Johnson,50,74.513
+DEEP-ALI Johnson,51,74.513
+DEEP-ALI Johnson,52,74.513
+DEEP-ALI Johnson,53,74.513
+DEEP-ALI Johnson,54,74.513
+DEEP-ALI Johnson,55,74.513
+DEEP-ALI Johnson,56,74.513
+DEEP-ALI Johnson,57,74.513
+DEEP-ALI Johnson,58,74.513
+DEEP-ALI Johnson,59,74.513
+DEEP-ALI Johnson,60,74.513
+DEEP-ALI Johnson,61,74.513
+DEEP-ALI Johnson,62,74.513
+DEEP-ALI Johnson,63,74.513
+DEEP-ALI Johnson,64,74.513
+DEEP-ALI Johnson,65,74.513
+DEEP-ALI Johnson,66,74.513
+DEEP-ALI Johnson,67,74.513
+DEEP-ALI Johnson,68,74.513
+DEEP-ALI Johnson,69,74.513
+DEEP-ALI Johnson,70,74.513
+DEEP-ALI Johnson,71,74.513
+DEEP-ALI Johnson,72,74.513
+DEEP-ALI Johnson,73,74.513
+DEEP-ALI Johnson,74,74.513
+DEEP-ALI Johnson,75,74.513
+DEEP-ALI Johnson,76,74.513
+DEEP-ALI Johnson,77,74.513
+DEEP-ALI Johnson,78,74.513
+DEEP-ALI Johnson,79,74.513
+DEEP-ALI Johnson,80,74.513
+DEEP-ALI Johnson,81,74.513
+DEEP-ALI Johnson,82,74.513
+DEEP-ALI Johnson,83,74.513
+DEEP-ALI Johnson,84,74.513
+DEEP-ALI Johnson,85,74.513
+DEEP-ALI Johnson,86,74.513
+DEEP-ALI Johnson,87,74.513
+DEEP-ALI Johnson,88,74.513
+DEEP-ALI Johnson,89,74.513
+DEEP-ALI Johnson,90,74.513
+DEEP-ALI Johnson,91,74.513
+DEEP-ALI Johnson,92,74.513
+DEEP-ALI Johnson,93,74.513
+DEEP-ALI Johnson,94,74.513
+DEEP-ALI Johnson,95,74.513
+DEEP-ALI Johnson,96,74.513
+DEEP-ALI Johnson,97,74.513
+DEEP-ALI Johnson,98,74.513
+DEEP-ALI Johnson,99,74.513
+DEEP-ALI Johnson,100,74.513
+DEEP-ALI Johnson,101,74.513
+DEEP-ALI Johnson,102,74.513
+DEEP-ALI Johnson,103,74.513
+DEEP-ALI Johnson,104,74.513
+DEEP-ALI Johnson,105,74.513
+DEEP-ALI Johnson,106,74.513
+DEEP-ALI Johnson,107,74.513
+DEEP-ALI Johnson,108,74.513
+DEEP-ALI Johnson,109,74.513
+DEEP-ALI Johnson,110,74.513
+DEEP-ALI Johnson,111,74.513
+DEEP-ALI Johnson,112,74.513
+DEEP-ALI Johnson,113,74.513
+DEEP-ALI Johnson,114,74.513
+DEEP-ALI Johnson,115,74.513
+DEEP-ALI Johnson,116,74.513
+DEEP-ALI Johnson,117,74.513
+DEEP-ALI Johnson,118,74.513
+DEEP-ALI Johnson,119,74.513
+DEEP-ALI Johnson,120,74.513
+DEEP-ALI Johnson,121,74.513
+DEEP-ALI Johnson,122,74.513
+DEEP-ALI Johnson,123,74.513
+DEEP-ALI Johnson,124,74.513
+DEEP-ALI Johnson,125,74.513
+DEEP-ALI Johnson,126,74.513
+DEEP-ALI Johnson,127,74.513
+DEEP-ALI Johnson,128,74.513
+DEEP-ALI Johnson,129,74.513
+DEEP-ALI Johnson,130,74.513
+DEEP-ALI Johnson,131,74.513
+DEEP-ALI Johnson,132,74.513
+DEEP-ALI Johnson,133,74.513
+DEEP-ALI Johnson,134,74.513
+DEEP-ALI Johnson,135,74.513
+DEEP-ALI Johnson,136,74.513
+DEEP-ALI Johnson,137,74.513
+DEEP-ALI Johnson,138,74.513
+DEEP-ALI Johnson,139,74.513
+DEEP-ALI Johnson,140,74.513
+DEEP-ALI Johnson,141,74.513
+DEEP-ALI Johnson,142,74.513
+DEEP-ALI Johnson,143,74.513
+DEEP-ALI Johnson,144,74.513
+DEEP-ALI Johnson,145,74.513
+DEEP-ALI Johnson,146,74.513
+DEEP-ALI Johnson,147,74.513
+DEEP-ALI Johnson,148,74.513
+DEEP-ALI Johnson,149,74.513
+DEEP-ALI Johnson,150,74.513
+DEEP-ALI Johnson,151,74.513
+DEEP-ALI Johnson,152,74.513
+DEEP-ALI Johnson,153,74.513
+DEEP-ALI Johnson,154,74.513
+DEEP-ALI Johnson,155,74.513
+DEEP-ALI Johnson,156,74.513
+DEEP-ALI Johnson,157,74.513
+DEEP-ALI Johnson,158,74.513
+DEEP-ALI Johnson,159,74.513
+DEEP-ALI Johnson,160,74.513
+DEEP-ALI Johnson,161,74.513
+DEEP-ALI Johnson,162,74.513
+DEEP-ALI Johnson,163,74.513
+DEEP-ALI Johnson,164,74.513
+DEEP-ALI Johnson,165,74.513
+DEEP-ALI Johnson,166,74.513
+DEEP-ALI Johnson,167,74.513
+DEEP-ALI Johnson,168,74.513
+DEEP-ALI Johnson,169,74.513
+DEEP-ALI Johnson,170,74.513
+DEEP-ALI Johnson,171,74.513
+DEEP-ALI Johnson,172,74.513
+DEEP-ALI Johnson,173,74.513
+DEEP-ALI Johnson,174,74.513
+DEEP-ALI Johnson,175,74.513
+DEEP-ALI Johnson,176,74.513
+DEEP-ALI Johnson,177,74.513
+DEEP-ALI Johnson,178,74.513
+DEEP-ALI Johnson,179,74.513
+DEEP-ALI Johnson,180,74.513
+DEEP-ALI Johnson,181,74.513
+DEEP-ALI Johnson,182,74.513
+DEEP-ALI Johnson,183,74.513
+DEEP-ALI Johnson,184,74.513
+DEEP-ALI Johnson,185,74.513
+DEEP-ALI Johnson,186,74.513
+DEEP-ALI Johnson,187,74.513
+DEEP-ALI Johnson,188,74.513
+DEEP-ALI Johnson,189,74.513
+DEEP-ALI Johnson,190,74.513
+DEEP-ALI Johnson,191,74.513
+DEEP-ALI Johnson,192,74.513
+DEEP-ALI Johnson,193,74.513
+DEEP-ALI Johnson,194,74.513
+DEEP-ALI Johnson,195,74.513
+DEEP-ALI Johnson,196,74.513
+DEEP-ALI Johnson,197,74.513
+DEEP-ALI Johnson,198,74.513
+DEEP-ALI Johnson,199,74.513
+DEEP-ALI Johnson,200,74.513
+DEEP-ALI Johnson,201,74.513
+DEEP-ALI Johnson,202,74.513
+DEEP-ALI Johnson,203,74.513
+DEEP-ALI Johnson,204,74.513
+DEEP-ALI Johnson,205,74.513
+DEEP-ALI Johnson,206,74.513
+DEEP-ALI Johnson,207,74.513
+DEEP-ALI Johnson,208,74.513
+DEEP-ALI Johnson,209,74.513
+DEEP-ALI Johnson,210,74.513
+DEEP-ALI Johnson,211,74.513
+DEEP-ALI Johnson,212,74.513
+DEEP-ALI Johnson,213,74.513
+DEEP-ALI Johnson,214,74.513
+DEEP-ALI Johnson,215,74.513
+DEEP-ALI Johnson,216,74.513
+DEEP-ALI Johnson,217,74.513
+DEEP-ALI Johnson,218,74.513
+DEEP-ALI Johnson,219,74.513
+DEEP-ALI Johnson,220,74.513
+DEEP-ALI Johnson,221,74.513
+DEEP-ALI Johnson,222,74.513
+DEEP-ALI Johnson,223,74.513
+DEEP-ALI Johnson,224,74.513
+DEEP-ALI Johnson,225,74.513
+DEEP-ALI Johnson,226,74.513
+DEEP-ALI Johnson,227,74.513
+DEEP-ALI Johnson,228,74.513
+DEEP-ALI Johnson,229,74.513
+DEEP-ALI Johnson,230,74.513
+DEEP-ALI Johnson,231,74.513
+DEEP-ALI Johnson,232,74.513
+DEEP-ALI Johnson,233,74.513
+DEEP-ALI Johnson,234,74.513
+DEEP-ALI Johnson,235,74.513
+DEEP-ALI Johnson,236,74.513
+DEEP-ALI Johnson,237,74.513
+DEEP-ALI Johnson,238,74.513
+DEEP-ALI Johnson,239,74.513
+DEEP-ALI Johnson,240,74.513
+DEEP-ALI Johnson,241,74.513
+DEEP-ALI Johnson,242,74.513
+DEEP-ALI Johnson,243,74.513
+DEEP-ALI Johnson,244,74.513
+DEEP-ALI Johnson,245,74.513
+DEEP-ALI Johnson,246,74.513
+DEEP-ALI Johnson,247,74.513
+DEEP-ALI Johnson,248,74.513
+DEEP-ALI Johnson,249,74.513
+DEEP-ALI Johnson,250,74.513
+DEEP-ALI Johnson,251,74.513
+DEEP-ALI Johnson,252,74.513
+DEEP-ALI Johnson,253,74.513
+DEEP-ALI Johnson,254,74.513
+DEEP-ALI Johnson,255,74.513
+DEEP-ALI Johnson,256,74.513
