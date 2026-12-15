@@ -1,6 +1,6 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** in progress (Stages 1 to 3b done; 3c, 3d and 4 to do) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** in progress (Stages 1 to 3c done; 3d and 4 to do) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
 ## Progress log
 
@@ -12,8 +12,8 @@ Work stopped after Stage 3a for lack of context and resumed the same day from th
 | 2 | 5dafbc9 | Transcript audit: no gap in any mode ([evidence](../../tests/transcript_replay.rs)). |
 | 3a | 0304f6d | H2 confirmed by a measured attack ([evidence](../../tests/query_point_attack.rs)); claims T1 and T2. |
 | Handoff | 3f31ee2 | State, formulas and design for Stage 3b, and five open questions. The handoff text is in that commit. |
-| 3b | this log's next update | The calculator `stark_core::security` and `stark4 security`. |
-| 3c | pending | Comparison with soundcalc, `p3-security` and `winter-air`. |
+| 3b | ff62c2a | The calculator `stark_core::security` and `stark4 security`. |
+| 3c | this log's next update | Comparison with soundcalc, `p3-security` and `winter-air`. |
 | 3d | pending | Parameter sweep and costs. |
 | 4 | pending | Critic, claims, README, progress log, learning notes, check questions. |
 
@@ -494,6 +494,67 @@ MODE is v1, ext, extmp, deep, deepmp or mem. The command prints every term for t
 **Deviations from the plan.**
 - **Johnson.** The plan had a proven Johnson regime for the implemented protocols, with both soundcalc's and `p3-security`'s gaps. Johnson cannot help H2, because the optimal δ lies inside unique decoding. So the calculator applies Johnson only to the DEEP-ALI projection, through soundcalc's formulas.
 - **p3-security.** Its Johnson and random-words numbers come from running `p3-security` itself in Stage 3c, not from a re-implementation.
+
+### Stage 3c · Reference comparisons
+
+**Result: the totals agree where the inputs match.** Every difference above 1 bit has an identified cause, so no stop criterion fired. No formula was adjusted to match a tool.
+
+**What was compared.** No reference tool models the implemented protocols: they all assume an out-of-domain AIR check, which T1 shows our modes lack. So the comparison covers the DEEP-ALI projection: soundcalc's formulas, which the calculator reproduces row for row (Stage 3b), run against `p3-security` and `winter-air` on the same 14 configurations. These are estimates of one parameter set under different models. They say nothing about the security of Plonky3 or Winterfell proofs, and no equivalence between proof systems is claimed.
+
+**Provenance.**
+
+| Tool | Version | From | Run |
+|---|---|---|---|
+| soundcalc | commit aa654545cf8ce168d08a585a0e05876580e8bb21 | github.com/ethereum/soundcalc, cloned outside the repository | `python3 -I scripts/security/soundcalc_check.py CHECKOUT > docs/results/061-soundcalc.csv` |
+| `p3-security` | =0.9.0-rc.2 | crates.io, through the cargo registry | `cd comparisons/security && cargo run --release > ../../docs/results/061-references.csv` |
+| `winter-air`, with `winter-crypto` and `winter-math` | =0.13.1 | crates.io | the same harness |
+
+[comparisons/security](../../comparisons/security/src/main.rs) is outside the workspace (root `exclude`) and was built offline from the cached crates. [scripts/security/compare.py](../../scripts/security/compare.py) prints the tables below from the two CSVs.
+
+**How the parameters were mapped.**
+- **`p3-security`:**
+  - The FRI regime has log_blowup, q, log_final_poly_len = log₂(16/b), binary folds and the query grinding g.
+  - The AIR has C constraints of degree d, one quotient chunk and `max_combo` 2.
+  - Field bits are ⌊k·log₂ p⌋: 30, 123 or 154.
+  - 2 batched functions, so that the (N − 1) factor of its power batching equals 1, the cost of our independent weights.
+  - This is the assembly that `p3-uni-stark`'s `StarkSecurityParams` performs privately, written out.
+- **`winter-air`** has no 31-bit field and no quartic extension.
+  - BabyBear⁴ is modelled as f62 with a quadratic extension, 124 bits.
+  - Batching of constraints and DEEP is linear, the folding factor is 2, and the remainder degree is 16/b − 1.
+  - k = 1 and k = 5 have no model and are reported as unsupported.
+
+**Totals,** in bits. soundcalc and Winterfell print floors; `p3-security` prints reals.
+
+| Config | soundcalc unique | p3 unique | winterfell unique | soundcalc Johnson | p3 Johnson | winterfell Johnson | p3 random words | winterfell conjectured | p3 legacy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fib, n = 2¹², b = 4 | 21 | 21.69 | 21 | 30 | 31.98 | 31 | 62.73 | 63 | 64.00 |
+| fib, n = 2¹², b = 8 | 26 | 26.56 | 26 | 47 | 47.98 | 47 | 94.36 | 95 | 96.00 |
+| fib, n = 2¹², b = 16 | 29 | 29.20 | 29 | 63 | 63.98 | 62 | 107.00 | 123 | 107.00 |
+| fib, n = 2¹², b = 2 | 13 | 13.27 | 13 | 14 | 15.98 | 15 | 31.09 | 31 | 32.00 |
+| fib, n = 2²⁰, b = 4 | 21 | 21.70 | 21 | 30 | 31.98 | 31 | 62.73 | 63 | 64.00 |
+| VM shape, n = 2¹², b = 4 | 21 | 21.69 | 21 | 30 | 31.98 | 31 | 62.73 | 63 | 64.00 |
+| VM shape, n = 2²⁰, b = 4 | 21 | 21.70 | 21 | 30 | 31.98 | 31 | 62.73 | 63 | 64.00 |
+| fib, b = 4, q = 100, g = 16 | 83 | 83.79 | 83 | 85 | 99.01 | 81 | 109.00 | 123 | 109.00 |
+| fib, b = 4, k = 1 | 17 | 16.00 | n/a | −8 | 7.16 | n/a | 16.00 | n/a | 16.00 |
+| fib, b = 4, k = 5 | 21 | 21.69 | n/a | 31 | 31.98 | n/a | 62.98 | n/a | 64.00 |
+| fib, b = 16, k = 5 | 29 | 29.20 | n/a | 63 | 63.98 | n/a | 126.40 | n/a | 128.00 |
+
+Also in the CSVs: k = 5 at b = 2, 8 and 32.
+
+**Every difference above 1 bit, and its cause.**
+
+| Difference | Size | Cause |
+|---|---:|---|
+| Every field term | p3 −0.63 bits, Winterfell +0.37 bits | Integer field bits. `p3-security` takes ⌊log₂ p⁴⌋ = 123, and Winterfell's model has 124, against log₂ p⁴ = 123.63. |
+| Unique-decoding batching: soundcalc 111.04, p3 109.00 | 2.04 | The 0.63 above, plus log₂(1/δ_U) = 1.42. p3 and Winterfell charge (\|D\| + 1)/\|F\|, as BCIKS20 does. soundcalc charges (δ_U·\|D\| + 1)/\|F\| (BCHKS25 Cor. 1.4). |
+| Unique-decoding query: soundcalc 21.70, p3 21.69 | < 0.02 | The query rate (1 + ρ)/2 against (1 + (n + 2)/\|D\|)/2. |
+| Johnson totals: soundcalc 30, p3 31.98, Winterfell 31 at b = 4 | 1 to 2 | Each tool chooses the Johnson multiplicity m differently. soundcalc fixes the gap η = max(ρ/20, √ρ/100), which gives m = 20 at b = 4. p3 searches m up to 1000 for the best total, which here is m = 1000, so its query rate approaches √ρ. Winterfell searches its own range. The three also use different theorems for the batching term: BCHKS25 Thm 4.2 (soundcalc), the DKT26 line count (p3) and ePrint 2024/1553 Thm 2 (Winterfell). |
+| Johnson batching, ALI and DEEP: soundcalc 85, 114 and 104; p3 75.69, 109.45 and 99.03 | 4 to 10 | The list size L: soundcalc's 1/(2η√ρ) = 80, against p3's (m + ½)/√ρ ≈ 2001 at m = 1000. |
+| q = 100 with g = 16, Johnson: soundcalc 85, p3 99.01, Winterfell 81 | 14 to 18 | With a strong query term p3 lowers m until batching and query balance at 99 bits. soundcalc's fixed gap leaves its batching term at 85. Winterfell's list-decoding term has a \|D\|² factor. |
+| k = 1, Johnson: soundcalc −8, p3 7.16 | none | Over the 31-bit base field, soundcalc's fixed gap gives a batching error above 1, a vacuous bound. p3's search finds 7 bits. |
+| Conjectured and legacy at b = 16: p3 107.00; Winterfell 123 and the q·log₂ b figure of 128 | 16 to 21 | p3 keeps its field terms (about 107 to 109 bits at 123 field bits) in these reports. Winterfell's conjectured formula is min(field bits, q·log₂ b) − 1. |
+
+**What the tools would say about the implemented protocols.** Applied to ext at b = 4 and q = 32, all three report 21 bits (unique decoding), 30 to 32 bits (Johnson) and 63 to 64 bits (conjectured and legacy). T1's attack succeeds with probability 2^−21.71 against that protocol. So the Johnson and conjectured figures are false for it, and the unique-decoding figure is exactly the attack's ceiling, with no margin. The derived headline is 8.42 bits. Using a DEEP-ALI estimator on a protocol without an out-of-domain AIR check misapplies its theorems. This is why the calculator prints "no applicable proven estimate" rather than borrow one.
 
 ## Critic review
 
