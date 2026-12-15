@@ -1,6 +1,6 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** in progress (Stage 1: prior art and plan, waiting for Dragan's OK) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** in progress (Stage 2 done: no transcript gap; Stage 3 next, H2 first) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). Commit the first four sections before collecting any results.
 
@@ -171,7 +171,125 @@ Committed before any result.
 
 ## Results
 
-Pending: Stages 2–3.
+### The November 2025 papers on proximity gaps
+
+Dragan asked for exact citations before Stage 3 relies on them. eprint.iacr.org refuses automated fetches (HTTP 403), so two of the three papers could not be opened. Their theorem numbers come from secondary sources and are marked **unverified**.
+
+| Paper | Read? | Theorems | What it shows |
+|---|---|---|---|
+| **BCHKS25.** Eli Ben-Sasson, Dan Carmon, Ulrich Haböck, Swastik Kopparty and Shubhangi Saraf, "On Proximity Gaps for Reed–Solomon Codes". ECCC TR25-169 (2025-11-07), also IACR ePrint 2025/2055 | **Yes:** the ECCC PDF, pages 1–16 (all of §1) | Positive: Thm 1.3 and Cor. 1.4 (unique decoding, a > γ·n + 1); Thm 1.5 (Johnson radius, a = O(n/η⁵)). Negative: Thm 1.6, Cor. 1.7, Thm 1.9, Thm 1.13, Thm 1.17 | **Thm 1.9:** for every Reed–Solomon code, proximity gaps fail just beyond the list-decoding radius for list size \|F\|. The error there is at least 1/(2n), which no field size can reduce. **Thm 1.6:** the n^τ-bounded conjecture is false for every τ over characteristic-2 fields. **Cor. 1.7:** there it already fails at the Johnson radius. **Thm 1.13:** prime-field cases, conditional on their Conjecture 1.12. **Thm 1.17:** an attack on DEEP-ALI near the list-decoding radius. |
+| **DG25.** Benjamin E. Diamond and Angus Gruen, "On the Distribution of the Distances of Random Words". IACR ePrint 2025/2010 | **No: unverified** | From a secondary summary only: an unnumbered "Theorem (Informal Statement)" in §1, whose §1.1 is titled "The Capacity Conjecture (Now Disproven)". §1.5 states the random-words conjecture that `p3-security` implements. | Refutes the up-to-capacity conjecture in its stated form. |
+| **CS25.** Elizabeth Crites and Alistair Stewart, "On Reed–Solomon Proximity Gaps Conjectures". IACR ePrint 2025/2046 | **No: unverified** | From a secondary summary only: "Theorem 1: Proximity Gap Failure Beyond List-Decoding Capacity", and a "Corollary 1" that contradicts BCIKS20 Conjecture 8.4 | Refutes BCIKS20's up-to-capacity conjecture (its Conjecture 8.4). The same summary says it also refutes WHIR's Conjecture 4.12. |
+
+Sources for the unverified rows:
+- soundcalc commit `ffaeb81`, "Remove CBR (due to DG25 and CS25)", which links ePrint 2025/2010 and 2025/2046.
+- The [zkSecurity post of 2025-11-14](https://blog.zksecurity.xyz/posts/proximity-conjecture/).
+- Two HackMD summaries by one author at `hackmd.io/@zkpunk`, one of them [hackmd.io/@zkpunk/CS25](https://hackmd.io/@zkpunk/CS25).
+
+What this means for 061:
+- **Not shown for our code.** No paper shows that the conjecture fails for our exact code: BabyBear⁴ challenges, multiplicative-subgroup domains and ρ = 1/4.
+  - BCHKS25's characteristic-2 theorems do not apply to BabyBear, and its prime-field theorem is conditional.
+  - A later paper, Antonio Kambiré, ["Proximity Gaps Conjecture Fails Near Capacity over Prime Fields"](https://arxiv.org/abs/2604.09724) (arXiv 2604.09724, April 2026, Theorem 1; abstract and HTML read), proves failures O(1/log n) below capacity. They hold for a family of prime-field codes, not for BabyBear's parameters.
+- **What Stage 3 prints.** A number computed under the capacity conjecture is not evidence of security. Stage 3 prints it only as the labelled legacy heuristic.
+
+### Stage 2 · Transcript audit
+
+**Result: no transcript gap in any mode.** Every mode binds its statement and all protocol parameters before its first challenge. Every prover message is bound before the challenges that depend on it. The modes are domain-separated, every absorb is length-framed, and the statement encodings are injective. Nothing was fixed, and no proof bytes changed.
+
+Absorbs are `state ← BLAKE3(state ‖ tag ‖ LE64 len ‖ data)` ([transcript.rs:9-16](../../crates/core/src/transcript.rs#L9-L16)). A base-field draw absorbs tag 7 and keeps the first four bytes if they are below p. An index draw absorbs tag 8 and masks to the power-of-two size.
+
+**v1 Fibonacci.** Prover [prover.rs:103-118](../../crates/core/src/prover.rs#L103-L118), verifier [verifier.rs:13-16](../../crates/core/src/verifier.rs#L13-L16).
+
+| # | Event | Data | Code |
+|---|---|---|---|
+| 1 | absorb 0 | label `fibonacci-stark` | [proof.rs:19](../../crates/core/src/proof.rs#L19) |
+| 2 | absorb 1 | version, blowup, queries, final_size, max_domain, length, each u32 LE | [proof.rs:20-28](../../crates/core/src/proof.rs#L20-L28) |
+| 3 | absorb 2 | initial ‖ final state, 4 elements | [proof.rs:29-36](../../crates/core/src/proof.rs#L29-L36) |
+| 4 | absorb 3 | trace root | [proof.rs:37](../../crates/core/src/proof.rs#L37) |
+| 5 | 12 draws | 6 constraint weight pairs, base field | [composition.rs:54](../../crates/core/src/composition.rs#L54) |
+| 6 | absorb 4 | composition root | [prover.rs:115](../../crates/core/src/prover.rs#L115), [verifier.rs:15](../../crates/core/src/verifier.rs#L15) |
+| 7 | draw | β₀, base field | [fri.rs:126](../../crates/core/src/fri.rs#L126), [:210](../../crates/core/src/fri.rs#L210) |
+| 8 | per layer: absorb 5, draw | layer root, then the next β | [fri.rs:136-137](../../crates/core/src/fri.rs#L136-L137), [:211-213](../../crates/core/src/fri.rs#L211-L213) |
+| 9 | absorb 6 | terminal coefficients | [fri.rs:82-85](../../crates/core/src/fri.rs#L82-L85), [:154](../../crates/core/src/fri.rs#L154), [:215](../../crates/core/src/fri.rs#L215) |
+| 10 | q index draws | query positions in [0, \|D\|) | [fri.rs:157-159](../../crates/core/src/fri.rs#L157-L159), [:222](../../crates/core/src/fri.rs#L222) |
+
+**v1 VM.** Prover [proving.rs:107-124](../../crates/vm/src/proving.rs#L107-L124), verifier [verification.rs:15-24](../../crates/vm/src/verification.rs#L15-L24).
+
+| # | Event | Data | Code |
+|---|---|---|---|
+| 1 | absorb 0 | label `stark-prover/vm/v1` | [composition.rs:20](../../crates/vm/src/composition.rs#L20) |
+| 2 | absorb 1 | version, blowup, queries, final_size, max_domain, step limit, height n, width | [composition.rs:21-32](../../crates/vm/src/composition.rs#L21-L32) |
+| 3 | absorb 2 | program, 13 bytes per instruction | [composition.rs:33-34](../../crates/vm/src/composition.rs#L33-L34), [:79-94](../../crates/vm/src/composition.rs#L79-L94) |
+| 4 | absorb 3 | initial ‖ final registers, 16 elements | [composition.rs:35-42](../../crates/vm/src/composition.rs#L35-L42) |
+| 5 | absorb 4 | wide-trace root | [composition.rs:43](../../crates/vm/src/composition.rs#L43) |
+| 6 | draws | (constraints + 1) weight pairs, then one projection pair per column, base field | [composition.rs:44-46](../../crates/vm/src/composition.rs#L44-L46) |
+| 7 | absorb 9 | projected-trace root | [proving.rs:122](../../crates/vm/src/proving.rs#L122), [verification.rs:16](../../crates/vm/src/verification.rs#L16) |
+| 8 | absorb 10 | composition root | [proving.rs:123](../../crates/vm/src/proving.rs#L123), [verification.rs:17](../../crates/vm/src/verification.rs#L17) |
+| 9–12 | FRI | as v1 Fibonacci events 7–10 | [fri.rs](../../crates/core/src/fri.rs) |
+
+**Quartic modes: ext, extmp, deep, deepmp and mem.** Prover [experimental.rs:254-357](../../crates/core/src/experimental.rs#L254-L357), verifier [experimental.rs:359-469](../../crates/core/src/experimental.rs#L359-L469). A bind is three absorbs (3: label, 4: LE64 round, 5: data), and a quartic draw is a bind with empty data followed by four base-field draws ([challenge.rs:12-24](../../crates/core/src/challenge.rs#L12-L24)).
+
+| # | Event | Modes | Code |
+|---|---|---|---|
+| 1 | absorb 0 `stark-prover/phase4/quartic`; absorb 1 kind (`fib`, `vm` or `vmmem`); absorb 2 version (2 ext/extmp, 3 deep/deepmp, 4 mem) | all | [challenge.rs:6-11](../../crates/core/src/challenge.rs#L6-L11), [experimental.rs:62](../../crates/core/src/experimental.rs#L62) |
+| 2 | bind `parameters`: version, blowup, queries, final_size, max_domain, n, width, constraint count | all | [experimental.rs:75-85](../../crates/core/src/experimental.rs#L75-L85) |
+| 3 | bind `statement`. Fibonacci: initial ‖ final. VM: limit ‖ program ‖ initial ‖ final registers | all | [experimental.rs:86](../../crates/core/src/experimental.rs#L86), [quartic.rs:70-76](../../crates/core/src/quartic.rs#L70-L76), [polynomial.rs:169-179](../../crates/vm/src/polynomial.rs#L169-L179) |
+| 4 | bind `trace` root | all | [experimental.rs:244](../../crates/core/src/experimental.rs#L244) |
+| 5 | draw `memory-alpha`, `memory-gamma` | mem | [experimental.rs:246-247](../../crates/core/src/experimental.rs#L246-L247) |
+| 6 | bind `memory`: the grand-product root | mem | [experimental.rs:281](../../crates/core/src/experimental.rs#L281), [:378](../../crates/core/src/experimental.rs#L378) |
+| 7 | draw `air` i and `shift` i, for each constraint i | all | [quartic.rs:102-107](../../crates/core/src/quartic.rs#L102-L107), [experimental.rs:288](../../crates/core/src/experimental.rs#L288), [:383](../../crates/core/src/experimental.rs#L383) |
+| 8 | bind `composition` root | all | [experimental.rs:295](../../crates/core/src/experimental.rs#L295), [:385](../../crates/core/src/experimental.rs#L385) |
+| 9 | draw `column` i, for each committed column i | all | [experimental.rs:89-91](../../crates/core/src/experimental.rs#L89-L91), [:296](../../crates/core/src/experimental.rs#L296), [:386](../../crates/core/src/experimental.rs#L386) |
+| 10 | draw `outside` until z is not in BabyBear; bind `claim` v; draw `mask` | deep, deepmp | [deep.rs:8-24](../../crates/core/src/deep.rs#L8-L24), [experimental.rs:304](../../crates/core/src/experimental.rs#L304), [:388-391](../../crates/core/src/experimental.rs#L388-L391) |
+| 11 | draw `fold` i; bind `layer` i root, unless the next domain is the terminal one | all | [experimental.rs:310](../../crates/core/src/experimental.rs#L310), [:321](../../crates/core/src/experimental.rs#L321), [:398](../../crates/core/src/experimental.rs#L398), [:404](../../crates/core/src/experimental.rs#L404) |
+| 12 | bind `terminal` coefficients | all | [experimental.rs:125-130](../../crates/core/src/experimental.rs#L125-L130) |
+| 13 | for each query i: bind `query` i with LE64 \|D\|, then an index draw | all | [experimental.rs:131](../../crates/core/src/experimental.rs#L131), [challenge.rs:21-24](../../crates/core/src/challenge.rs#L21-L24) |
+
+After the last challenge the proof carries only openings, which nothing depends on ([experimental.rs:329-354](../../crates/core/src/experimental.rs#L329-L354)):
+- trace rows at x, −x and ωx;
+- in mem, the product rows at the same positions;
+- composition and layer pairs.
+
+**Checklist.**
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Statement before the first challenge, taken from the caller | **Pass in every mode.** The v1 verifiers take the statement as an argument ([verifier.rs:6](../../crates/core/src/verifier.rs#L6)). `vm_verify` also rejects a proof whose embedded inputs differ from the caller's ([verification.rs:8](../../crates/vm/src/verification.rs#L8)). The quartic verifier builds every challenge from the caller's AIR ([experimental.rs:365](../../crates/core/src/experimental.rs#L365)), and its proofs contain no statement bytes. Memory starts at zero, a constant of kind `vmmem`. |
+| 2 | Parameters | **Pass.** Each mode binds blowup, queries, terminal size, `max_domain`, version and trace height. The VM and quartic modes also bind width; the quartic modes also bind the constraint count. Not hashed, but fixed by label and version: the field, extension polynomial (u⁴ = 11), coset offset, folding arity 2, hash function and leaf encodings. Changing any of them requires a new label or version. |
+| 3 | Order | **Pass.** The tables show every root, the claim and the terminal bound before the next draw. Each verifier reads a prover value, binds it, and only then draws. |
+| 4 | Domain separation | **Pass.** There are three labels, three kinds and three quartic versions. ext/extmp and deep/deepmp share one transcript by design; see design note 1. |
+| 5 | Encoding | **Pass.** Every absorb carries its length. The VM program uses a fixed 13 bytes per instruction: jump targets fit a byte because programs have at most 256 instructions ([program.rs:4](../../crates/vm/src/program.rs#L4), [:15-16](../../crates/vm/src/program.rs#L15-L16)), and `decode` keeps every field of every instruction ([instruction.rs:88-112](../../crates/vm/src/instruction.rs#L88-L112)). The register block has a fixed 64 bytes. The quartic VM statement is limit ‖ program ‖ registers in one framed absorb, so its length fixes the instruction count. |
+| 6 | Sampling | **Pass.** Field elements use rejection sampling. Indices use masking to a power-of-two size. A quartic element takes four independent draws, and z is redrawn while it lies in BabyBear. |
+| 7 | Known weak Fiat–Shamir patterns | **None found.** There are no unhashed public inputs. No challenge is reused: each quartic draw follows a distinct (label, round) bind, and each v1 draw advances the state. No prover value is used before it is bound. The one proof-carried statement, VM v1's, is compared with the caller's. |
+
+**Evidence: [tests/transcript_replay.rs](../../tests/transcript_replay.rs).**
+- **How it works.** The test replays each schedule with its own BLAKE3 framing, not the library's `Transcript` or `Challenges`. It parses the proof bytes itself and authenticates every opening at the replayed query positions. A replay that differed by one byte or one event would derive other indices, and the openings would fail to authenticate. The parser must also consume the whole proof, so no prover message is missing from the tables.
+- **Coverage.**
+  - `quartic_fibonacci_replay`: ext, deep, extmp and deepmp, on Fibonacci with n = 256.
+  - `quartic_vm_replay`: the same four modes on `fibonacci.asm`. It also checks an independent encoding of the VM statement against the AIR's.
+  - `quartic_memory_replay`: mem on `swap.asm`.
+  - `v1_fibonacci_replay` and `v1_vm_replay`.
+  - `domain_separation`: 11 distinct starting states.
+- **Negative controls: 115 fault runs.** Each run drops, shortens or moves one event:
+  - parameters, statement, trace root or memory root;
+  - one weight pair, the composition root or one projection weight;
+  - the DEEP claim, the first β, the first layer root or the terminal;
+  - the memory challenges drawn before the trace root;
+  - queries drawn over half the domain.
+
+  Every fault that applies to a mode makes authentication fail.
+
+**Design notes.** None of these is a gap.
+1. **Shared transcripts.** ext/extmp and deep/deepmp share one transcript, and the STK4/STK5 header is not hashed. They are the same IOP; only the encoding of openings differs, and openings come after the last challenge. Re-encoding a proof from one to the other changes no challenge and proves the same statement. The replay runs one schedule for both encodings, and `same_queries_and_roots` ([tests/phase4.rs:110](../../tests/phase4.rs#L110)) checks the shared prefix.
+2. **`vm verify` CLI.** It takes the final registers and step count from the proof unless the caller passes `--expected` and `--steps` ([cli/src/lib.rs:51-81](../../crates/cli/src/lib.rs#L51-L81)). With only `--expected-r0`, it accepts and prints whatever R1–R7 and step count the proof claims. Those values are still the bound statement the proof is checked against. The quartic CLI always takes the whole statement from the caller ([cli/src/lib.rs:99](../../crates/cli/src/lib.rs#L99)).
+3. **Repeated queries.** Query indices are drawn with replacement, so repeats are possible. Stage 3 counts them that way.
+
+**Passed to Stage 3.** These are soundness questions, not transcript gaps:
+- **H3.** v1 draws every challenge from BabyBear itself ([composition.rs:54](../../crates/core/src/composition.rs#L54), [vm composition.rs:44-46](../../crates/vm/src/composition.rs#L44-L46), [fri.rs:126](../../crates/core/src/fri.rs#L126)).
+- **H2.** Every mode checks the AIR only at in-domain query points, and the next row ωx is only Merkle-authenticated:
+  - v1: [verifier.rs:30-34](../../crates/core/src/verifier.rs#L30-L34)
+  - v1 VM: [verification.rs:35](../../crates/vm/src/verification.rs#L35), [:56-59](../../crates/vm/src/verification.rs#L56-L59)
+  - quartic modes: [experimental.rs:439-442](../../crates/core/src/experimental.rs#L439-L442)
 
 ## Critic review
 
