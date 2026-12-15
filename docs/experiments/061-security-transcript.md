@@ -14,8 +14,9 @@ Work stopped after Stage 3a for lack of context and resumed the same day from th
 | Handoff | 3f31ee2 | State, formulas and design for Stage 3b, and five open questions. The handoff text is in that commit. |
 | 3b | ff62c2a | The calculator `stark_core::security` and `stark4 security`. |
 | 3c | 5db9ff9 | Comparison with soundcalc, `p3-security` and `winter-air`. |
-| 3d | this log's next update | Parameter sweep, costs, chart, and the H1, H3 and H4 verdicts. |
-| 4 | pending | Critic, claims, README, progress log, learning notes, check questions. |
+| 3d | ce8e8ad | Parameter sweep, costs, chart, and the H1, H3 and H4 verdicts. |
+| Notes | this log's next update | [Learning notes](../learning/061-soundness.md) on the 13 topics Dragan asked for. |
+| 4 | pending | Critic, claims, README, progress log, check questions. |
 
 **Dragan's decisions on the five open questions (2026-12-15).**
 1. **DEEP-ALI** is a separate follow-up experiment. 061 changes no proof format, protocol, transcript, prover or verifier.
