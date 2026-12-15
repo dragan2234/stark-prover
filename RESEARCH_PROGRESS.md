@@ -94,3 +94,23 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 - Stage 3 added the STK6 prover, verifier, CLI, proof tests and [cost check](docs/results/060-memory.csv). Neither cost threshold fired. All four workspace test configurations, Clippy, formatting and Lean audit passed. Two extra grid cases passed locally and in release with all features.
 
 - Stage 4 independent critic review completed. Corrected the zero-factor argument, wrap estimate and LogUp comparison. A fully regenerated early-challenge proof failed standard verification. Pinned OpenVM comparison and unsent expert question are in the report. Dragan answered the §5 questions correctly in Serbian with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 060 is complete.
+
+## [061 · Security estimate and transcript audit](docs/experiments/061-security-transcript.md)
+
+- Stage 1 at `47fa159` recorded prior art, including the November 2025 proximity-gap papers, the stop criteria and the plan. Dragan approved it, asking for those papers to be cited and for H2 to come first.
+- Stage 2 at `5dafbc9` audited every mode's Fiat–Shamir transcript and found no gap. Independent replays and fault runs support it (T3).
+- Stage 3a at `0304f6d` confirmed H2 with a measured attack: every mode checks the AIR only at in-domain query points, which caps its soundness (T1). It also derived conditional lower bounds (T2).
+- Work stopped for context at the handoff `3f31ee2` and resumed the same day. Dragan decided the five open questions:
+  - DEEP-ALI is a separate experiment;
+  - the elementary bound is the headline;
+  - untested modes stay unverified;
+  - the remaining gap is an open question;
+  - pinned reference libraries may be used.
+- Stage 3b at `ff62c2a` added the calculator and `stark4 security`. Stage 3c at `5db9ff9` compared it with soundcalc, `p3-security` and `winter-air`, and explained every difference above 1 bit (T4). Stage 3d at `ce8e8ad` swept parameters and measured costs (T5, T6). Learning notes for Dragan followed at `77fc450`.
+- Stage 4: an independent critic review. The fixes:
+  - grinding now counts only in the Fiat–Shamir figure;
+  - the degree lemma states its per-scope premise, which the calculator measures from each AIR;
+  - the sweep covers blowups 32 and 64, where BabyBear⁵ reaches 128 bits within the query limit;
+  - T1, T2, T4, T5 and T6 are corrected.
+
+  The validation suite and the Lean gates passed after the fixes. The understanding check is pending: Dragan answers the three questions without AI help.

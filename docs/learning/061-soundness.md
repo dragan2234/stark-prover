@@ -116,7 +116,7 @@ When one term dominates, the two agree. With two equal terms the sum loses one b
 **Misunderstandings.**
 - **"Bits from different terms add up."** No. Errors add, so bits behave like a minimum.
 - **"The proof has 64 bits of security."** A number means nothing without its model: interactive or Fiat–Shamir, unique decoding or Johnson, proven or conjectured. 061 prints the model next to every number.
-- **"More queries always add bits."** Only until another term binds. In the Stage 3d chart, every lower bound flattens at about 107.7 bits, where the BabyBear⁴ field terms take over.
+- **"More queries always add bits."** Only until another term binds. In the Stage 3d chart the headline and the path bound flatten at about 107.7 bits, where the BabyBear⁴ field terms take over. DEEP-ALI with Johnson flattens earlier, at 84.4 bits.
 
 ---
 
@@ -164,7 +164,7 @@ A and B agree only at x = 8. They differ in 7 = N − k + 1 of the 8 positions.
 
 **In our prover.**
 - **Distance.** At b = 4, two different trace polynomials differ on at least 3/4 of D. A few random queries therefore find a mismatch quickly.
-- **Cost.** A larger blowup buys distance with prover time: Stage 3d measured 17, 33 and 67 ms at b = 4, 8 and 16 for Fibonacci with 4,096 rows.
+- **Cost.** A larger blowup buys distance with prover time: Stage 3d measured 17, 33, 67, 132 and 265 ms at b = 4, 8, 16, 32 and 64 for Fibonacci with 4,096 rows.
 
 **Misunderstandings.**
 - **"Distance is a numeric difference."** It is a count of positions (Hamming distance). The values 9 and 10 are as different as 9 and 0.
@@ -302,7 +302,7 @@ The search over all 289 lines confirms that no other line is within distance 4.
 
 **Misunderstandings.**
 - **"Interactive 100 bits means 100 bits after Fiat–Shamir."** Only for round-by-round sound protocols. Weak Fiat–Shamir bugs, where some input is not hashed, break this completely (the "Frozen Heart" attacks).
-- **"Grinding is free security."** It adds g bits to one round and costs the honest prover 2^g hashes: about 90 ms for g = 20 (Stage 3d estimate).
+- **"Grinding is free security."** It adds g bits to one round of the Fiat–Shamir figure and costs the honest prover 2^g hashes: about 90 ms for g = 20 (Stage 3d estimate). It does not change the soundness of one interactive run at all, because no acceptance probability changes.
 
 ---
 
@@ -319,8 +319,8 @@ The search over all 289 lines confirms that no other line is within distance 4.
 **Notation.** F_ch is the challenge field: F_p in v1, E in the stark4 modes. k is its degree over F_p.
 
 **In our prover.**
-- **v1 draws everything from F_p.** H3: it is capped near 18 bits at 4,096 rows and 10 bits at 2²⁰ rows.
-- **stark4 uses E.** H4: BabyBear⁴ caps any estimate at about 102 to 111 bits under unique decoding.
+- **v1 draws everything from F_p.** H3: at b = 4 its fold terms together cap it at 16.7 bits at 4,096 rows and 8.7 bits at 2²⁰ rows.
+- **stark4 uses E.** H4: BabyBear⁴ caps any estimate at about 102 to 110 bits under unique decoding.
 - **Reaching 128 bits needs k = 5.** That is a format change.
 
 **Misunderstandings.**
@@ -363,7 +363,7 @@ The search over all 289 lines confirms that no other line is within distance 4.
 
 **Intuition.** A calculator evaluates formulas exactly. If the formulas' premises do not hold for the protocol, the output is a precise-looking wrong answer.
 
-**Example.** Give soundcalc, `p3-security` and `winter-air` the parameters of our ext mode at b = 4 and q = 32. They report 21 bits (unique decoding), 30 to 32 bits (Johnson) and 63 to 64 bits (conjectured). They model DEEP-ALI protocols. T1's attack succeeds with probability 2^−21.7 against our ext mode, so their Johnson and conjectured figures are false for it. 061's derived lower bound is 8.42 bits.
+**Example.** Give soundcalc, `p3-security` and `winter-air` the parameters of our ext mode at b = 4 and q = 32. They report 21 bits (unique decoding), 30 to 32 bits (Johnson) and 63 to 64 bits (conjectured). They model DEEP-ALI protocols. T1's attack is predicted to succeed with probability 2^−21.7 against our ext mode, so their Johnson and conjectured figures are false for it. 061's derived lower bound is 8.42 bits.
 
 **What a calculator cannot establish:**
 - That the code implements the protocol the formulas describe. T1 is exactly this mismatch.

@@ -163,7 +163,7 @@ pub fn phase4() -> Result<()> {
     }
 }
 
-const SECURITY: &str = "stark4 security MODE (fib N | vm SOURCE STEPS) [--blowup B] [--queries Q] [--grinding G] [--extension K]\n  MODE is v1, ext, extmp, deep, deepmp or mem";
+const SECURITY: &str = "stark4 security MODE (fib N | vm SOURCE STEPS) [--blowup B] [--queries Q] [--final-size F] [--grinding G] [--extension K]\n  MODE is v1, ext, extmp, deep, deepmp or mem";
 
 fn vm_shape(
     protocol: stark_core::security::Protocol,
@@ -172,9 +172,10 @@ fn vm_shape(
 ) -> Result<stark_core::security::Shape> {
     use stark_core::{
         quartic::Air,
-        security::{AirKind, Protocol, Shape},
+        security::{AirKind, Protocol, Shape, degrees},
     };
-    fn shape<const W: usize>(air: &impl Air<W>) -> Result<Shape> {
+    fn shape<const W: usize, A: Air<W>>(air: &A) -> Result<Shape> {
+        let measured = degrees(air);
         match air.height() {
             0 => Err("invalid VM length".into()),
             height => Ok(Shape {
@@ -182,7 +183,8 @@ fn vm_shape(
                 height,
                 width: air.width(),
                 constraints: air.count(),
-                degree: CpuAir::MAX_DEGREE,
+                degree: measured.all,
+                boundary_degree: measured.boundary,
             }),
         }
     }
@@ -225,6 +227,7 @@ pub fn security(args: &[String]) -> Result<String> {
         match flag.as_str() {
             "--blowup" => p.blowup = value.parse()?,
             "--queries" => p.queries = value.parse()?,
+            "--final-size" => p.final_size = value.parse()?,
             "--grinding" => p.grinding = value.parse()?,
             "--extension" => p.extension = value.parse()?,
             _ => return Err(SECURITY.into()),
@@ -248,7 +251,8 @@ pub fn security(args: &[String]) -> Result<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::security;
+    use super::{Program, security, vm_shape};
+    use stark_core::security::Protocol;
 
     fn run(args: &str) -> String {
         let args: Vec<String> = args.split(' ').map(String::from).collect();
@@ -262,8 +266,13 @@ mod tests {
         assert!(out.contains("Interactive: 8.42 bits"), "{out}");
         assert!(out.contains("at most 21.71 bits"), "{out}");
         assert!(out.contains("n = 2^20: headline"), "{out}");
+        // At b = 2 the path bound's premise ρ < 1/2 fails. The headline
+        // applies, since 050 §3 needs only |S| > n, but gives almost nothing.
         let out = run("deep fib 4096 --blowup 2");
-        assert!(out.contains("No applicable proven estimate"), "{out}");
+        assert!(out.contains("050 path bound: not applicable"), "{out}");
+        assert!(out.contains("Interactive: 0.00 bits"), "{out}");
+        let out = run("ext fib 4096 --blowup 32 --final-size 32");
+        assert!(out.contains("Parameters: valid today"), "{out}");
         let out = run("ext fib 4096 --extension 5 --grinding 16");
         assert!(out.contains("hypothetical"), "{out}");
         let source = concat!(
@@ -273,6 +282,12 @@ mod tests {
         for mode in ["v1", "ext", "mem"] {
             let out = run(&format!("{mode} vm {source} 100"));
             assert!(out.contains("VM · n = 2^7"), "{out}");
+            assert!(!out.contains("No applicable proven estimate"), "{out}");
+        }
+        let program: Program = std::fs::read_to_string(source).unwrap().parse().unwrap();
+        for mode in [Protocol::Ext, Protocol::Mem] {
+            let shape = vm_shape(mode, &program, 100).unwrap();
+            assert_eq!((shape.degree, shape.boundary_degree), (2, 1));
         }
         assert!(security(&["ext".into(), "fib".into()]).is_err());
         assert!(security(&["v2".into(), "fib".into(), "16".into()]).is_err());

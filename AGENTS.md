@@ -13,8 +13,9 @@ This is an experimental STARK prover and algebraic register VM in Rust. It uses 
 - `docs/results/`: raw data.
 - `docs/phase4/`, `docs/phase5/`: protocol and soundness notes.
 - `docs/claims.md`: the claims register.
+- `docs/learning/`: learning notes for Dragan.
 - `scripts/`, `benches/`: analysis and benchmark harnesses.
-- `comparisons/`: Plonky3 and Winterfell harnesses with pinned versions, outside the workspace.
+- `comparisons/`: Plonky3, Winterfell and security-estimator harnesses with pinned versions, outside the workspace.
 - `PHASE*_PROGRESS.md`, `RESEARCH_PROGRESS.md`: progress logs.
 
 ## Checks

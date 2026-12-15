@@ -17,7 +17,7 @@
 //! | r | FRI folds: max(log₂\|D\| − log₂ final_size, 1) |
 //! | q, g | Queries and grinding bits. No implemented protocol grinds, so g = 0 |
 //! | δ_U | Unique-decoding radius (1 − ρ)/2 |
-//! | κ | (2n − 1)/\|D\|. A false AIR identity agrees with the committed composition on at most κ\|D\| points of D (061, degree lemma) |
+//! | κ | (2n − 1)/\|D\|. For a false statement, the check's right-hand side R agrees with the decoded composition G on at most κ\|D\| points of D (061, degree lemma) |
 //!
 //! # Estimates
 //!
@@ -40,23 +40,31 @@
 //!
 //! - **Interactive:** −log₂ of the sum of every error term except the hash
 //!   term. It bounds one execution of the interactive protocol with ideal
-//!   commitments.
-//! - **Fiat–Shamir:** the minimum over all terms, hash collisions included.
-//!   This is soundcalc's round-by-round convention (Canetti et al., ePrint
-//!   2019/1261). It assumes round-by-round soundness with these per-round
-//!   errors, which nobody has proven for these protocols. An adversary that
-//!   makes 2^t hash calls then succeeds with probability about 2^(t − bits).
+//!   commitments. Grinding does not enter it: proof-of-work changes no
+//!   acceptance probability.
+//! - **Fiat–Shamir:** the minimum over all terms, each with its grinding bits
+//!   added. Taking the minimum over rounds is soundcalc's round-by-round
+//!   convention (Canetti et al., ePrint 2019/1261). The 128-bit cap for
+//!   BLAKE3-256 collisions plays the role of `p3-security`'s
+//!   commitment-collision term; soundcalc has none. The figure assumes
+//!   round-by-round soundness with these per-round errors, which nobody has
+//!   proven for these protocols. An adversary that makes 2^t hash calls then
+//!   succeeds with probability about 2^(t − bits).
 
-use crate::{MODULUS, Result, StarkConfig};
+use crate::{
+    BabyBear, BabyBearExt4 as E, MODULUS, Result, StarkConfig,
+    quartic::{Air, Scope},
+};
 use std::f64::consts::LN_2;
 use std::fmt;
 
-const ELEMENTARY: &str = "061 H2 bound 1: case split at δ = (1 − κ)/3, or (1 − κ)/6 in v1, over BCIKS20 unique-decoding correlated agreement and FRI query soundness. Local derivation, critic pending";
+const ELEMENTARY: &str = "061 H2 bound 1: case split at δ = (1 − κ)/3, or (1 − κ)/6 in v1, over BCIKS20 unique-decoding correlated agreement and FRI query soundness. Local derivation, reviewed by one AI critic";
 const PATH: &str =
     "050 §2–§5, claim F9: common agreement along the query paths. Local derivation, AI review only";
 const BATCHING: &str = "BCHKS25 Cor. 1.4 at δ_U, affine batching, as soundcalc's unique-decoding error_linear applies it";
-const PROJECTION: &str = "As batching, for one of the two v1 VM projections (061 H2, v1 VM case)";
-const FOLD: &str = "BCHKS25 Cor. 1.4 per fold, as soundcalc's _get_commit_phase_error. v1 adds a union bound over its three columns";
+const PROJECTION: &str = "BCHKS25 Cor. 1.4 as for batching, applied to one of the two v1 VM projections by the 061 H2 v1 VM case. Local application";
+const FOLD: &str = "BCHKS25 Cor. 1.4 per fold, as soundcalc's _get_commit_phase_error";
+const FOLD_V1: &str = "BCHKS25 Cor. 1.4 per fold, with a union bound over v1's three coordinate-wise folded columns (061). Local application";
 const ALI: &str = "061 degree lemma, ALI step: with independent weights the bad weights form a proper subspace. Local derivation";
 const MEMORY: &str = "060 M5, product collision. Local derivation, conditional";
 const MASK: &str = "050 §3, the DEEP mask on the FRI input. Local derivation";
@@ -162,12 +170,18 @@ pub struct Shape {
     pub width: usize,
     /// Constraint count C, as the composition weights count them.
     pub constraints: usize,
-    /// The largest constraint degree d.
+    /// The largest constraint degree d, over every scope.
     pub degree: usize,
+    /// The largest degree among First, Last, Deadline and LinearStep
+    /// constraints. Their composition factors add degree n − 1 (Z_H/(X − c)
+    /// times a shift, or the shift x^(n−1)), so the 061 degree lemma needs 1
+    /// here, against 2 for Step and All.
+    pub boundary_degree: usize,
 }
 
 impl Shape {
-    /// The Fibonacci AIR: two columns, six constraints of degree 1.
+    /// The Fibonacci AIR: two columns and six linear constraints, two
+    /// LinearStep, two First and two Last.
     pub fn fibonacci(height: usize) -> Self {
         Self {
             air: AirKind::Fibonacci,
@@ -175,8 +189,83 @@ impl Shape {
             width: 2,
             constraints: 6,
             degree: 1,
+            boundary_degree: 1,
         }
     }
+}
+
+/// The largest residual degrees of an AIR, over every scope and over the
+/// boundary scopes (First, Last, Deadline and LinearStep).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Degrees {
+    pub all: usize,
+    pub boundary: usize,
+}
+
+/// Measures [`Degrees`] for a quartic AIR. Every residual is restricted to a
+/// line through two fixed pseudo-random rows, and the degree of the
+/// restriction is read from its finite differences at t = 0, …, 5. Degrees up
+/// to 4 are exact, and 5 means at least 5. The restriction of a degree-d
+/// residual has lower degree only if its top form vanishes in the line's
+/// direction, which happens with probability at most d/p (Schwartz–Zippel).
+/// A memory AIR is measured with fixed nonzero challenges bound.
+pub fn degrees<const W: usize, A: Air<W>>(air: &A) -> Degrees {
+    if A::MEMORY {
+        let alpha = E::new([3, 5, 7, 11].map(BabyBear::new));
+        let gamma = E::new([13, 17, 19, 23].map(BabyBear::new));
+        if let Ok(bound) = air.bind_memory(alpha, gamma) {
+            return measure(&bound);
+        }
+    }
+    measure(air)
+}
+
+fn measure<const W: usize>(air: &impl Air<W>) -> Degrees {
+    const POINTS: u32 = 6;
+    let width = air.width();
+    let mut state = 0x9e37_79b9_7f4a_7c15u64;
+    let mut next = || {
+        state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        BabyBear::new(((z ^ (z >> 31)) % u64::from(MODULUS)) as u32)
+    };
+    let start: Vec<BabyBear> = (0..2 * width).map(|_| next()).collect();
+    let direction: Vec<BabyBear> = (0..2 * width).map(|_| next()).collect();
+    let mut samples: Vec<Vec<(Scope, BabyBear)>> = vec![];
+    for t in 0..POINTS {
+        let t = BabyBear::new(t);
+        let point: Vec<BabyBear> = start
+            .iter()
+            .zip(&direction)
+            .map(|(&a, &d)| a + t * d)
+            .collect();
+        let mut residuals = vec![];
+        air.residuals(&point[..width], &point[width..], |scope, v| {
+            residuals.push((scope, v))
+        });
+        samples.push(residuals);
+    }
+    let mut result = Degrees {
+        all: 0,
+        boundary: 0,
+    };
+    for i in 0..samples[0].len() {
+        let mut differences: Vec<BabyBear> = samples.iter().map(|s| s[i].1).collect();
+        let mut degree = 0;
+        for k in 1..POINTS as usize {
+            differences = differences.windows(2).map(|w| w[1] - w[0]).collect();
+            if differences.iter().any(|&v| v != BabyBear::ZERO) {
+                degree = k;
+            }
+        }
+        result.all = result.all.max(degree);
+        if !matches!(samples[0][i].0, Scope::Step | Scope::All) {
+            result.boundary = result.boundary.max(degree);
+        }
+    }
+    result
 }
 
 /// Protocol parameters. [`Parameters::implemented`] gives today's values.
@@ -238,8 +327,13 @@ pub struct Term {
     /// The paper and theorem, or the repository document, behind the formula.
     pub source: &'static str,
     pub basis: Basis,
-    /// log₂ ε. It is at most 0 whenever the bound is non-trivial.
+    /// log₂ ε for one interactive run. It is at most 0 whenever the bound is
+    /// non-trivial.
     pub log2_error: f64,
+    /// Proof-of-work bits that a Fiat–Shamir attacker pays for each retry of
+    /// this round. They count only in the Fiat–Shamir figure: grinding changes
+    /// no acceptance probability of one interactive run.
+    pub grinding: f64,
     /// Counted only in the Fiat–Shamir figure.
     pub fiat_shamir_only: bool,
 }
@@ -258,6 +352,7 @@ impl Term {
             source,
             basis,
             log2_error,
+            grinding: 0.0,
             fiat_shamir_only: false,
         }
     }
@@ -269,8 +364,14 @@ impl Term {
         }
     }
 
+    /// Bits for one interactive run, without grinding.
     pub fn bits(&self) -> f64 {
         -self.log2_error
+    }
+
+    /// Bits in the Fiat–Shamir figure: [`Term::bits`] plus the grinding.
+    pub fn fiat_shamir_bits(&self) -> f64 {
+        self.bits() + self.grinding
     }
 }
 
@@ -283,6 +384,7 @@ pub struct Analysis {
 impl Analysis {
     /// −log₂ Σ ε over the interactive terms, or 0 if the sum exceeds 1. This
     /// bounds one execution of the interactive protocol with ideal commitments.
+    /// Grinding does not enter it.
     pub fn interactive_bits(&self) -> f64 {
         let sum = log2_sum(
             self.terms
@@ -293,12 +395,15 @@ impl Analysis {
         (-sum).max(0.0)
     }
 
-    /// The smallest term in bits, hash included: soundcalc's round-by-round
-    /// convention. It assumes round-by-round soundness, which is not proven here.
+    /// The smallest term in bits, each with its grinding added and the hash
+    /// cap included. The minimum over rounds is soundcalc's round-by-round
+    /// convention, and the hash cap plays the role of `p3-security`'s
+    /// commitment-collision term. It assumes round-by-round soundness, which
+    /// is not proven here.
     pub fn fiat_shamir_bits(&self) -> f64 {
         self.terms
             .iter()
-            .map(Term::bits)
+            .map(Term::fiat_shamir_bits)
             .fold(f64::INFINITY, f64::min)
             .max(0.0)
     }
@@ -335,10 +440,13 @@ impl Estimate {
 }
 
 /// How the T1 attack's ceiling is supported for this mode and AIR.
+///
+/// The attack ran only at b = 4, with n = 16 and 32 for Fibonacci and n = 64
+/// for the VM (`tests/query_point_attack.rs`). Elsewhere the ceiling is the
+/// rate its construction predicts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Evidence {
-    /// The attack ran against this mode's verifier on this AIR
-    /// (`tests/query_point_attack.rs`).
+    /// The attack ran against this mode's verifier on this AIR.
     Measured,
     /// Not run. The mode runs the same IOP as a measured mode.
     SameIop,
@@ -349,8 +457,10 @@ pub enum Evidence {
 impl Evidence {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Measured => "measured on this mode",
-            Self::SameIop => "not run; same IOP as a measured mode",
+            Self::Measured => {
+                "predicted rate; the attack was measured on this mode at b = 4 and n ≤ 64"
+            }
+            Self::SameIop => "predicted rate; not run, same IOP as a measured mode",
             Self::Unverified => "not run on this mode: unverified",
         }
     }
@@ -361,8 +471,11 @@ impl Evidence {
 pub struct Ceiling {
     /// The probability that one query accepts the attack's false statement.
     pub per_query: f64,
-    /// q·log₂(1/per_query) + g. No analysis can give more bits.
+    /// q·log₂(1/per_query): the attack wins one interactive run with
+    /// probability 2^−bits, so no analysis can give more interactive bits.
     pub bits: f64,
+    /// bits + g: the most any Fiat–Shamir figure can give.
+    pub fiat_shamir_bits: f64,
     pub evidence: Evidence,
 }
 
@@ -498,17 +611,25 @@ fn deep_ali(regime: Regime, shape: Shape, parameters: Parameters, folds: usize) 
     match soundcalc_terms(regime, shape, parameters, folds) {
         Err(why) => Estimate::NotApplicable(why),
         Ok(terms) => {
+            let grinding = f64::from(parameters.grinding);
             let mut terms: Vec<Term> = terms
                 .into_iter()
                 .map(|(name, error)| {
                     let (formula, source) = match name.as_str() {
                         "batching" => ("error_linear(ρ, n)", SC_BATCHING),
-                        "query phase" => ("(1 − θ)^q · 2^−g", SC_QUERY),
+                        "query phase" => ("(1 − θ)^q; 2^−g in Fiat–Shamir", SC_QUERY),
                         "ALI" => ("L·C/|F_ch|", SC_ALI),
                         "DEEP" => ("L·(d(n + 1) + n − 1)/(|F_ch| − n − |D|)", SC_DEEP),
                         _ => ("error_linear(ρ, n/2^i)", SC_FOLD),
                     };
-                    Term::new(name, formula, source, Basis::Published, error.log2())
+                    let mut term = Term::new(name, formula, source, Basis::Published, error.log2());
+                    if term.name == "query phase" {
+                        // soundcalc folds 2^−g into this term. One interactive
+                        // run does not see it, so it moves to `grinding`.
+                        term.log2_error += grinding;
+                        term.grinding = grinding;
+                    }
+                    term
                 })
                 .collect();
             terms.push(Term::hash());
@@ -532,8 +653,10 @@ fn implemented(
     query: Query,
 ) -> Estimate {
     use Estimate::NotApplicable;
-    if shape.degree > 2 {
-        return NotApplicable("the 061 degree lemma needs constraints of degree at most 2");
+    if shape.degree > 2 || shape.boundary_degree > 1 {
+        return NotApplicable(
+            "the 061 degree lemma needs Step and All constraints of degree at most 2, and First, Last, Deadline and LinearStep constraints of degree at most 1",
+        );
     }
     let n = shape.height as f64;
     let size = (shape.height * p.blowup) as f64;
@@ -551,13 +674,12 @@ fn implemented(
             if v1 && shape.air == AirKind::Vm && 2.0 * delta > unique {
                 return NotApplicable("the 061 v1 VM case needs 2δ ≤ (1 − ρ)/2");
             }
-            if protocol.deep() && delta > 0.5 - rho {
-                return NotApplicable("deep: 050 §3 needs δ ≤ 1/2 − ρ, which fails at this blowup");
-            }
+            // In deep, 050 §3 needs only a common set larger than n. Here
+            // |S| ≥ (1 − δ)|D| > n, because δ ≤ (1 − ρ)/2 < 1 − ρ.
             let formula = if v1 {
-                "q·log₂((5+κ)/6) − g"
+                "q·log₂((5+κ)/6)"
             } else {
-                "q·log₂((2+κ)/3) − g"
+                "q·log₂((2+κ)/3)"
             };
             ((-delta).ln_1p() / LN_2, formula, ELEMENTARY)
         }
@@ -568,11 +690,18 @@ fn implemented(
             if rho >= 0.5 {
                 return NotApplicable("the 050 path bound needs ρ < 1/2");
             }
-            ((0.5 + rho).log2(), "q·log₂(1/2 + ρ) − g", PATH)
+            ((0.5 + rho).log2(), "q·log₂(1/2 + ρ)", PATH)
         }
     };
-    let queries = p.queries as f64 * per_query - f64::from(p.grinding);
-    let mut terms = vec![Term::new("query", formula, source, Basis::Derived, queries)];
+    let mut query = Term::new(
+        "query",
+        formula,
+        source,
+        Basis::Derived,
+        p.queries as f64 * per_query,
+    );
+    query.grinding = f64::from(p.grinding);
+    let mut terms = vec![query];
     let close = |size: f64| (unique * size + 1.0).log2() - field;
     match (protocol, shape.air) {
         (Protocol::V1, AirKind::Fibonacci) => {}
@@ -580,7 +709,7 @@ fn implemented(
             "projection",
             "(δ_U·|D| + 1)/|F_ch|",
             PROJECTION,
-            Basis::Published,
+            Basis::Derived,
             close(size),
         )),
         _ => terms.push(Term::new(
@@ -591,18 +720,23 @@ fn implemented(
             close(size),
         )),
     }
-    let (columns, formula) = if v1 {
-        (3f64.log2(), "3·(δ_U·|D|/2^i + 1)/|F_ch|")
+    let (columns, formula, source, basis) = if v1 {
+        (
+            3f64.log2(),
+            "3·(δ_U·|D|/2^i + 1)/|F_ch|",
+            FOLD_V1,
+            Basis::Derived,
+        )
     } else {
-        (0.0, "(δ_U·|D|/2^i + 1)/|F_ch|")
+        (0.0, "(δ_U·|D|/2^i + 1)/|F_ch|", FOLD, Basis::Published)
     };
     for i in 1..=folds {
         let error = columns + close(size / 2f64.powi(i as i32));
         terms.push(Term::new(
             format!("fold {i}"),
             formula,
-            FOLD,
-            Basis::Published,
+            source,
+            basis,
             error,
         ));
     }
@@ -650,9 +784,11 @@ fn ceiling(protocol: Protocol, shape: Shape, p: Parameters) -> Option<Ceiling> {
         (Extmp | Deepmp, AirKind::Fibonacci) | (Extmp, AirKind::Vm) => Evidence::SameIop,
         _ => Evidence::Unverified,
     };
+    let bits = -(p.queries as f64) * per_query.log2();
     Some(Ceiling {
         per_query,
-        bits: -(p.queries as f64) * per_query.log2() + f64::from(p.grinding),
+        bits,
+        fiat_shamir_bits: bits + f64::from(p.grinding),
         evidence,
     })
 }
@@ -820,9 +956,14 @@ impl fmt::Display for Report {
                         t.source
                     )?;
                 }
+                let grinding = if p.grinding > 0 {
+                    format!(", with {} grinding bits on the query term", p.grinding)
+                } else {
+                    String::new()
+                };
                 writeln!(
                     f,
-                    "  Interactive: {:.2} bits. Fiat–Shamir, round-by-round convention (not proven here): {:.2} bits.",
+                    "  Interactive: {:.2} bits. Fiat–Shamir, round-by-round convention{grinding} (not proven here): {:.2} bits.",
                     a.interactive_bits(),
                     a.fiat_shamir_bits()
                 )?;
@@ -842,6 +983,14 @@ impl fmt::Display for Report {
             }
         }
         match self.ceiling {
+            Some(c) if p.grinding > 0 => writeln!(
+                f,
+                "T1 attack ceiling: at most {:.2} bits interactive and {:.2} Fiat–Shamir ({:.4} accepted per query; {}).",
+                c.bits,
+                c.fiat_shamir_bits,
+                c.per_query,
+                c.evidence.label()
+            )?,
             Some(c) => writeln!(
                 f,
                 "T1 attack ceiling: at most {:.2} bits ({:.4} accepted per query; {}).",
@@ -931,6 +1080,7 @@ mod tests {
             width: 47,
             constraints: 85,
             degree: 2,
+            boundary_degree: 1,
         };
         for (n, quartic, base) in [(1 << 12, 111.04, 18.32), (1 << 20, 103.04, 10.32)] {
             let ext = report(Protocol::Ext, vm(n), 4);
@@ -961,6 +1111,7 @@ mod tests {
                 width: num(6),
                 constraints: num(7),
                 degree: num(8),
+                boundary_degree: 1,
             };
             let p = Parameters {
                 blowup: b,
@@ -1009,9 +1160,12 @@ mod tests {
     #[test]
     fn premises_are_checked() {
         let fib = Shape::fibonacci(1 << 12);
+        // At b = 2 the path bound needs ρ < 1/2 and fails. The headline
+        // applies in deep too: 050 §3 needs only |S| > n (critic finding 14).
         let deep = report(Protocol::Deep, fib, 2);
-        assert!(matches!(deep.elementary, Estimate::NotApplicable(_)));
         assert!(matches!(deep.path, Estimate::NotApplicable(_)));
+        let tiny = deep.elementary.analysis().unwrap().interactive_bits();
+        assert!(tiny < 0.01, "{tiny}");
         assert!(
             report(Protocol::Ext, fib, 2)
                 .elementary
@@ -1031,6 +1185,20 @@ mod tests {
                 .analysis()
                 .is_none()
         );
+        // A quadratic boundary constraint pushes Z_H·R to degree 3n − 2.
+        let boundary = Shape {
+            degree: 2,
+            boundary_degree: 2,
+            ..vm
+        };
+        for estimate in [
+            &report(Protocol::Ext, boundary, 4).elementary,
+            &report(Protocol::Ext, boundary, 4).path,
+        ] {
+            assert!(
+                matches!(estimate, Estimate::NotApplicable(why) if why.contains("degree lemma"))
+            );
+        }
         let p = Parameters::implemented(Protocol::Mem);
         assert!(analyze(Protocol::Mem, fib, p).is_err());
         assert!(analyze(Protocol::Ext, Shape::fibonacci(3), p).is_err());
@@ -1077,6 +1245,73 @@ mod tests {
         assert_eq!(evidence(Protocol::Ext), Evidence::Measured);
         assert_eq!(evidence(Protocol::V1), Evidence::Unverified);
         assert_eq!(evidence(Protocol::Mem), Evidence::Unverified);
+    }
+
+    /// Proof-of-work changes no acceptance probability of one interactive run,
+    /// so grinding enters only the Fiat–Shamir figures (critic finding 2).
+    #[test]
+    fn grinding_counts_only_in_fiat_shamir() {
+        let fib = Shape::fibonacci(1 << 12);
+        let base = Parameters {
+            blowup: 16,
+            queries: 160,
+            ..Parameters::implemented(Protocol::Ext)
+        };
+        let plain = analyze(Protocol::Ext, fib, base).unwrap();
+        let ground = analyze(
+            Protocol::Ext,
+            fib,
+            Parameters {
+                grinding: 20,
+                ..base
+            },
+        )
+        .unwrap();
+        let estimates = |r: &Report| {
+            [&r.elementary, &r.path, &r.deep_ali[0], &r.deep_ali[1]]
+                .map(|e| e.analysis().unwrap().clone())
+        };
+        for (a, b) in estimates(&plain).iter().zip(estimates(&ground).iter()) {
+            near(b.interactive_bits(), a.interactive_bits(), 1e-9);
+            assert!(b.fiat_shamir_bits() >= a.fiat_shamir_bits());
+        }
+        // The headline's query term binds before and after: 79.6 and 99.6 bits.
+        let headline = |r: &Report| r.elementary.analysis().unwrap().fiat_shamir_bits();
+        near(headline(&ground), headline(&plain) + 20.0, 1e-9);
+        let (c, d) = (plain.ceiling.unwrap(), ground.ceiling.unwrap());
+        near(d.bits, c.bits, 1e-9);
+        near(d.fiat_shamir_bits, c.bits + 20.0, 1e-9);
+        let query = |r: &Report| {
+            r.elementary
+                .analysis()
+                .unwrap()
+                .term("query")
+                .unwrap()
+                .clone()
+        };
+        near(
+            query(&ground).fiat_shamir_bits(),
+            query(&plain).bits() + 20.0,
+            1e-9,
+        );
+    }
+
+    /// The Fibonacci AIR's residuals: six linear constraints, all in boundary
+    /// scopes (two LinearStep, two First, two Last).
+    #[test]
+    fn measures_residual_degrees() {
+        let air = crate::FibonacciTrace::generate(BabyBear::ONE, BabyBear::ONE, 16)
+            .unwrap()
+            .public_inputs();
+        assert_eq!(
+            degrees(&air),
+            Degrees {
+                all: 1,
+                boundary: 1
+            }
+        );
+        let fib = Shape::fibonacci(16);
+        assert_eq!((fib.degree, fib.boundary_degree), (1, 1));
     }
 
     #[test]

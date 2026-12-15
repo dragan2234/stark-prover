@@ -7,7 +7,10 @@
 //!
 //! `parameters` is analytical. For each estimate, mode, AIR, height, blowup,
 //! grinding and challenge field it finds the fewest queries (up to 1024) that
-//! reach 100 and 128 bits, counting interactive bits (the sum of all terms).
+//! reach 100 and 128 bits. It counts interactive bits (the sum of all terms)
+//! and the Fiat–Shamir figure (the minimum over terms, grinding added).
+//! Grinding changes only the second, so rows with g > 0 give only that one.
+//! Blowups above 16 raise final_size to the blowup, as StarkConfig requires.
 //!
 //! `costs` proves one statement per implementable setting (stark4 ext,
 //! BabyBear⁴, no grinding, q ≤ 256) at n = 2¹², verifies it, and records the
@@ -17,13 +20,34 @@ use stark_prover::{
     BabyBear as F, FibonacciTrace, StarkConfig,
     experimental::{self as ex, Mode},
     quartic::Air,
-    security::{AirKind, Estimate, Parameters, Protocol, Report, Shape, analyze},
+    security::{AirKind, Degrees, Estimate, Parameters, Protocol, Report, Shape, analyze, degrees},
     vm::*,
 };
 use std::time::Instant;
 
 const TARGETS: [f64; 2] = [100.0, 128.0];
 const MAX_QUERIES: usize = 1024;
+const BLOWUPS: [usize; 5] = [4, 8, 16, 32, 64];
+
+/// StarkConfig needs blowup ≤ final_size, so blowups above 16 raise it.
+fn final_size(blowup: usize) -> usize {
+    blowup.max(StarkConfig::default().final_size)
+}
+
+#[derive(Clone, Copy)]
+enum Notion {
+    Interactive,
+    FiatShamir,
+}
+
+impl Notion {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Interactive => "interactive",
+            Self::FiatShamir => "fiat-shamir",
+        }
+    }
+}
 
 fn program() -> Program {
     "loop: ADD R3, R0, R1\nMOV R0, R1\nMOV R1, R3\nSUB R2, R2, 1\nJNZ R2, loop\nHALT"
@@ -56,20 +80,21 @@ fn shape(protocol: Protocol, air: AirKind, program: &Program, n: usize) -> Shape
         final_registers: [F::ZERO; 8],
         limit: (n - 1) as u32,
     };
-    let (width, constraints) = match (air, protocol) {
+    let (width, constraints, measured): (usize, usize, Degrees) = match (air, protocol) {
         (AirKind::Fibonacci, _) => return Shape::fibonacci(n),
         (AirKind::Vm, Protocol::Mem) => {
             let m = MemoryAir::new(cpu);
-            (m.width(), m.count())
+            (m.width(), m.count(), degrees(&m))
         }
-        (AirKind::Vm, _) => (cpu.width(), cpu.count()),
+        (AirKind::Vm, _) => (cpu.width(), cpu.count(), degrees(&cpu)),
     };
     Shape {
         air,
         height: n,
         width,
         constraints,
-        degree: CpuAir::MAX_DEGREE,
+        degree: measured.all,
+        boundary_degree: measured.boundary,
     }
 }
 
@@ -82,17 +107,21 @@ const ESTIMATES: [&str; 5] = [
 ];
 
 /// Bits for one estimate, or the premise that rules it out.
-fn bits(report: &Report, estimate: usize) -> Result<f64, &'static str> {
-    let of = |e: &Estimate| match e {
-        Estimate::Applicable(a) => Ok(a.interactive_bits()),
-        Estimate::NotApplicable(why) => Err(*why),
+fn bits(report: &Report, estimate: usize, notion: Notion) -> Result<f64, &'static str> {
+    let of = |e: &Estimate| match (e, notion) {
+        (Estimate::Applicable(a), Notion::Interactive) => Ok(a.interactive_bits()),
+        (Estimate::Applicable(a), Notion::FiatShamir) => Ok(a.fiat_shamir_bits()),
+        (Estimate::NotApplicable(why), _) => Err(*why),
     };
     match estimate {
         0 => of(&report.elementary),
         1 => of(&report.path),
         2 => report
             .ceiling
-            .map(|c| c.bits)
+            .map(|c| match notion {
+                Notion::Interactive => c.bits,
+                Notion::FiatShamir => c.fiat_shamir_bits,
+            })
             .ok_or("the attack needs n ≥ 4"),
         3 => of(&report.deep_ali[0]),
         _ => of(&report.deep_ali[1]),
@@ -107,11 +136,13 @@ fn fewest(
     p: Parameters,
     estimate: usize,
     target: f64,
+    notion: Notion,
 ) -> Result<(Option<usize>, f64), &'static str> {
     let at = |queries| {
         bits(
             &analyze(protocol, shape, Parameters { queries, ..p }).unwrap(),
             estimate,
+            notion,
         )
     };
     let cap = at(MAX_QUERIES)?;
@@ -157,7 +188,9 @@ fn today(estimate: usize, protocol: Protocol, p: Parameters, queries: Option<usi
 }
 
 fn parameters() {
-    println!("estimate,mode,air,n,blowup,grinding,extension,target,queries,bits,valid_today");
+    println!(
+        "estimate,mode,air,n,blowup,final_size,grinding,extension,target,notion,queries,bits,valid_today"
+    );
     let program = program();
     let cases = [
         (Protocol::V1, AirKind::Fibonacci, 1),
@@ -172,31 +205,41 @@ fn parameters() {
         (Protocol::Mem, AirKind::Vm, 5),
     ];
     for (protocol, air, extension) in cases {
-        for blowup in [4, 8, 16] {
+        for blowup in BLOWUPS {
             let implemented = Parameters::implemented(protocol);
             for n in [1 << 12, implemented.max_domain / blowup] {
                 let shape = shape(protocol, air, &program, n);
                 for grinding in [0, 16, 20] {
                     let p = Parameters {
                         blowup,
+                        final_size: final_size(blowup),
                         grinding,
                         extension,
                         ..implemented
                     };
+                    let notions: &[Notion] = if grinding == 0 {
+                        &[Notion::Interactive, Notion::FiatShamir]
+                    } else {
+                        &[Notion::FiatShamir]
+                    };
                     for (estimate, name) in ESTIMATES.iter().enumerate() {
                         for target in TARGETS {
-                            let row = format!(
-                                "{name},{},{},{n},{blowup},{grinding},{extension},{target}",
-                                protocol.name(),
-                                air.name()
-                            );
-                            match fewest(protocol, shape, p, estimate, target) {
-                                Ok((queries, bits)) => println!(
-                                    "{row},{},{bits:.2},{}",
-                                    queries.map_or("unreachable".into(), |q| q.to_string()),
-                                    today(estimate, protocol, p, queries)
-                                ),
-                                Err(why) => println!("{row},,,not applicable: {why}"),
+                            for &notion in notions {
+                                let row = format!(
+                                    "{name},{},{},{n},{blowup},{},{grinding},{extension},{target},{}",
+                                    protocol.name(),
+                                    air.name(),
+                                    p.final_size,
+                                    notion.name()
+                                );
+                                match fewest(protocol, shape, p, estimate, target, notion) {
+                                    Ok((queries, bits)) => println!(
+                                        "{row},{},{bits:.2},{}",
+                                        queries.map_or("unreachable".into(), |q| q.to_string()),
+                                        today(estimate, protocol, p, queries)
+                                    ),
+                                    Err(why) => println!("{row},,,not applicable: {why}"),
+                                }
                             }
                         }
                     }
@@ -215,7 +258,7 @@ fn prove<const W: usize>(air: &impl Air<W>, c: StarkConfig) -> (usize, f64) {
 }
 
 fn costs() {
-    println!("air,mode,n,blowup,queries,proof_bytes,prove_ms,kind");
+    println!("air,mode,n,blowup,final_size,queries,proof_bytes,prove_ms,kind");
     let n = 1 << 12;
     let fib = FibonacciTrace::generate(F::ONE, F::ONE, n)
         .unwrap()
@@ -226,16 +269,25 @@ fn costs() {
     prove(&fib, StarkConfig::default());
     prove(&vm, StarkConfig::default());
     let kind = "measured: one run, release, no Metal";
-    for blowup in [4, 8, 16] {
+    for blowup in BLOWUPS {
+        let final_size = final_size(blowup);
         let mut queries = vec![32, 256];
         for air in [AirKind::Fibonacci, AirKind::Vm] {
             let shape = shape(Protocol::Ext, air, &program, n);
             let p = Parameters {
                 blowup,
+                final_size,
                 ..Parameters::implemented(Protocol::Ext)
             };
             for estimate in [0, 1] {
-                if let Ok((Some(q), _)) = fewest(Protocol::Ext, shape, p, estimate, 100.0) {
+                if let Ok((Some(q), _)) = fewest(
+                    Protocol::Ext,
+                    shape,
+                    p,
+                    estimate,
+                    100.0,
+                    Notion::Interactive,
+                ) {
                     queries.push(q);
                 }
             }
@@ -247,12 +299,13 @@ fn costs() {
             let c = StarkConfig {
                 blowup,
                 queries: q,
+                final_size,
                 ..StarkConfig::default()
             };
             let (bytes, ms) = prove(&fib, c);
-            println!("Fibonacci,ext,{n},{blowup},{q},{bytes},{ms:.1},{kind}");
+            println!("Fibonacci,ext,{n},{blowup},{final_size},{q},{bytes},{ms:.1},{kind}");
             let (bytes, ms) = prove(&vm, c);
-            println!("VM,ext,{n},{blowup},{q},{bytes},{ms:.1},{kind}");
+            println!("VM,ext,{n},{blowup},{final_size},{q},{bytes},{ms:.1},{kind}");
         }
     }
     let input = [7u8; 40];
@@ -270,7 +323,7 @@ fn costs() {
     for g in [16, 20] {
         let ms = per_hash * 2f64.powi(g) * 1e3;
         println!(
-            "grinding,{g} bits,,,,,{ms:.1},estimate: 2^g BLAKE3 calls at the measured rate of {:.0} ns each",
+            "grinding,{g} bits,,,,,,{ms:.1},estimate: 2^g BLAKE3 calls at the measured rate of {:.0} ns each",
             per_hash * 1e9
         );
     }
@@ -288,7 +341,10 @@ fn series() {
     for (estimate, name) in ESTIMATES.iter().enumerate() {
         for queries in 1..=256 {
             let report = analyze(Protocol::Ext, shape, Parameters { queries, ..p }).unwrap();
-            println!("{name},{queries},{:.3}", bits(&report, estimate).unwrap());
+            println!(
+                "{name},{queries},{:.3}",
+                bits(&report, estimate, Notion::Interactive).unwrap()
+            );
         }
     }
 }

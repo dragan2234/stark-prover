@@ -1,25 +1,41 @@
-air,mode,n,blowup,queries,proof_bytes,prove_ms,kind
-Fibonacci,ext,4096,4,32,249000,17.2,measured: one run, release, no Metal
-VM,ext,4096,4,32,264743,68.0,measured: one run, release, no Metal
-Fibonacci,ext,4096,4,241,1872512,17.1,measured: one run, release, no Metal
-VM,ext,4096,4,241,1991083,70.6,measured: one run, release, no Metal
-Fibonacci,ext,4096,4,256,1989032,17.4,measured: one run, release, no Metal
-VM,ext,4096,4,256,2114983,70.3,measured: one run, release, no Metal
-Fibonacci,ext,4096,8,32,283816,32.9,measured: one run, release, no Metal
-VM,ext,4096,8,32,299559,138.0,measured: one run, release, no Metal
-Fibonacci,ext,4096,8,148,1311112,33.5,measured: one run, release, no Metal
-VM,ext,4096,8,148,1383927,138.8,measured: one run, release, no Metal
-Fibonacci,ext,4096,8,241,2134720,33.4,measured: one run, release, no Metal
-VM,ext,4096,8,241,2253291,124.3,measured: one run, release, no Metal
-Fibonacci,ext,4096,8,256,2267560,34.4,measured: one run, release, no Metal
-VM,ext,4096,8,256,2393511,135.7,measured: one run, release, no Metal
-Fibonacci,ext,4096,16,32,320696,67.5,measured: one run, release, no Metal
-VM,ext,4096,16,32,336439,275.6,measured: one run, release, no Metal
-Fibonacci,ext,4096,16,121,1211408,66.6,measured: one run, release, no Metal
-VM,ext,4096,16,121,1270939,279.3,measured: one run, release, no Metal
-Fibonacci,ext,4096,16,202,2022056,67.9,measured: one run, release, no Metal
-VM,ext,4096,16,202,2121439,269.8,measured: one run, release, no Metal
-Fibonacci,ext,4096,16,256,2562488,67.5,measured: one run, release, no Metal
-VM,ext,4096,16,256,2688439,277.7,measured: one run, release, no Metal
-grinding,16 bits,,,,,5.6,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each
-grinding,20 bits,,,,,89.5,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each
+air,mode,n,blowup,final_size,queries,proof_bytes,prove_ms,kind
+Fibonacci,ext,4096,4,16,32,249000,16.7,measured: one run, release, no Metal
+VM,ext,4096,4,16,32,264743,66.6,measured: one run, release, no Metal
+Fibonacci,ext,4096,4,16,241,1872512,17.1,measured: one run, release, no Metal
+VM,ext,4096,4,16,241,1991083,67.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,4,16,256,1989032,16.8,measured: one run, release, no Metal
+VM,ext,4096,4,16,256,2114983,69.8,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,16,32,283816,33.2,measured: one run, release, no Metal
+VM,ext,4096,8,16,32,299559,138.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,16,148,1311112,33.9,measured: one run, release, no Metal
+VM,ext,4096,8,16,148,1383927,139.1,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,16,241,2134720,34.1,measured: one run, release, no Metal
+VM,ext,4096,8,16,241,2253291,136.1,measured: one run, release, no Metal
+Fibonacci,ext,4096,8,16,256,2267560,33.9,measured: one run, release, no Metal
+VM,ext,4096,8,16,256,2393511,134.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,16,32,320696,66.9,measured: one run, release, no Metal
+VM,ext,4096,16,16,32,336439,276.3,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,16,121,1211408,66.8,measured: one run, release, no Metal
+VM,ext,4096,16,16,121,1270939,275.2,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,16,202,2022056,67.3,measured: one run, release, no Metal
+VM,ext,4096,16,16,202,2121439,279.2,measured: one run, release, no Metal
+Fibonacci,ext,4096,16,16,256,2562488,66.8,measured: one run, release, no Metal
+VM,ext,4096,16,16,256,2688439,274.8,measured: one run, release, no Metal
+Fibonacci,ext,4096,32,32,32,348344,136.1,measured: one run, release, no Metal
+VM,ext,4096,32,32,32,364087,560.6,measured: one run, release, no Metal
+Fibonacci,ext,4096,32,32,110,1196360,136.1,measured: one run, release, no Metal
+VM,ext,4096,32,32,110,1250479,557.6,measured: one run, release, no Metal
+Fibonacci,ext,4096,32,32,186,2022632,132.2,measured: one run, release, no Metal
+VM,ext,4096,32,32,186,2114143,551.0,measured: one run, release, no Metal
+Fibonacci,ext,4096,32,32,256,2783672,132.3,measured: one run, release, no Metal
+VM,ext,4096,32,32,256,2909623,554.2,measured: one run, release, no Metal
+Fibonacci,ext,4096,64,64,32,375992,268.6,measured: one run, release, no Metal
+VM,ext,4096,64,64,32,391735,1164.1,measured: one run, release, no Metal
+Fibonacci,ext,4096,64,64,105,1232720,269.3,measured: one run, release, no Metal
+VM,ext,4096,64,64,105,1284379,1130.4,measured: one run, release, no Metal
+Fibonacci,ext,4096,64,64,178,2089448,264.7,measured: one run, release, no Metal
+VM,ext,4096,64,64,178,2177023,1147.7,measured: one run, release, no Metal
+Fibonacci,ext,4096,64,64,256,3004856,265.0,measured: one run, release, no Metal
+VM,ext,4096,64,64,256,3130807,1097.5,measured: one run, release, no Metal
+grinding,16 bits,,,,,,5.6,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each
+grinding,20 bits,,,,,,89.5,estimate: 2^g BLAKE3 calls at the measured rate of 85 ns each
