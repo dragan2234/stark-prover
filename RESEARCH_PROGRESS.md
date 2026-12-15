@@ -92,3 +92,5 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 - Stage 2 implemented execution and grid constraints. VM unit, VM integration and Phase 4 tests passed. Legacy fixtures matched. Next integrate both commitments and measure the 3× stop before review.
 
 - Stage 3 added the STK6 prover, verifier, CLI, proof tests and [cost check](docs/results/060-memory.csv). Neither cost threshold fired. All four workspace test configurations, Clippy, formatting and Lean audit passed. Two extra grid cases passed locally and in release with all features. Next run the separate critic review and record the understanding check.
+
+- Stage 4 independent critic review completed. Corrected the zero-factor argument, wrap estimate and LogUp comparison. A fully regenerated early-challenge proof failed standard verification. Pinned OpenVM comparison and unsent expert question are in the report. Awaiting Dragan’s understanding check under §5 before marking 060 done. No publication.

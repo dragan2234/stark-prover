@@ -51,6 +51,8 @@ target/release/stark4 prove extmp target/fib4.bin fib 8 1 1 21 34
 target/release/stark4 verify extmp target/fib4.bin fib 8 1 1 21 34
 ```
 
+The VM-only [`mem` mode](docs/experiments/060-vm-memory.md#results) supports 256 zero-initialized cells, independent Merkle paths and a separate memory product commitment. It has no DEEP step. Use `vm run` for execution and `stark4 prove mem` or `stark4 verify mem` for proofs.
+
 See [VM and Fibonacci commands](docs/phase4/reproduction.md), [soundness assumptions](docs/phase4/soundness-analysis.md) and [performance tables](docs/phase-4-performance-summary.md).
 
 ### Phase 4 measurements
@@ -206,8 +208,12 @@ The [machine](docs/vm/architecture.md) has eight BabyBear registers and up to 25
 | JZ | `JZ R2, done` | Jump if zero |
 | JNZ | `JNZ R2, loop` | Jump if nonzero |
 | HALT | `HALT` | Stop and freeze the state |
+| LOAD | `LOAD R0, [R1]` | Read a cell into a register |
+| STORE | `STORE [255], R0` | Write a register to a cell |
 
-For a program of length P, each [trace](crates/vm/src/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
+Addresses are registers or integers from 0 to 255. STORE accepts only a register as its value. The legacy trace and proof modes reject programs containing either memory instruction.
+
+For a program of length P, each legacy [trace](crates/vm/src/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
 
 The [STARK backend](docs/vm/proving.md) interpolates columns by inverse FFT and evaluates them on a disjoint coset. Dividing residuals by [vanishing polynomials](docs/vm/polynomial-air.md) bounds quotient degrees by n − 1 for n rows. BLAKE3 commitments and a Fiat–Shamir transcript bind the program, register endpoints, length and configuration. FRI tests two random trace projections and the weighted composition. The [verifier](docs/vm/verification.md) authenticates samples and recomputes the local constraints.
 
@@ -450,7 +456,7 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 
 ## Current limitations
 
-This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
+This custom field-native ISA has no RISC-V compatibility. Only experimental `mem` proofs support the bounded 256-cell memory. One-hot binding adds O(P) width. The historical VM comparison covers one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
 The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 

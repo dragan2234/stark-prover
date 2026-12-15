@@ -1,6 +1,6 @@
 # 060 · Read/write memory for the VM
 
-**Status:** in progress (Stage 3 implemented, awaiting critic) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
+**Status:** awaiting Dragan (understanding check) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
 
 <!-- Status moves through: in progress → awaiting critic → awaiting Dragan → done (check questions passed YYYY-MM-DD). It can also end as stopped (prior art or stop criterion). -->
 
@@ -70,7 +70,7 @@ A grand-product permutation argument proves that the two lists hold the same tup
 
 We chose the grand product over LogUp for three reasons:
 1. Each access appears exactly once on each side. LogUp's main advantage, multiplicities, does not apply.
-2. The grand product needs one auxiliary column Z in F_{p⁴} (4 base columns). LogUp needs a running sum plus an inverse helper column per side to stay at degree 2, which is 3 extension columns (12 base columns).
+2. The grand product needs one auxiliary column Z in F_{p⁴} (4 base columns). The straightforward LogUp layout considered here uses a running sum and one inverse per side (12 base columns). This is not a lower bound. For nonzero factors, a helper h with hu=1 and (h−ΔS)v=1 implements ΔS=1/u−1/v using two extension columns including S.
 3. It is the construction used by Cairo, BrainSTARK and RISC Zero, and ArkLib formalizes it for PLONK. That makes it the easiest to explain and check.
 
 Range checks use bit decomposition, so no second argument is needed.
@@ -141,13 +141,13 @@ The running-product factors are linear in the main columns. With s = load + stor
 - u = s·γ − (mem_clk + α·mem_addr + α²·mem_val + α³·store) + (1 − s)
 - v = t_active·γ − (a_clk + α·a_addr + α²·a_val + α³·t_write) + (1 − t_active)
 
-So T7 and B3 stay at degree 2 and fit the existing quotient step, whose residual degree is at most 2(n − 1). Mem mode adds 33 + k constraints.
+The proposed residuals have degree at most 2(n−1) before division. The implementation below corrects the boundary scopes to respect the quotient degree limit and counts the four coordinates separately.
 
 ### Why the ordering cannot wrap around the field
 
-Active rows form one block at the top (T6). Their clocks are CPU clocks, integers in [0, n), and their addresses lie in [0, 256) by A3. A step checked to lie in [0, 2^k) is therefore a real integer increase of the clock or address, because p > 2^k + n + 1.
+Active rows form one block at the top (T6). Their clocks are CPU clocks, integers in [0, n), and their addresses lie in [0, 256) by A3. The bits encode the increment minus one in [0, 2^k), hence the increment is in [1, 2^k]. Since max(n,256) + 2^k < p, adding it to an active clock or address cannot wrap. Even at the configurable limit n ≤ 2^26 (domain at most 2^27 and blowup at least two), the sum is at most 2^27.
 
-Without T6, inactive rows could sit between active rows and climb the clock by up to 2^k per row. After about p/2^k ≈ 2^13 rows the clock would wrap around the field, and a read could be placed before the write it depends on. That is the BrainSTARK attack in another form, and the negative tests cover it.
+Without T6, inactive rows could sit between active rows and climb the clock by up to 2^k per row. A wrap can take about p/2^k increments at maximum stride, roughly 1,920 when k=20. This could invert the order of a read and its write. A four-row fixture checks that reactivation itself fails. It does not simulate an entire wrap.
 
 ### Fiat–Shamir order
 
@@ -165,7 +165,9 @@ Consider the polynomial
 
 ∏(γ − Σ_j t_{i,j}·α^j) − ∏(γ − Σ_j s_{i,j}·α^j)
 
-in α and γ, where t and s are the two lists. It is nonzero whenever the two multisets differ, and its total degree is at most 3n. By the Schwartz–Zippel lemma, a fixed pair of different lists passes with probability at most 3n/p⁴, which is below 2^−100 for n ≤ 2^20. This is an interactive bound. Fiat–Shamir and the rest of the protocol keep their existing status (limitations L2 and L3).
+in α and γ, with inactive rows contributing one. Different active multisets give distinct products by unique factorization. Each factor is monic linear in γ and its coefficients in α recover the tuple. Total degree is at most 3n.
+
+Even when some factors vanish, Z₀=1 and T7 imply Zᵢ ∏_{j<i} vⱼ = ∏_{j<i} uⱼ. Multiply the next recurrence by the preceding v product to advance the identity without division. The wrap edge sets Zₙ=Z₀, forcing equal products. Equality alone need not give a witness when a denominator vanishes. Given valid grid checks and fixed unequal lists, independent uniform α and γ give collision probability at most 3n/p⁴ by Schwartz–Zippel, below 2^−100 for n ≤ 2^20. This covers only the interactive product check. It assumes the committed columns bind fixed lists. It does not analyze Fiat–Shamir, low-degree testing or end-to-end soundness.
 
 ### Implementation and tests (Stages 2–3)
 
@@ -226,13 +228,28 @@ cargo run --release --example memory_cost
 
 For the same register program the ratios of medians are **1.654×** proving time and **1.219×** proof size. Neither meets the 3× redirect criterion. No ext measurement exists for LOAD/STORE because that mode rejects the program. The small sample supports this stop decision only. The near equality between the two mem cases is consistent with fixed-height padding. No throughput or scaling claim follows.
 
+**Local validation.** Formatting, workspace all-target checking, all-target all-feature Clippy with warnings denied, and debug and release workspace tests passed. The existing Lean 4.19 build and `bash verify.sh` passed without touching formal sources. The Lean checks concern earlier FRI research and establish no memory theorem. All seven assembly examples ran, and the original proof bytes matched again after integration.
+
 ## Critic review
 
-Pending (Stage 4).
+**Reviewer** · Independent Codex agent with a fresh context, 2026-12-15. The review used the repository and report, with no builder conversation. It examined the argument, implementation, prior art and cost threshold. Static review found no accepted false statement. It is not a cryptographic audit.
+
+| Finding | Response | Status |
+|---|---|---|
+| The three toy roots need not yield valid running products. The probability scope was ambiguous. | Added division-free induction, separated product equality from acceptance and specified sampling assumptions. | Fixed |
+| The step is one plus the encoded value and the wrap estimate depends on k. | Corrected the interval, maximum-height argument, example and exact scope of the padding test. | Fixed |
+| Three LogUp columns were presented as necessary. | Qualified the concrete layout and gave a two-column formulation for nonzero factors. | Fixed |
+| The early-root unit test changes one commitment only. | Also regenerated an entire early-challenge proof in an isolated build and checked both verifiers. | Fixed |
+
+**Transcript control.** From an isolated archive of `8af3491`, move the trace binding in `bind_trace` immediately after the γ draw for mem. Build the release CLI and use the array-sum commands above. That modified verifier accepted its proof (SHA-256 `cb5ffc2217cb9acecca99401b5b85ad742e71ecb9e55fae2074749eded270fe3`). The unchanged verifier rejected it with a Merkle root mismatch. Only the control copy had its order changed.
+
+### OpenVM comparison
+
+At [OpenVM df4e8c5](https://github.com/openvm-org/openvm/tree/df4e8c5cce33b31e103be78856a6cc66ed08e410), the [memory permutation bus](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/offline_checker/bus.rs#L10) carries an address space, pointer, data and timestamp. The [bridge](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/offline_checker/bridge.rs#L297-L334) consumes a prior state and emits its successor. [Reads](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/offline_checker/bridge.rs#L141-L156) preserve data and [writes](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/offline_checker/bridge.rs#L254-L270) supply the previous data as witness. [Persistent boundary rows](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/persistent.rs#L121-L138) connect blocks to initial and final states. Local timestamp increases order each chain, with [auxiliary limbs](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/vm/src/system/memory/offline_checker/columns.rs#L15-L37) for [range-checking the difference minus one](https://github.com/openvm-org/openvm/blob/df4e8c5cce33b31e103be78856a6cc66ed08e410/crates/circuits/primitives/src/assert_less_than/mod.rs#L112-L158). Our VM sorts a second copy of the scalar log, uses zero initialization, checks neighbor values and decomposes address and step bits directly. OpenVM spends columns and interactions on prior states and range checks. Our design spends sorting work, padded table columns and a separate product commitment. We did not benchmark OpenVM or compare whole-system memory use.
 
 ## Claims added/changed
 
-Pending (Stage 4).
+See the [claims register](../claims.md#vm-memory-060) for evidence and falsifiers. M1–M4 cover compatibility, degree, cost and fixtures. M5–M9 cover the conditional product and ordering arguments, OpenVM comparison and limitations. The work reuses established techniques.
 
 ## Explained for Dragan
 
@@ -269,13 +286,15 @@ A toy version uses the field with 97 elements, α = 3 and γ = 50:
 - Both honest lists give the product 64.
 - The list with the wrong read 9 gives 73, so the proof fails.
 
-The real system uses F_{p⁴}, which has about 2^124 elements, so the chance of an accidental match is below 2^−100.
+The quartic field has about 2^124 elements. The bound below 2^−100 concerns two fixed unequal lists, independent uniform interactive challenges and at most 2^20 rows. It is not a security rating.
 
-**Why the challenge comes after the commitment.** Suppose the prover knew γ = 50 before fixing the lists. It could keep a perfectly consistent sorted list, make both reads wrong (9 and 20 instead of 7 and 4), and choose the second wrong value so that the time-order product is 64 again. The forgery would pass.
+**Why the challenge comes after the commitment.** Suppose the prover knew γ = 50 before fixing the lists. It could keep a perfectly consistent sorted list, make both reads wrong (9 and 20 instead of 7 and 4), and choose the second wrong value so that the time-order product is 64 again. The two products would agree.
 
-Committing first fixes the lists before γ is drawn. Then only 3 of the 97 possible values of γ (9, 50 and 71) let this forgery through. That is why the transcript draws α and γ only after the trace root is bound.
+Committing first fixes the lists before γ is drawn. For this toy α and fixed lists, the products agree at γ = 9, 50 and 71. These are roots of the difference. At 71 the first sorted factor vanishes while the first CPU factor does not, contradicting the starting value Z₀=1. The builder aborts at both 9 and 71. That is why the transcript draws α and γ only after the trace root is bound.
 
 **Bits instead of comparisons.** A field has no "less than". To show that the clock or address really went up, we write the step size minus 1 in binary, one 0/1 column per bit. A number built from k bits lies in [0, 2^k), so it cannot be a negative number that wrapped around. Addresses get 8 bits, which fixes the range 0–255.
+
+**What it cost.** On the same small register loop, proving took about 65 ms in ext and 108 ms in mem. Even a program that never touches memory pays for the added columns. The array and swap examples show how to use them.
 
 **What this does not show:**
 - no zero-knowledge
@@ -285,8 +304,31 @@ Committing first fixes the lists before γ is drawn. Then only 3 of the 97 possi
 
 ## Check questions
 
-Pending (Stage 4).
+1. Why commit both lists before drawing α and γ?
+   - A. To make the proof smaller
+   - B. To fix the lists before they can be tailored to the fingerprints
+   - C. To hide the addresses
+2. Why require active sorted rows to form a prefix?
+   - A. Padding clocks could otherwise bridge a field wrap and break time order
+   - B. To sort the CPU program
+   - C. To require a write at every address
+3. What does 3n/p⁴ bound?
+   - A. End-to-end Rust verifier error
+   - B. Information leaked by the access log
+   - C. A product collision for fixed unequal lists under independent uniform quartic challenges
+
+<details><summary>Answers</summary>
+
+1. B. Adaptive changes could target one particular product.
+2. A. Consecutive active clocks have small integer representatives, while inactive clocks need not.
+3. C. The polynomial bound concerns only the idealized permutation check.
+
+</details>
+
+**Understanding check** · Pending Dragan's response.
 
 ## External validation step
 
-Due: Experiments 058 and 059 predate the protocol and drafted none. To be drafted in Stage 4.
+**Expert question, draft only.** Given a CPU clock in [0,n), a prefix of active sorted records, an 8-bit address and k-bit decompositions of adjacent increments minus one, does the cyclic first-read encoding with last keep fixed to zero introduce any extra assumption on the padding suffix? In particular, can you identify a missing condition when the product factors vanish or when the trace contains no accesses?
+
+Not sent. Dragan decides whether to share it.
