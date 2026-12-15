@@ -1,6 +1,6 @@
 # 060 · Read/write memory for the VM
 
-**Status:** awaiting Dragan (understanding check) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
+**Status:** done (check questions passed 2026-12-15) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
 
 <!-- Status moves through: in progress → awaiting critic → awaiting Dragan → done (check questions passed YYYY-MM-DD). It can also end as stopped (prior art or stop criterion). -->
 
@@ -325,7 +325,7 @@ Committing first fixes the lists before γ is drawn. For this toy α and fixed l
 
 </details>
 
-**Understanding check** · Pending Dragan's response.
+**Understanding check** · Dragan passed all three questions in Serbian on 2026-12-15 with answers 1B, 2A and 3C.
 
 ## External validation step
 
