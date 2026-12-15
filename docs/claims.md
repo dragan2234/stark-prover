@@ -119,6 +119,7 @@ Source sections in README: *Supported AIRs*, *Implementation choices*, chart cap
 | M7 | OpenVM uses timestamped bus interactions and range-checked limbs where this VM explicitly sorts scalar access records. | proven (source comparison only) | [pinned files](experiments/060-vm-memory.md#openvm-comparison) | The cited code uses different read, write or ordering semantics |
 | M8 | Memory mode is bounded to 256 cells and independent openings, with no DEEP, hiding, whole-protocol bound or cross-system timing comparison. | limitation | [060 scope](experiments/060-vm-memory.md#results) | The missing construction, analysis or measurement is supplied |
 | M9 | The isolated early-challenge control verified under its own ordering and failed under the standard verifier. The listed local validation commands succeeded. | measured | [060 control and commands](experiments/060-vm-memory.md#critic-review) | Reproducing the experiment at the documented revisions gives a contrary result |
+| M10 | Dragan reported AI assistance on the comprehension questions. The recorded answers do not establish independent mastery. | limitation | [060 learning record](experiments/060-vm-memory.md#check-questions) | The participant corrects the account of how the answers were obtained |
 
 ## Not in the register
 

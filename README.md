@@ -217,6 +217,45 @@ For a program of length P, each legacy [trace](crates/vm/src/trace.rs) row conta
 
 The [STARK backend](docs/vm/proving.md) interpolates columns by inverse FFT and evaluates them on a disjoint coset. Dividing residuals by [vanishing polynomials](docs/vm/polynomial-air.md) bounds quotient degrees by n − 1 for n rows. BLAKE3 commitments and a Fiat–Shamir transcript bind the program, register endpoints, length and configuration. FRI tests two random trace projections and the weighted composition. The [verifier](docs/vm/verification.md) authenticates samples and recomputes the local constraints.
 
+### Read/write memory
+
+[Experiment 060](docs/experiments/060-vm-memory.md) adds 256 zero-initialized BabyBear cells. Each LOAD reads the most recent write to its address, or zero if there was none. STORE takes its value from a register. The [swap example](examples/programs/swap.asm) exchanges R0 and R1 using the first and last cells.
+
+```asm
+STORE [0], R0
+STORE [255], R1
+LOAD R0, [255]
+LOAD R1, [0]
+HALT
+```
+
+The public statement includes the program, five steps including HALT, and both register vectors. The new `mem` mode encodes proofs as `STK6` version 4. It uses independent Merkle paths without multiproofs or DEEP.
+
+```sh
+cargo build --release --bin vm --bin stark4
+target/release/vm run examples/programs/swap.asm --initial 1,2,0,0,0,0,0,0
+for op in prove verify; do
+  target/release/stark4 "$op" mem target/swap-060.bin vm examples/programs/swap.asm 5 \
+    1,2,0,0,0,0,0,0 2,1,0,0,0,0,0,0
+done
+```
+
+The [memory AIR](crates/vm/src/memory.rs) records each access on its CPU row and in a second table sorted by address and clock. Bit columns range-check addresses and the increment minus one between consecutive active rows. Neighbor checks enforce the read rule. After committing both tables, the prover draws two quartic challenges and commits a running grand product that checks whether the tables contain the same multiset of accesses.
+
+**Scope of the bound.** For two fixed unequal access lists and independent uniform challenges in the quartic field, the [permutation argument](docs/experiments/060-vm-memory.md#soundness-of-the-added-argument) has collision probability at most $3n/p^4$, below $2^{-100}$ for $n \le 2^{20}$ rows. This conditional estimate covers only the interactive product check. Overall STARK soundness, Fiat–Shamir security and a concrete security level remain unestablished. The VM has no zero-knowledge masking.
+
+**Measured cost.** On an Apple M1 Pro with 16 GiB, the [release harness](examples/memory_cost.rs) ran each case once to warm up and four times for measurement, alternating the order of the register-only pair. These single-threaded medians cover 4,002 steps padded to 4,096 rows.
+
+| Program | Mode | Proving | Verification | Proof bytes |
+|---|---|---:|---:|---:|
+| Register copies | `ext` | 65.023 ms | 1.937 ms | 264,743 |
+| Register copies | `mem` | 107.542 ms | 2.378 ms | 322,762 |
+| 1,000 stores and 1,000 loads | `mem` | 107.290 ms | 2.371 ms | 322,762 |
+
+On the same register program, `mem` used 1.654× the proving time and 1.219× the proof bytes. The small sample covers these workloads only. The legacy modes cannot prove the read/write program. See the [raw CSV](docs/results/060-memory.csv) or run `cargo run --release --example memory_cost`.
+
+Dragan answered the [comprehension questions](docs/experiments/060-vm-memory.md#check-questions) with AI assistance. The recorded result does not demonstrate independent mastery.
+
 ## Phase 3 performance
 
 Single-threaded release build, Apple M1 Pro with 16 GB unified memory. Each size has a warmup pair and five measured pairs in alternating order. Times are medians. Proving includes trace generation and validation. Verification and encoding are separate.
@@ -453,6 +492,7 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [057 · Single-point recovery](docs/experiments/057-deep-recovery.md) | Claim recovery and mask exceptions |
 | [058 · Comparative verification](docs/experiments/058-comparative-verification.md) | Overlap with ArkLib and other Lean work |
 | [059 · ArkLib axiom check](docs/experiments/059-arklib-axioms.md) | Kernel axioms of the cited ArkLib results |
+| [060 · VM memory](docs/experiments/060-vm-memory.md) | Sorted read/write records and a quartic permutation argument |
 
 ## Current limitations
 

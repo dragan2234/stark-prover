@@ -93,4 +93,4 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 
 - Stage 3 added the STK6 prover, verifier, CLI, proof tests and [cost check](docs/results/060-memory.csv). Neither cost threshold fired. All four workspace test configurations, Clippy, formatting and Lean audit passed. Two extra grid cases passed locally and in release with all features.
 
-- Stage 4 independent critic review completed. Corrected the zero-factor argument, wrap estimate and LogUp comparison. A fully regenerated early-challenge proof failed standard verification. Pinned OpenVM comparison and unsent expert question are in the report. Dragan passed the §5 understanding check in Serbian on 2026-12-15. Experiment 060 is complete. No publication.
+- Stage 4 independent critic review completed. Corrected the zero-factor argument, wrap estimate and LogUp comparison. A fully regenerated early-challenge proof failed standard verification. Pinned OpenVM comparison and unsent expert question are in the report. Dragan answered the §5 questions correctly in Serbian with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 060 is complete.

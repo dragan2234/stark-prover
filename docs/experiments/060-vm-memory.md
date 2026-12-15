@@ -1,6 +1,6 @@
 # 060 · Read/write memory for the VM
 
-**Status:** done (check questions passed 2026-12-15) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
+**Status:** done (check questions passed with AI assistance 2026-12-15) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
 
 <!-- Status moves through: in progress → awaiting critic → awaiting Dragan → done (check questions passed YYYY-MM-DD). It can also end as stopped (prior art or stop criterion). -->
 
@@ -32,9 +32,9 @@ Search terms: "continuous read-only memory permutation argument", "memory argume
 | RISC Zero ([proof system in detail, draft](https://dev.risczero.com/proof-system-in-detail.pdf)) | A PLONK-style permutation argument between memory transactions in time order and in address order, inside a randomized AIR proven with DEEP-ALI and FRI. | Same pattern at toy scale. Current RISC Zero releases were not checked. |
 | SP1 ([core-machine 3.0.0-rc4 memory AIR](https://docs.rs/crate/sp1-core-machine/3.0.0-rc4/source/src/air/memory.rs); [audit appendix](https://hackmd.io/wztOd455QKWf-K8LXh_Fqw)) | Offline memory checking. Each access records the previous access's timestamp, and a constraint checks that the timestamp increased. Accesses are accumulated through cross-table interactions; SP1's tables are linked by LogUp ([arXiv 2605.25493](https://arxiv.org/pdf/2605.25493)). | We use a sorted table instead of previous-timestamp records, in a single table with no sharding. |
 | Miden VM ([memory AIR discussion, PR #404](https://github.com/0xPolygonMiden/miden-vm/pull/404), [user docs](http://docs.miden.xyz/0.13/reference/miden-vm/user_docs/assembly/io_operations/), [miden-air source](https://docs.rs/crate/miden-air/0.23.3/source/src/trace/chiplets/mod.rs)) | A memory chiplet sorted by (context, address, clock). Deltas are split into 16-bit limbs d0 and d1 and range-checked, and d_inv detects changes. Memory is zero-initialized, so a read from a new address returns 0. A chiplet bus links memory to the stack. | One context, 8-bit addresses, and bit columns instead of a range-checker chiplet. The current design page returned 404, so these sources are older. |
-| Plonky3 [`p3-lookup`](https://docs.rs/crate/p3-lookup/0.4.0); LogUp ([Haböck, ePrint 2022/1530](https://eprint.iacr.org/2022/1530.pdf)) | LogUp with multiplicities, for local and cross-table lookups. | Our multiset is one-to-one with no multiplicities, so a grand product is simpler (see Plan). |
+| Plonky3 [`p3-lookup`](https://docs.rs/crate/p3-lookup/0.4.0); LogUp ([Haböck, ePrint 2022/1530](https://eprint.iacr.org/2022/1530)) | LogUp with multiplicities, for local and cross-table lookups. | Our multiset is one-to-one with no multiplicities, so a grand product is simpler (see Plan). |
 | ArkLib deda469, local clone | `Lookup.LogUp.relation_iff_exists_logDerivSum_eq` in `ProofSystem/ConstraintSystem/LogUp.lean`. The PLONK copy-constraint grand product in `ProofSystem/Plonk/Fingerprint.lean` (`copyFingerprint_outLanguage`). | Formal treatments of both building blocks exist. We implement in Rust and add no Lean proof. |
-| Other designs: [ePrint 2023/1555](https://eprint.iacr.org/2023/1555) (zkVM memory-consistency checks; Permem avoids full sorting), [ePrint 2025/105](https://eprint.iacr.org/2025/105.pdf) (Twist and Shout: one-hot addressing with increments) | Alternatives to sorting. | Not used. A sorted table is the simplest design to state and test. |
+| Other designs: [ePrint 2023/1555](https://eprint.iacr.org/2023/1555) (zkVM memory-consistency checks; Permem avoids full sorting), [ePrint 2025/105](https://eprint.iacr.org/2025/105) (Twist and Shout: one-hot addressing with increments) | Alternatives to sorting. | Not used. A sorted table is the simplest design to state and test. |
 
 **Verdict: equivalent work exists.** Sorted-table memory checking with a grand-product argument is standard (Cairo, BrainSTARK, RISC Zero, Miden). Rule 1 requires a stop and a report to Dragan, which happens at the end of Stage 1. The experiment continues only as the learning and engineering experiment Dragan scoped, with no novelty claim.
 
@@ -249,7 +249,7 @@ At [OpenVM df4e8c5](https://github.com/openvm-org/openvm/tree/df4e8c5cce33b31e10
 
 ## Claims added/changed
 
-See the [claims register](../claims.md#vm-memory-060) for evidence and falsifiers. M1–M4 cover compatibility, degree, cost and fixtures. M5–M9 cover the conditional product and ordering arguments, OpenVM comparison and limitations. The work reuses established techniques.
+See the [claims register](../claims.md#vm-memory-060) for evidence and falsifiers. M1–M4 cover compatibility, degree, cost and fixtures. M5–M10 cover the conditional product and ordering arguments, OpenVM comparison and limitations. The work reuses established techniques.
 
 ## Explained for Dragan
 
@@ -325,7 +325,7 @@ Committing first fixes the lists before γ is drawn. For this toy α and fixed l
 
 </details>
 
-**Understanding check** · Dragan passed all three questions in Serbian on 2026-12-15 with answers 1B, 2A and 3C.
+**Understanding check** · Dragan answered all three questions correctly in Serbian on 2026-12-15 with AI assistance (1B, 2A, 3C). This was an assisted learning check. Independent understanding was not assessed.
 
 ## External validation step
 
