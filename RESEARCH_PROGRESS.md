@@ -113,4 +113,4 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
   - the sweep covers blowups 32 and 64, where BabyBear⁵ reaches 128 bits within the query limit;
   - T1, T2, T4, T5 and T6 are corrected.
 
-  Recorded at `b6200cc`. The validation suite and the Lean gates passed after the fixes. Dragan passed all three check questions on 2026-12-15 with answers 1C, 2B and 3C. Experiment 061 is complete.
+  Recorded at `b6200cc`. The validation suite and the Lean gates passed after the fixes. Dragan answered the three check questions correctly with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 061 is complete.

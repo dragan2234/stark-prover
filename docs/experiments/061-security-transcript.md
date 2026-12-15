@@ -1,6 +1,6 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** done (check questions passed 2026-12-15) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** done (check questions passed with AI assistance 2026-12-15) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
 ## Progress log
 
@@ -17,7 +17,7 @@ Work stopped after Stage 3a for lack of context and resumed the same day from th
 | 3d | ce8e8ad | Parameter sweep, costs, chart, and the H1, H3 and H4 verdicts. |
 | Notes | 77fc450 | [Learning notes](../learning/061-soundness.md) on the 13 topics Dragan asked for. |
 | 4 | b6200cc | Critic review and its fixes, claims, README, progress log, validation and check questions. |
-| Done | the commit after b6200cc | Dragan passed the understanding check on 2026-12-15. |
+| Done | 837c9f4 | Dragan passed the understanding check on 2026-12-15, with AI assistance. |
 
 **Dragan's decisions on the five open questions (2026-12-15).**
 1. **DEEP-ALI** is a separate follow-up experiment. 061 changes no proof format, protocol, transcript, prover or verifier.
@@ -962,7 +962,7 @@ Dragan answers these without AI help.
 
 </details>
 
-**Understanding check:** Dragan passed all three questions on 2026-12-15 with answers 1C, 2B and 3C. The agent showed the questions without their answers.
+**Understanding check:** Dragan answered all three questions correctly on 2026-12-15 with AI assistance from another Claude chat (1C, 2B, 3C). This was an assisted learning check, although the plan asked for answers without AI help. Independent understanding was not assessed.
 
 ## External validation step
 
