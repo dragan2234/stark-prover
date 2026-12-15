@@ -14,6 +14,7 @@ pub enum Mode {
     Deep,
     Extmp,
     Deepmp,
+    Mem,
 }
 impl Mode {
     fn compact(self) -> bool {
@@ -23,10 +24,12 @@ impl Mode {
         match self {
             Self::Ext | Self::Extmp => 2,
             Self::Deep | Self::Deepmp => 3,
+            Self::Mem => 4,
         }
     }
     pub fn parse(s: &str) -> Result<Self> {
         match s {
+            "mem" => Ok(Self::Mem),
             "ext" => Ok(Self::Ext),
             "extmp" => Ok(Self::Extmp),
             "deepmp" => Ok(Self::Deepmp),
@@ -51,11 +54,16 @@ fn start<const W: usize, A: Air<W>>(
     c: StarkConfig,
     mode: Mode,
 ) -> Result<(Domain, Challenges, Vec<u8>)> {
+    if A::MEMORY != (mode == Mode::Mem) {
+        return Err("mem requires a memory VM AIR");
+    }
     let n = a.height();
     let d = c.domain(n)?;
     let mut t = Challenges::new(A::KIND, mode.version());
     let header = [
-        if mode.compact() {
+        if mode == Mode::Mem {
+            b"STK6".as_slice()
+        } else if mode.compact() {
             b"STK5".as_slice()
         } else {
             b"STK4".as_slice()
@@ -228,6 +236,21 @@ impl Reader<'_> {
             .collect())
     }
 }
+fn bind_trace<const W: usize, A: Air<W>>(
+    air: &A,
+    t: &mut Challenges,
+    root: Digest,
+) -> Result<Option<A>> {
+    t.bind(b"trace", 0, &root);
+    if A::MEMORY {
+        let alpha = t.draw(b"memory-alpha", 0);
+        let gamma = t.draw(b"memory-gamma", 0);
+        Ok(Some(air.bind_memory(alpha, gamma)?))
+    } else {
+        Ok(None)
+    }
+}
+
 pub fn prove<const W: usize, A: Air<W>>(
     air: &A,
     c: StarkConfig,
@@ -236,14 +259,31 @@ pub fn prove<const W: usize, A: Air<W>>(
     let (domain, mut t, mut bytes) = start(air, c, mode)?;
     let mut stats = Stats::default();
     let now = Instant::now();
-    let (rows, lde) = air.extend_timed(domain)?;
+    let mut grid = Vec::new();
+    let (mut rows, lde) = air.extend_main(domain, &mut grid)?;
+    let main_width = air.width() - if A::MEMORY { 4 } else { 0 };
     stats.lde = lde;
     stats.trace_lde = now.elapsed();
     let now = Instant::now();
     let trace = Tree::new(rows.iter().map(|r| air.leaf(r.as_ref())).collect())?;
     stats.commit += now.elapsed();
     bytes.extend(trace.root());
-    t.bind(b"trace", 0, &trace.root());
+    let bound = bind_trace(air, &mut t, trace.root())?;
+    let air = bound.as_ref().unwrap_or(air);
+    let auxiliary = if A::MEMORY {
+        let now = Instant::now();
+        let product = air.append_product(domain, &grid, &mut rows)?;
+        stats.trace_lde += now.elapsed();
+        let now = Instant::now();
+        let tree = Tree::new(product)?;
+        stats.commit += now.elapsed();
+        bytes.extend(tree.root());
+        t.bind(b"memory", 0, &tree.root());
+        Some(tree)
+    } else {
+        None
+    };
+    drop(grid);
     let now = Instant::now();
     let weights = Weights::draw(&mut t, air.count());
     let comp = weights.evaluate(air, domain, &rows, true)?;
@@ -292,8 +332,17 @@ pub fn prove<const W: usize, A: Air<W>>(
         &mut bytes,
         &trace,
         &trace_positions(&indices, domain.size(), c.blowup),
-        |i| rows[i].as_ref().to_vec(),
+        |i| rows[i].as_ref()[..main_width].to_vec(),
     )?;
+    if let Some(tree) = auxiliary {
+        stats.hashes += write_rows(
+            false,
+            &mut bytes,
+            &tree,
+            &trace_positions(&indices, domain.size(), c.blowup),
+            |i| tree.rows()[i].to_vec(),
+        )?;
+    }
     for tree in std::iter::once(&composition).chain(&layers) {
         stats.hashes += write_rows(
             mode.compact(),
@@ -321,7 +370,16 @@ pub fn verify<const W: usize, A: Air<W>>(
         mode.compact(),
     );
     let trace: Digest = reader.read()?;
-    t.bind(b"trace", 0, &trace);
+    let main_width = air.width() - if A::MEMORY { 4 } else { 0 };
+    let bound = bind_trace(air, &mut t, trace)?;
+    let air = bound.as_ref().unwrap_or(air);
+    let auxiliary = if A::MEMORY {
+        let root: Digest = reader.read()?;
+        t.bind(b"memory", 0, &root);
+        Some(root)
+    } else {
+        None
+    };
     let weights = Weights::draw(&mut t, air.count());
     let comp: Digest = reader.read()?;
     t.bind(b"composition", 0, &comp);
@@ -349,13 +407,25 @@ pub fn verify<const W: usize, A: Air<W>>(
         .map(|_| reader.ext())
         .collect::<Result<Vec<_>>>()?;
     let indices = queries(&mut t, &coeffs, c, domain.size());
-    let rows = reader.rows(
+    let mut rows = reader.rows(
         trace,
         domain.size(),
         &trace_positions(&indices, domain.size(), c.blowup),
-        air.width(),
+        main_width,
         |r| air.leaf(r),
     )?;
+    if let Some(root) = auxiliary {
+        let z = reader.rows::<4>(
+            root,
+            domain.size(),
+            &trace_positions(&indices, domain.size(), c.blowup),
+            4,
+            |r| r.try_into().unwrap(),
+        )?;
+        for (r, v) in rows.iter_mut().zip(z) {
+            r.extend(v);
+        }
+    }
     let mut expected = vec![E::ZERO; c.queries];
     for (round, (grid, root, beta)) in rounds.into_iter().enumerate() {
         let values = reader.pairs(root, grid.size(), &indices)?;

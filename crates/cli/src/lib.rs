@@ -21,6 +21,9 @@ pub fn run() -> Result<()> {
         .next()
         .ok_or("vm run|trace|prove|verify PROGRAM [PROOF]")?;
     let program: Program = fs::read_to_string(args.next().ok_or("missing program")?)?.parse()?;
+    if program.uses_memory() && cmd != "run" {
+        return Err("LOAD and STORE require stark4 mem for proofs or vm run for execution".into());
+    }
     let verifying = cmd == "verify";
     let file = if verifying {
         Some(args.next().ok_or("missing proof")?)
@@ -132,14 +135,22 @@ pub fn phase4() -> Result<()> {
             process(&p, cmd, Mode::parse(m)?, file)
         }
         [cmd, m, file, kind, source, steps, initial, outputs] if kind == "vm" => {
-            let program = fs::read_to_string(source)?.parse()?;
+            let program: Program = fs::read_to_string(source)?.parse()?;
+
             let air = CpuAir {
                 program: &program,
                 initial: registers(initial)?,
                 final_registers: registers(outputs)?,
                 limit: steps.parse()?,
             };
-            process(&air, cmd, Mode::parse(m)?, file)
+            let mode = Mode::parse(m)?;
+            if mode == Mode::Mem {
+                process(&MemoryAir::new(air), cmd, mode, file)
+            } else if program.uses_memory() {
+                Err("LOAD and STORE require stark4 mem for proofs or vm run for execution".into())
+            } else {
+                process(&air, cmd, mode, file)
+            }
         }
         _ => Err(
             "stark4 prove|verify MODE FILE (fib N A B X Y | vm SOURCE STEPS INPUTS OUTPUTS)".into(),

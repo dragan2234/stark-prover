@@ -85,3 +85,12 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 - `d6b5e4c` 014: Bound FFT claims with small-batch reproductions and document research opportunities
 - `ec96c89` Validate full-size proof bytes, isolate the Metal CPU oracle and measure actual buffer capacities
 - `d3e9f1e` Complete Apple Silicon research report, limitations, reproduction matrix and experiment log
+
+## [060 · VM memory](docs/experiments/060-vm-memory.md)
+
+- Stage 1 at `3c613a3` recorded prior art, stops and design. The user approved continuing for engineering and learning.
+- Stage 2 implemented execution and grid constraints. VM unit, VM integration and Phase 4 tests passed. Legacy fixtures matched.
+
+- Stage 3 added the STK6 prover, verifier, CLI, proof tests and [cost check](docs/results/060-memory.csv). Neither cost threshold fired. All four workspace test configurations, Clippy, formatting and Lean audit passed. Two extra grid cases passed locally and in release with all features.
+
+- Stage 4 independent critic review completed. Corrected the zero-factor argument, wrap estimate and LogUp comparison. A fully regenerated early-challenge proof failed standard verification. Pinned OpenVM comparison and unsent expert question are in the report. Dragan answered the §5 questions correctly in Serbian with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 060 is complete.

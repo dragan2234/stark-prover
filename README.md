@@ -51,6 +51,8 @@ target/release/stark4 prove extmp target/fib4.bin fib 8 1 1 21 34
 target/release/stark4 verify extmp target/fib4.bin fib 8 1 1 21 34
 ```
 
+The VM-only [`mem` mode](docs/experiments/060-vm-memory.md#results) supports 256 zero-initialized cells, independent Merkle paths and a separate memory product commitment. It has no DEEP step. Use `vm run` for execution and `stark4 prove mem` or `stark4 verify mem` for proofs.
+
 See [VM and Fibonacci commands](docs/phase4/reproduction.md), [soundness assumptions](docs/phase4/soundness-analysis.md) and [performance tables](docs/phase-4-performance-summary.md).
 
 ### Phase 4 measurements
@@ -206,10 +208,53 @@ The [machine](docs/vm/architecture.md) has eight BabyBear registers and up to 25
 | JZ | `JZ R2, done` | Jump if zero |
 | JNZ | `JNZ R2, loop` | Jump if nonzero |
 | HALT | `HALT` | Stop and freeze the state |
+| LOAD | `LOAD R0, [R1]` | Read a cell into a register |
+| STORE | `STORE [255], R0` | Write a register to a cell |
 
-For a program of length P, each [trace](crates/vm/src/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
+Addresses are registers or integers from 0 to 255. STORE accepts only a register as its value. The legacy trace and proof modes reject programs containing either memory instruction.
+
+For a program of length P, each legacy [trace](crates/vm/src/trace.rs) row contains P one-hot instruction selectors and 37 state and auxiliary values. The [CPU AIR](docs/vm/constraints.md) binds the selected instruction to public code. The proof adds an exact clock boundary for **P + 75 constraints** of degree at most two. Execution ends with a halted state padded to a power of two.
 
 The [STARK backend](docs/vm/proving.md) interpolates columns by inverse FFT and evaluates them on a disjoint coset. Dividing residuals by [vanishing polynomials](docs/vm/polynomial-air.md) bounds quotient degrees by n − 1 for n rows. BLAKE3 commitments and a Fiat–Shamir transcript bind the program, register endpoints, length and configuration. FRI tests two random trace projections and the weighted composition. The [verifier](docs/vm/verification.md) authenticates samples and recomputes the local constraints.
+
+### Read/write memory
+
+[Experiment 060](docs/experiments/060-vm-memory.md) adds 256 zero-initialized BabyBear cells. Each LOAD reads the most recent write to its address, or zero if there was none. STORE takes its value from a register. The [swap example](examples/programs/swap.asm) exchanges R0 and R1 using the first and last cells.
+
+```asm
+STORE [0], R0
+STORE [255], R1
+LOAD R0, [255]
+LOAD R1, [0]
+HALT
+```
+
+The public statement includes the program, five steps including HALT, and both register vectors. The new `mem` mode encodes proofs as `STK6` version 4. It uses independent Merkle paths without multiproofs or DEEP.
+
+```sh
+cargo build --release --bin vm --bin stark4
+target/release/vm run examples/programs/swap.asm --initial 1,2,0,0,0,0,0,0
+for op in prove verify; do
+  target/release/stark4 "$op" mem target/swap-060.bin vm examples/programs/swap.asm 5 \
+    1,2,0,0,0,0,0,0 2,1,0,0,0,0,0,0
+done
+```
+
+The [memory AIR](crates/vm/src/memory.rs) records each access on its CPU row and in a second table sorted by address and clock. Bit columns range-check addresses and the increment minus one between consecutive active rows. Neighbor checks enforce the read rule. After committing both tables, the prover draws two quartic challenges and commits a running grand product that checks whether the tables contain the same multiset of accesses.
+
+**Scope of the bound.** For two fixed unequal access lists and independent uniform challenges in the quartic field, the [permutation argument](docs/experiments/060-vm-memory.md#soundness-of-the-added-argument) has collision probability at most $3n/p^4$, below $2^{-100}$ for $n \le 2^{20}$ rows. This conditional estimate covers only the interactive product check. Overall STARK soundness, Fiat–Shamir security and a concrete security level remain unestablished. The VM has no zero-knowledge masking.
+
+**Measured cost.** On an Apple M1 Pro with 16 GiB, the [release harness](examples/memory_cost.rs) ran each case once to warm up and four times for measurement, alternating the order of the register-only pair. These single-threaded medians cover 4,002 steps padded to 4,096 rows.
+
+| Program | Mode | Proving | Verification | Proof bytes |
+|---|---|---:|---:|---:|
+| Register copies | `ext` | 65.023 ms | 1.937 ms | 264,743 |
+| Register copies | `mem` | 107.542 ms | 2.378 ms | 322,762 |
+| 1,000 stores and 1,000 loads | `mem` | 107.290 ms | 2.371 ms | 322,762 |
+
+On the same register program, `mem` used 1.654× the proving time and 1.219× the proof bytes. The small sample covers these workloads only. The legacy modes cannot prove the read/write program. See the [raw CSV](docs/results/060-memory.csv) or run `cargo run --release --example memory_cost`.
+
+Dragan answered the [comprehension questions](docs/experiments/060-vm-memory.md#check-questions) with AI assistance. The recorded result does not demonstrate independent mastery.
 
 ## Phase 3 performance
 
@@ -447,10 +492,11 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [057 · Single-point recovery](docs/experiments/057-deep-recovery.md) | Claim recovery and mask exceptions |
 | [058 · Comparative verification](docs/experiments/058-comparative-verification.md) | Overlap with ArkLib and other Lean work |
 | [059 · ArkLib axiom check](docs/experiments/059-arklib-axioms.md) | Kernel axioms of the cited ArkLib results |
+| [060 · VM memory](docs/experiments/060-vm-memory.md) | Sorted read/write records and a quartic permutation argument |
 
 ## Current limitations
 
-This custom field-native ISA has no RISC-V compatibility or general-purpose RAM. One-hot binding adds O(P) width. VM performance measurements cover one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
+This custom field-native ISA has no RISC-V compatibility. Only experimental `mem` proofs support the bounded 256-cell memory. One-hot binding adds O(P) width. The historical VM comparison covers one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
 The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 

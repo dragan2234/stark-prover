@@ -58,6 +58,15 @@ pub(super) enum Scope {
 
 impl CpuAir<'_> {
     pub(super) fn identities(&self, r: &Row, next: &Row, mut emit: impl FnMut(Scope, F)) {
+        self.identities_with_flags(r, next, None, &mut emit)
+    }
+    pub(super) fn identities_with_flags(
+        &self,
+        r: &Row,
+        next: &Row,
+        flags: Option<[F; 2]>,
+        mut emit: impl FnMut(Scope, F),
+    ) {
         use Scope::*;
         emit(First, r.clock);
         emit(First, r.pc);
@@ -69,8 +78,8 @@ impl CpuAir<'_> {
         emit(Deadline, r.halted - F::ONE);
         emit(Last, r.clock - F::new(self.limit));
         let mut row = |_, v| emit(All, v);
-        air::bind(self.program, r, &mut row);
-        air::cpu(r, &mut row);
+        air::bind(self.program, r, flags, &mut row);
+        air::cpu(r, flags, &mut row);
         air::control(r, &mut row);
         air::transition(r, next, &mut |_, v| emit(Step, v));
     }
@@ -81,6 +90,10 @@ use stark_core::{Domain, Result};
 
 pub(super) fn extend(trace: &Trace, d: Domain) -> Result<Vec<Vec<F>>> {
     let packed: Vec<_> = trace.rows.iter().map(Row::pack).collect();
+    extend_packed(&packed, d)
+}
+
+pub(super) fn extend_packed(packed: &[Vec<F>], d: Domain) -> Result<Vec<Vec<F>>> {
     let mut rows = vec![vec![F::ZERO; packed[0].len()]; d.size()];
     for j in 0..packed[0].len() {
         let values: Vec<_> = packed.iter().map(|r| r[j]).collect();
@@ -138,7 +151,7 @@ impl stark_core::quartic::Air<16> for CpuAir<'_> {
     type Row = Vec<F>;
     const KIND: &'static [u8] = b"vm";
     fn height(&self) -> usize {
-        if self.limit == 0 || self.limit >= 1 << 27 {
+        if self.program.uses_memory() || self.limit == 0 || self.limit >= 1 << 27 {
             0
         } else {
             (self.limit as usize + 1).next_power_of_two()

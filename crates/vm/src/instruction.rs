@@ -32,6 +32,8 @@ pub enum Opcode {
     Jz,
     Jnz,
     Halt,
+    Load,
+    Store,
 }
 
 impl Opcode {
@@ -61,6 +63,8 @@ pub enum Instruction {
     Jmp(usize),
     Jz(Register, usize),
     Jnz(Register, usize),
+    Load(Register, Operand),
+    Store(Operand, Register),
     Halt,
 }
 
@@ -94,6 +98,8 @@ impl Instruction {
             Self::Jmp(_) => (Opcode::Jmp, None, zero, zero),
             Self::Jz(x, _) => (Opcode::Jz, None, Reg(x), zero),
             Self::Jnz(x, _) => (Opcode::Jnz, None, Reg(x), zero),
+            Self::Load(d, a) => (Opcode::Load, Some(d), a, zero),
+            Self::Store(a, r) => (Opcode::Store, None, a, Reg(r)),
             Self::Halt => (Opcode::Halt, None, zero, zero),
         };
         Decoded {

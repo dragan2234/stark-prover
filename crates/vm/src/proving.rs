@@ -18,6 +18,9 @@ impl VmInputs {
         program: &Program,
         c: StarkConfig,
     ) -> Result<(CpuAir<'_>, usize, Domain)> {
+        if program.uses_memory() {
+            return Err("LOAD and STORE require mem mode");
+        }
         if self.steps == 0 || self.steps >= 1 << 27 {
             return Err("invalid VM length");
         }

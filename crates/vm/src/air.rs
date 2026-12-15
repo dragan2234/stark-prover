@@ -2,6 +2,7 @@
 use super::{Error, Opcode, Program, Registers, Row, Trace};
 use stark_core::{BabyBear as F, MODULUS};
 
+#[derive(Clone, Copy)]
 pub struct CpuAir<'a> {
     pub program: &'a Program,
     pub initial: Registers,
@@ -14,7 +15,12 @@ fn bit(x: F) -> F {
 }
 
 // Index only by public program data, never by the witness PC.
-pub(super) fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn bind(
+    program: &Program,
+    r: &Row,
+    memory: Option<[F; 2]>,
+    emit: &mut impl FnMut(&'static str, F),
+) {
     use super::Operand;
     let value = |source| match source {
         Operand::Imm(k) => k,
@@ -22,7 +28,7 @@ pub(super) fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static st
     };
     let mut sum = F::ZERO;
     let mut pc = F::ZERO;
-    let mut ops = [F::ZERO; 10];
+    let mut ops = [F::ZERO; 12];
     let mut dst = [F::ZERO; 8];
     let (mut a, mut b, mut target) = (F::ZERO, F::ZERO, F::ZERO);
     for (i, (&weight, entry)) in r.fetch.iter().zip(program.instructions()).enumerate() {
@@ -40,7 +46,12 @@ pub(super) fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static st
     }
     emit("one address", sum - F::ONE);
     emit("address", r.pc - pc);
-    for (x, y) in r.ops.into_iter().zip(ops) {
+    for (x, y) in r
+        .ops
+        .into_iter()
+        .chain(memory.into_iter().flatten())
+        .zip(ops)
+    {
         emit("opcode binding", x - y);
     }
     for (x, y) in r.dst.into_iter().zip(dst) {
@@ -51,11 +62,11 @@ pub(super) fn bind(program: &Program, r: &Row, emit: &mut impl FnMut(&'static st
     emit("target", r.target - target);
 }
 
-pub(super) fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
+pub(super) fn cpu(r: &Row, memory: Option<[F; 2]>, emit: &mut impl FnMut(&'static str, F)) {
     use Opcode::*;
     let op = |code: Opcode| r.ops[code as usize];
     let mut sum = F::ZERO;
-    for &v in &r.ops {
+    for v in r.ops.into_iter().chain(memory.into_iter().flatten()) {
         emit("opcode bit", bit(v));
         sum += v;
     }
@@ -67,7 +78,10 @@ pub(super) fn cpu(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
         + op(Add) * (r.a + r.b)
         + op(Sub) * (r.a - r.b)
         + op(Mul) * r.product;
-    emit("ALU result", r.result - value);
+    emit(
+        "ALU result",
+        r.result - value - memory.map_or(F::ZERO, |m| m[0] * r.result),
+    );
 }
 
 pub(super) fn control(r: &Row, emit: &mut impl FnMut(&'static str, F)) {
@@ -112,6 +126,9 @@ impl CpuAir<'_> {
         trace: &Trace,
         mut emit: impl FnMut(usize, &'static str, F),
     ) -> Result<(), Error> {
+        if self.program.uses_memory() {
+            return Err(Error::MemoryProgram);
+        }
         if !(1..MODULUS).contains(&self.limit) {
             return Err(Error::InvalidLimit(self.limit));
         }
@@ -143,8 +160,8 @@ impl CpuAir<'_> {
         emit(deadline, "halt deadline", rows[deadline].halted - F::ONE);
         for (i, row) in rows.iter().enumerate() {
             let mut at = |label, value| emit(i, label, value);
-            bind(self.program, row, &mut at);
-            cpu(row, &mut at);
+            bind(self.program, row, None, &mut at);
+            cpu(row, None, &mut at);
             control(row, &mut at);
             if let Some(next) = rows.get(i + 1) {
                 transition(row, next, &mut at);
