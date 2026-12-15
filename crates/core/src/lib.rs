@@ -18,6 +18,7 @@ pub mod fibonacci;
 pub mod fri;
 pub mod proof;
 pub mod prover;
+pub mod security;
 pub mod trace;
 pub mod transcript;
 pub mod verifier;

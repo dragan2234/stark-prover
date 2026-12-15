@@ -1,119 +1,28 @@
 # 061 · Security level estimate and Fiat–Shamir transcript audit
 
-**Status:** in progress (Stage 2 done: no transcript gap; Stage 3: H2 confirmed by a measured attack, calculator next) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
+**Status:** in progress (Stages 1 to 3b done; 3c, 3d and 4 to do) · **Started:** 2026-12-15 · **Branch:** research/061-security-transcript · **Agent:** Claude Code
 
-## Handoff (2026-12-15)
+## Progress log
 
-Work stopped partway through Stage 3 because the session was running out of context. Nothing has been pushed.
-
-### Done
+Work stopped after Stage 3a for lack of context and resumed the same day from the handoff commit 3f31ee2. Recovery found no later commits, no uncommitted work and no other worktree. The other agent's last work, Experiment 060, is merged into main (e265cf7, PR #11).
 
 | Stage | Commit | What |
 |---|---|---|
-| 1 | 47fa159 | Prior art, plan, stop criteria. Dragan approved and added two requests. Both are done: the November 2025 papers are cited under [Results](#the-november-2025-papers-on-proximity-gaps), and H2 was treated first. |
-| 2 | 5dafbc9 | Transcript audit: no gap in any mode. Evidence: [tests/transcript_replay.rs](../../tests/transcript_replay.rs), 6 tests with 115 fault controls. |
-| 3a | 0304f6d | H2 confirmed by a measured attack. Evidence: [tests/query_point_attack.rs](../../tests/query_point_attack.rs), 3 tests (about 1.8 s release, 21 s debug). The derivation and bounds are in [H2](#h2-air-checked-only-at-query-points). [claims.md](../claims.md) gained T1 (measured finding, all six modes) and T2 (conditional bounds, critic pending). |
+| 1 | 47fa159 | Prior art, plan, stop criteria. Dragan approved and added two requests: cite the November 2025 papers, and treat H2 first. |
+| 2 | 5dafbc9 | Transcript audit: no gap in any mode ([evidence](../../tests/transcript_replay.rs)). |
+| 3a | 0304f6d | H2 confirmed by a measured attack ([evidence](../../tests/query_point_attack.rs)); claims T1 and T2. |
+| Handoff | 3f31ee2 | State, formulas and design for Stage 3b, and five open questions. The handoff text is in that commit. |
+| 3b | this log's next update | The calculator `stark_core::security` and `stark4 security`. |
+| 3c | pending | Comparison with soundcalc, `p3-security` and `winter-air`. |
+| 3d | pending | Parameter sweep and costs. |
+| 4 | pending | Critic, claims, README, progress log, learning notes, check questions. |
 
-At 0304f6d `cargo test --workspace` passes 105 of 105 tests in 31 binaries, and fmt and clippy are clean. `formal/` is unchanged.
-
-### In progress: Stage 3b, the calculator
-
-**State.**
-- **Code.** No repository file exists yet: there is no `crates/core/src/security.rs` and no `stark4 security` command.
-- **What exists.** Only the reading below and the design. Nothing is broken.
-
-**Reference formulas, read in source.** The soundcalc clone lives in the session scratchpad and may be gone. Re-clone it at `aa654545cf8c`, outside the repository, read it, and run it only with `python3 -I`.
-- **soundcalc**, `proxgaps/`, `pcs/fri.py`, `pcs/pcs.py`, `circuits/deep_ali.py`:
-  - **Unique decoding.** δ = (1−ρ)/2. `error_linear` = ((1−ρ)/2 · dim/ρ + 1)/\|F\|, and `error_powers` = linear·(ff − 1).
-  - **Johnson.** δ = 1 − √ρ − η, where η = max(ρ/20, √ρ/100) if \|F\| ≤ 2¹⁵⁰, else √ρ/100. Then m = max(⌈√ρ/(2η)⌉, 3), L = 1/(2η√ρ), and `error_linear` = ((2(m+½)⁵ + 3(m+½)δρ)·(dim/ρ)/(3ρ√ρ) + (m+½)/√ρ)/\|F\|.
-  - **Float detail.** soundcalc recomputes η as 1 − √ρ − δ before taking the ceiling. With BabyBear⁵ this gives m = 51, not 50, at b = 2, 16 and 32. Mirror its exact operation order.
-  - **Per-round terms.** Commit round i uses `error_powers`(ρ, n/2^(i+1), 2). Affine batching uses `error_linear`(ρ, n). The query term is (1−δ)^q·2^−g.
-  - **DEEP-ALI terms.** ALI = L·C/\|F\|; soundcalc keeps the factor C even for linear batching (a TODO in its source). DEEP = L·(d(n + 2 − 1) + n − 1)/(\|F\| − n − \|D\|).
-  - **Totals.** bits = ⌊−log₂ ε⌋, and the total is the minimum over terms.
-- **p3-uni-stark and p3-security =0.9.0-rc.2**, already in `~/.cargo/registry`:
-  - **API.** `StarkSecurityParams::new(FriRegime{..}, modulus_bits, collision, constraints, max_degree, max_combo, batched_functions, quotient_chunks)`, then `ProvenSecurity`, `ConjecturedSecurity` and `LegacySecurity`.
-  - **Unique decoding.** α = (1 + (n + combo)/\|D\|)/2, and each commit round costs (ff − 1)(\|D\| + 1)/\|F\|.
-  - **List decoding.** DKT26 line count 8n(m+½)³/(3ρ⁻), with the best m searched.
-  - **Random words.** q·(−log₂(ρ + η)) with η = log₂(e/ρ)·ρ/modulus_bits, plus a commit term.
-  - **Batching.** Plonky3 batches with powers. Pass 2 batched functions to model our independent weights.
-- **winter-air =0.13.1**, `proof/security.rs`:
-  - **Proven.** `ProvenSecurity::compute` implements ePrint 2024/1553, Theorems 2 and 3. It uses blowup + 1 as the degree bound, 2 openings and α_UDR = (1 + (n+2)/\|D\|)/2.
-  - **No quartic option.** Model BabyBear⁴ as a 62-bit base field with a quadratic extension: 124 bits against 123.63, a 0.37-bit difference to explain.
-  - **Conjectured.** min(field bits, q·log₂ b) − 1. Grinding counts only once the query term reaches 80 bits.
-
-**Design, decided.**
-- **Implemented protocols, unique decoding only.** Johnson cannot help, because the H2 optimum lies inside the unique-decoding radius. The terms are:
-
-  | Term | Formula |
-  |---|---|
-  | Batching | Quartic modes: unique-decoding `error_linear` over E. v1 Fibonacci: none, since its FRI is coordinate-wise. v1 VM: the projection over the base field |
-  | Fold rounds | soundcalc's unique-decoding commit terms |
-  | ALI | 1/\|F_ch\| |
-  | Memory product (mem) | 3n/\|E\| (M5) |
-  | DEEP mask (deep, deepmp) | \|D\|/\|E\| (050 §3) |
-  | Query, 061 elementary | q·log₂(3/(2+κ)) for the quartic modes, q·log₂(6/(5+κ)) for v1 |
-  | Query, 050 path bound | q·log₂(1/(½+ρ)), for ext, extmp, deep and deepmp only |
-  | Hash collision | 128 bits |
-
-  Add the grinding g to every query term.
-- **Ceiling from T1.**
-  - **Fibonacci:** q·log₂(bn/max(bn/2, n − 3 + (b−1)n/2)) + g.
-  - **VM:** q + g, from the basic attack only.
-- **Legacy figure.** Print q·log₂ b + g labelled "does not hold (T1)".
-- **DEEP-ALI projection.** Mirror soundcalc's unique-decoding and Johnson terms exactly. This is the "after the fix" view and the basis of the cross-check, and it is labelled as not implemented.
-- **Statements.** Report the given statement and the worst case n = max_domain/b.
-- **CLI.** `stark4 security MODE (fib N | vm SOURCE STEPS) [--blowup B] [--queries Q] [--grinding G] [--extension K]`. Grinding above 0 and K = 5 are labelled as format changes.
-- **Plan deviation, to record.** p3's Johnson numbers come from running p3-security in the harness, not from a re-implementation in the calculator.
-
-**Expected values, by hand, still to be confirmed by the calculator.**
-- **H2 terms.** The numbers in the H2 table above.
-- **Unique-decoding field terms.**
-  - Quartic modes: about 111 bits at \|D\| = 2¹⁴ and 103 bits at \|D\| = 2²².
-  - v1, on the base field: 18.3 bits at 2¹⁴ and 10.3 bits at 2²² (H3).
-- **Johnson batching term with BabyBear⁴.** About 85 bits at b = 4 and about 75 bits at b = 16, both at n = 2¹². So 100 bits are out of reach under Johnson.
-- **100 bits without a format change.** b = 16 with about 202 queries, under the 061 elementary bound (0.4975 bits per query, field terms about 108 bits).
-- **128 bits.** Out of reach without a format change. Queries are capped at 256, and BabyBear⁴ allows at most about 111 bits under unique decoding. It needs DEEP-ALI and BabyBear⁵ (H4).
-
-### Next steps
-
-1. **Module.** Write `crates/core/src/security.rs` with no new dependencies, and add `pub mod security;` in `crates/core/src/lib.rs`. Its unit tests must reproduce:
-   - the H2 table: 8.42, 4.02 and 13.28 bits at n = 2¹², b = 4 and q = 32;
-   - soundcalc's numbers for one configuration.
-2. **CLI.** Add `security` to `phase4()` in `crates/cli/src/lib.rs`. `Mode::parse` knows only the quartic modes, so handle `v1` separately.
-3. **Cross-check.**
-   - **soundcalc.** Write a driver in the scratchpad that puts the clone on `sys.path`, then builds `FRIConfig` and `DeepAliConfig`, and run it outside the repository with `python3 -I`. Configuration:
-
-     | Parameter | Value |
-     |---|---|
-     | Field | BabyBear^4 |
-     | rho | 0.25 |
-     | trace_length | n |
-     | batch_size | w + 1 |
-     | power_batching, multilinear_batching | False, False |
-     | num_queries | 32 |
-     | FRI_folding_factors | [2]·r |
-     | FRI_early_stop_degree | 16, the final domain size |
-     | Grinding | 0 |
-     | hash_size_bits | 256 |
-     | num_constraints, AIR_max_degree, max_combo | C, d, 2 |
-
-   - **p3-security and winter-air.** Create a new harness in `comparisons/security/` that pins the crates with `=` versions, and add it to the workspace `exclude` list.
-   - **Differences.** Explain every difference above 1 bit. An unexplained one is a stop criterion.
-4. **Costs.** Generate one proof per implementable candidate (b = 4, 8 or 16; q ≤ 256) for Fibonacci 2¹² and the VM, and read the byte counts. Scale prover time from the 047 runs. Estimate the format-change candidates.
-5. **Record.** Write the Stage 3 results and the H1, H3 and H4 verdicts into this file, then commit.
-6. **Stage 4.**
-   - **Critic.** Run a fresh-context review. It must check the H2 derivation, the elementary bound and the v1 VM projection case.
-   - **Claims and README.** Update claims.md (L2, L3, M8, and an F9 cross-reference to T1 and T2), then make README match.
-   - **Explanation.** Finish "Explained for Dragan".
-   - **Check questions.** Write three, then STOP for Dragan to answer them without AI.
-
-### Open questions for Dragan
-
-1. **The fix.** An out-of-domain AIR check (DEEP-ALI) changes the proof format. Should it be a follow-up experiment rather than part of 061?
-2. **Headline bound.** Should the headline proven number be the 061 elementary bound, which uses published theorems only, or the 050 path bound, which only AI has reviewed? The current plan prints both and headlines the elementary bound.
-3. **Unrun attacks.** The v1 VM and mem attacks were not run. Should they be, before the critic? Running them needs a cheating prover for the `VmProof` format and for the product column.
-4. **Remaining gap.** Between the attack, (1+ρ)/2, and the path bound, ½ + ρ, a gap of ρ/2 per query remains. Is it worth closing?
-5. **Building downloaded crates.** Building p3-security and winter-air in `comparisons/security/` runs downloaded build scripts, as the existing Plonky3 and Winterfell harnesses already do. Is that acceptable here?
+**Dragan's decisions on the five open questions (2026-12-15).**
+1. **DEEP-ALI** is a separate follow-up experiment. 061 changes no proof format, protocol, transcript, prover or verifier.
+2. **Headline.** The conservative elementary bound is the headline, subject to review and applicability. The 050 path bound is shown separately, with its premises and review status. No conditional estimate is presented as an established end-to-end guarantee.
+3. **Untested modes** stay marked unverified. No attack is extended and no new one is written.
+4. **The remaining gap** between the attack and the path bound is an open question for a future mathematical experiment.
+5. **Reference libraries.** Pinned external libraries may be used in isolated environments, with exact revisions, versions, provenance and commands recorded. Their checkouts stay outside the repository.
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). Commit the first four sections before collecting any results.
 
@@ -517,6 +426,74 @@ Our deep mode does not do this: its one point is on the FRI input, and "no AIR e
 **H2 verdict.** Confirmed in its conclusion and wrong in its mechanism.
 - **Predicted:** a false identity agreeing on about d·n points, costing log₂(b/d) bits per query.
 - **Found:** the attack substitutes the next row, which no low-degree test reads. Per-query security stays below 1 bit at every blowup and constraint degree.
+
+### Stage 3b · Calculator
+
+**Result: implemented.** The module is [crates/core/src/security.rs](../../crates/core/src/security.rs), and the command is `stark4 security`. No proof format, prover, verifier or transcript changed.
+
+    cargo run --release --bin stark4 -- security MODE (fib N | vm SOURCE STEPS) \
+        [--blowup B] [--queries Q] [--grinding G] [--extension K]
+
+MODE is v1, ext, extmp, deep, deepmp or mem. The command prints every term for the given statement, then one summary line for the largest statement the configuration accepts, where |D| = max_domain.
+
+**What it prints.**
+
+| Estimate | Terms | Status |
+|---|---|---|
+| **Headline:** the implemented protocol under unique decoding, with the 061 elementary query bound | Query (derived). Batching, or the v1 VM projection (published). Each fold (published). ALI (derived). The memory product in mem and the DEEP mask in deep (derived). The hash term (assumption, Fiat–Shamir only) | Conditional |
+| 050 path bound | The same terms with q·log₂(1/2 + ρ) as the query term. ext, extmp, deep and deepmp only | Conditional, AI review only |
+| T1 ceiling | Fibonacci: the reserved-orbit rate. VM: 1/2 per query | Measured, same IOP or unverified, per mode |
+| Legacy | q·log₂ b + g | Does not hold here (T1) |
+| DEEP-ALI projection | soundcalc's terms under unique decoding and Johnson | Published formulas for a protocol that is not implemented |
+
+**Two soundness notions.**
+- **Interactive:** −log₂ of the sum of every term except the hash term. It bounds one run of the interactive protocol with ideal commitments.
+- **Fiat–Shamir:** the minimum over all terms, including 128 bits for BLAKE3-256 collisions. This is soundcalc's round-by-round convention. It assumes round-by-round soundness with these per-round errors, which nobody has proven for these protocols. An adversary that makes 2^t hash calls then succeeds with probability about 2^(t − bits).
+
+**Premises checked.** An estimate whose premise fails prints "no applicable proven estimate" and the premise. No other bound is substituted.
+- The degree lemma needs constraints of degree ≤ 2.
+- The elementary bound needs 0 < δ ≤ (1 − ρ)/2, and 2δ ≤ (1 − ρ)/2 for the v1 VM.
+- In deep it also needs δ ≤ 1/2 − ρ, which fails at b = 2.
+- The path bound needs ρ < 1/2 and one of its four modes.
+- The DEEP-ALI projection needs soundcalc's multi-point condition n + 2 < (1 − θ)|D|.
+
+**Modelling choices,** for the critic:
+- **Field terms at δ_U.** The batching and fold terms are evaluated at δ_U = (1 − ρ)/2, as soundcalc does. The derivations use a smaller δ, and these errors grow with δ, so this overstates them.
+- **v1 folds.** v1 folds three columns with one shared β, so each fold term is multiplied by 3 (a union bound).
+- **ALI is 1/|F_ch|, not L·C/|F_ch|.** Each constraint has its own independent weights, so the weights that cancel a failing constraint form a proper subspace.
+- **The 050 path bound at any n and b.** F9 records values only at n = 4096, b = 4 and q = 32. The 050 derivation is symbolic in n and ρ, and the calculator applies its per-query form 1/2 + ρ everywhere.
+- **A different batching charge.** 050 charges |D|/|E| for each correlated-agreement step (BCIKS20). The calculator uses BCHKS25's (δ_U|D| + 1)/|E|. The two differ by log₂(1/δ_U), at most 2 bits, in terms above 100 bits. No total changes.
+
+**Evidence.**
+- **Unit tests,** `cargo test -p stark-core --lib security`, 7 tests:
+  - the H2 table;
+  - the hand values for the field terms;
+  - every one of the 480 soundcalc rows (next item), exact in floor bits and within a relative 10⁻¹² in raw error;
+  - the Johnson multiplicity rounding;
+  - the premise checks, the labels and the flags for hypothetical parameters.
+- **The CLI** is covered by a test in [crates/cli/src/lib.rs](../../crates/cli/src/lib.rs).
+- **soundcalc output.** [docs/results/061-soundcalc.csv](../results/061-soundcalc.csv) holds soundcalc's output for 14 configurations: Fibonacci and VM shapes, b from 2 to 32, n = 2¹² and 2²⁰, BabyBear^k with k = 1, 4 and 5, and one run with q = 100 and g = 16. It was produced by [scripts/security/soundcalc_check.py](../../scripts/security/soundcalc_check.py):
+  - **Version:** soundcalc commit aa654545cf8ce168d08a585a0e05876580e8bb21 (2026-11-16, merge of PR #97), cloned outside the repository; Python 3.10.10.
+  - **Command:** `python3 -I scripts/security/soundcalc_check.py /path/to/soundcalc > docs/results/061-soundcalc.csv`, run from outside the checkout. The script refuses any other soundcalc commit.
+
+**Example,** `stark4 security ext fib 4096`, with the defaults b = 4 and q = 32:
+
+| Term | Bits | Basis |
+|---|---:|---|
+| Query, 061 elementary | 8.42 | derived |
+| Batching | 111.04 | published |
+| Fold 1 of 10 (the weakest) | 112.04 | published |
+| ALI | 123.63 | derived |
+| Hash collision | 128 | assumption |
+| **Interactive** and **Fiat–Shamir** | **8.42** | conditional |
+| 050 path bound instead | 13.28 | conditional, AI review only |
+| T1 ceiling | 21.71 | measured |
+| Legacy | 64 | does not hold |
+| DEEP-ALI, not implemented: unique decoding, Johnson | 21.70, 30.86 | published formulas |
+
+**Deviations from the plan.**
+- **Johnson.** The plan had a proven Johnson regime for the implemented protocols, with both soundcalc's and `p3-security`'s gaps. Johnson cannot help H2, because the optimal δ lies inside unique decoding. So the calculator applies Johnson only to the DEEP-ALI projection, through soundcalc's formulas.
+- **p3-security.** Its Johnson and random-words numbers come from running `p3-security` itself in Stage 3c, not from a re-implementation.
 
 ## Critic review
 

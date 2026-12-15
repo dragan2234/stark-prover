@@ -126,6 +126,10 @@ pub fn phase4() -> Result<()> {
     }
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd, rest @ ..] if cmd == "security" => {
+            println!("{}", security(rest)?);
+            Ok(())
+        }
         [cmd, m, file, kind, n, a, b, x, y] if kind == "fib" => {
             let p = PublicInputs {
                 length: n.parse()?,
@@ -152,8 +156,125 @@ pub fn phase4() -> Result<()> {
                 process(&air, cmd, mode, file)
             }
         }
-        _ => Err(
-            "stark4 prove|verify MODE FILE (fib N A B X Y | vm SOURCE STEPS INPUTS OUTPUTS)".into(),
-        ),
+        _ => Err(format!(
+            "stark4 prove|verify MODE FILE (fib N A B X Y | vm SOURCE STEPS INPUTS OUTPUTS)\n{SECURITY}"
+        )
+        .into()),
+    }
+}
+
+const SECURITY: &str = "stark4 security MODE (fib N | vm SOURCE STEPS) [--blowup B] [--queries Q] [--grinding G] [--extension K]\n  MODE is v1, ext, extmp, deep, deepmp or mem";
+
+fn vm_shape(
+    protocol: stark_core::security::Protocol,
+    program: &Program,
+    steps: u32,
+) -> Result<stark_core::security::Shape> {
+    use stark_core::{
+        quartic::Air,
+        security::{AirKind, Protocol, Shape},
+    };
+    fn shape<const W: usize>(air: &impl Air<W>) -> Result<Shape> {
+        match air.height() {
+            0 => Err("invalid VM length".into()),
+            height => Ok(Shape {
+                air: AirKind::Vm,
+                height,
+                width: air.width(),
+                constraints: air.count(),
+                degree: CpuAir::MAX_DEGREE,
+            }),
+        }
+    }
+    let air = CpuAir {
+        program,
+        initial: [F::ZERO; 8],
+        final_registers: [F::ZERO; 8],
+        limit: steps,
+    };
+    if protocol == Protocol::Mem {
+        shape(&MemoryAir::new(air))
+    } else if program.uses_memory() {
+        Err("LOAD and STORE require mem".into())
+    } else {
+        shape(&air)
+    }
+}
+
+/// `stark4 security`: the Experiment 061 estimates for one statement, then a
+/// summary for the largest statement the configuration accepts.
+pub fn security(args: &[String]) -> Result<String> {
+    use stark_core::security::{Parameters, Protocol, Shape, analyze};
+    let (mode, rest) = args.split_first().ok_or(SECURITY)?;
+    let protocol = Protocol::parse(mode).ok_or(SECURITY)?;
+    let mut program = None;
+    let (shape, options) = match rest {
+        [kind, n, options @ ..] if kind == "fib" => (Shape::fibonacci(n.parse()?), options),
+        [kind, source, steps, options @ ..] if kind == "vm" => {
+            let parsed: Program = fs::read_to_string(source)?.parse()?;
+            let shape = vm_shape(protocol, &parsed, steps.parse()?)?;
+            program = Some(parsed);
+            (shape, options)
+        }
+        _ => return Err(SECURITY.into()),
+    };
+    let mut p = Parameters::implemented(protocol);
+    let mut options = options.iter();
+    while let Some(flag) = options.next() {
+        let value = options.next().ok_or(SECURITY)?;
+        match flag.as_str() {
+            "--blowup" => p.blowup = value.parse()?,
+            "--queries" => p.queries = value.parse()?,
+            "--grinding" => p.grinding = value.parse()?,
+            "--extension" => p.extension = value.parse()?,
+            _ => return Err(SECURITY.into()),
+        }
+    }
+    let mut out = analyze(protocol, shape, p)?.to_string();
+    let largest = p.max_domain / p.blowup;
+    if largest > shape.height {
+        let shape = match &program {
+            Some(program) => vm_shape(protocol, program, u32::try_from(largest - 1)?)?,
+            None => Shape::fibonacci(largest),
+        };
+        let report = analyze(protocol, shape, p)?;
+        out += &format!(
+            "\n\nLargest statement this configuration accepts (|D| = max_domain):\n{}",
+            report.summary()
+        );
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::security;
+
+    fn run(args: &str) -> String {
+        let args: Vec<String> = args.split(' ').map(String::from).collect();
+        security(&args).unwrap()
+    }
+
+    #[test]
+    fn security_reports() {
+        let out = run("ext fib 4096");
+        assert!(out.contains("Parameters: valid today"), "{out}");
+        assert!(out.contains("Interactive: 8.42 bits"), "{out}");
+        assert!(out.contains("at most 21.71 bits"), "{out}");
+        assert!(out.contains("n = 2^20: headline"), "{out}");
+        let out = run("deep fib 4096 --blowup 2");
+        assert!(out.contains("No applicable proven estimate"), "{out}");
+        let out = run("ext fib 4096 --extension 5 --grinding 16");
+        assert!(out.contains("hypothetical"), "{out}");
+        let source = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../examples/programs/fibonacci.asm"
+        );
+        for mode in ["v1", "ext", "mem"] {
+            let out = run(&format!("{mode} vm {source} 100"));
+            assert!(out.contains("VM · n = 2^7"), "{out}");
+        }
+        assert!(security(&["ext".into(), "fib".into()]).is_err());
+        assert!(security(&["v2".into(), "fib".into(), "16".into()]).is_err());
     }
 }
