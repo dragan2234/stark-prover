@@ -112,6 +112,8 @@ Source sections in README: *Supported AIRs*, *Implementation choices*, chart cap
 |---|---|---|---|---|
 | M1 | On the documented Fibonacci fixture the four pre-existing quartic modes reproduce the pre-memory proof bytes. | measured | [060 hashes](experiments/060-vm-memory.md#results) | Any SHA-256 changes on that statement |
 | M2 | The cyclic boundary implementation fits degree below n given trace columns of degree below n and vanishing grid residuals. | conditional | [060 degree argument](experiments/060-vm-memory.md#results) | A shifted quotient exceeds n−1 under those conditions |
+| M3 | At 4,096 rows on one register loop the ratios of median proving time and bytes for mem over ext were 1.654× and 1.219×. The read/write case ran in mem alone. | measured | [raw runs](results/060-memory.csv) and [method](experiments/060-vm-memory.md#results) | Recomputed medians or lengths disagree |
+| M4 | The listed VM grid, proof and encoding fixtures pass, including rejection of the tested alterations. | measured | [grid](../crates/vm/src/memory.rs) and [wire tests](../tests/memory.rs) | A fixture produces the opposite result |
 
 ## Not in the register
 

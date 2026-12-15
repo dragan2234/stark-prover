@@ -90,6 +90,10 @@ use stark_core::{Domain, Result};
 
 pub(super) fn extend(trace: &Trace, d: Domain) -> Result<Vec<Vec<F>>> {
     let packed: Vec<_> = trace.rows.iter().map(Row::pack).collect();
+    extend_packed(&packed, d)
+}
+
+pub(super) fn extend_packed(packed: &[Vec<F>], d: Domain) -> Result<Vec<Vec<F>>> {
     let mut rows = vec![vec![F::ZERO; packed[0].len()]; d.size()];
     for j in 0..packed[0].len() {
         let values: Vec<_> = packed.iter().map(|r| r[j]).collect();

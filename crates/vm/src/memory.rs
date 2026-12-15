@@ -223,6 +223,105 @@ impl CpuAir<'_> {
     }
 }
 
+use stark_core::{
+    Domain,
+    quartic::{Air, Scope as K},
+};
+use std::time::{Duration, Instant};
+
+/// VM with separate main and product commitments. The public statement
+/// is the same as the CPU AIR, with a distinct transcript and header.
+pub struct MemoryAir<'a> {
+    cpu: CpuAir<'a>,
+    coins: Coins,
+}
+impl<'a> MemoryAir<'a> {
+    pub fn new(cpu: CpuAir<'a>) -> Self {
+        Self {
+            cpu,
+            coins: Coins {
+                alpha: E::ZERO,
+                gamma: E::ZERO,
+            },
+        }
+    }
+}
+impl Air<16> for MemoryAir<'_> {
+    type Row = Vec<F>;
+    const KIND: &'static [u8] = b"vmmem";
+    const MEMORY: bool = true;
+    fn height(&self) -> usize {
+        if !(1..1 << 27).contains(&self.cpu.limit) {
+            0
+        } else {
+            (self.cpu.limit as usize + 1).next_power_of_two()
+        }
+    }
+    fn deadline(&self) -> usize {
+        self.cpu.deadline()
+    }
+    fn width(&self) -> usize {
+        self.cpu.width() + DELTA_BITS + bits(self.height().max(1)) + 4
+    }
+    fn count(&self) -> usize {
+        self.cpu.count() + 38 + bits(self.height().max(1))
+    }
+    fn statement(&self) -> Vec<u8> {
+        self.cpu.statement()
+    }
+    fn leaf(&self, r: &[F]) -> [F; 16] {
+        super::proving::digest(r)
+    }
+    fn extend_timed(&self, _d: Domain) -> Result<(Vec<Vec<F>>, Duration)> {
+        Err("memory AIR requires two-phase extension")
+    }
+    fn extend_main(&self, d: Domain, grid: &mut Vec<Vec<F>>) -> Result<(Vec<Vec<F>>, Duration)> {
+        *grid = generate(&self.cpu, self.height())?;
+        let now = Instant::now();
+        let rows = super::polynomial::extend_packed(grid, d)?;
+        Ok((rows, now.elapsed()))
+    }
+    fn bind_memory(&self, alpha: E, gamma: E) -> Result<Self> {
+        Ok(Self {
+            cpu: self.cpu,
+            coins: Coins { alpha, gamma },
+        })
+    }
+    fn append_product(
+        &self,
+        d: Domain,
+        grid: &[Vec<F>],
+        rows: &mut [Vec<F>],
+    ) -> Result<Vec<[F; 4]>> {
+        let z = self.coins.product(grid, self.cpu.width())?;
+        let mut extended = vec![[F::ZERO; 4]; d.size()];
+        for j in 0..4 {
+            let col = z.iter().map(|r| r[j]).collect::<Vec<_>>();
+            for (r, v) in extended.iter_mut().zip(d.lde(&col)?) {
+                r[j] = v;
+            }
+        }
+        for (r, v) in rows.iter_mut().zip(&extended) {
+            r.extend_from_slice(v);
+        }
+        Ok(extended)
+    }
+    fn residuals(&self, r: &[F], s: &[F], mut emit: impl FnMut(K, F)) {
+        relations(&self.cpu, self.coins, r, s, |scope, v| {
+            emit(
+                match scope {
+                    Scope::First => K::First,
+                    Scope::Last => K::Last,
+                    Scope::Deadline => K::Deadline,
+                    Scope::Step => K::Step,
+                    Scope::All => K::All,
+                },
+                v,
+            )
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -288,6 +387,111 @@ mod tests {
             );
         }
     }
+    #[test]
+    fn forged_reads_and_clock_order() {
+        let c = coins();
+        for src in ["LOAD R0, [1]\nHALT", "STORE [1], R1\nLOAD R0, [1]\nHALT"] {
+            let p: Program = src.parse().unwrap();
+            let steps = p.instructions().len() as u32;
+            let mut air = CpuAir {
+                program: &p,
+                initial: [F::ZERO; 8],
+                final_registers: [F::ZERO; 8],
+                limit: steps,
+            };
+            let mut rows = generate(&air, 4).unwrap();
+            let w = Row::width(&p);
+            let i = steps as usize - 2;
+            let v = F::new(11);
+            // Even matching products and an internally consistent CPU cannot
+            // authorize a read different from the last write or initial zero.
+            rows[i][7] = v;
+            rows[i][w + CPU + 2] = v;
+            rows[i][w + TABLE + 2] = v;
+            air.final_registers[0] = v;
+            for r in &mut rows[i + 1..] {
+                r[11] = v;
+            }
+            for r in &mut rows[i..] {
+                r[w + VALUE] = v;
+            }
+            let z = c.product(&rows, w).unwrap();
+            assert!(check(&air, c, &rows, &z).is_err());
+        }
+        let p = "STORE [0], R0\nSTORE [0], R0\nHALT".parse().unwrap();
+        let air = CpuAir {
+            program: &p,
+            initial: [F::ZERO; 8],
+            final_registers: [F::ZERO; 8],
+            limit: 3,
+        };
+        let w = Row::width(&p);
+        let mut rows = generate(&air, 4).unwrap();
+        // Equal writes, unchanged value constraints. Only T2 sees the reversal.
+        for j in [CLOCK, TABLE] {
+            rows[0][w + j] = F::ONE;
+            rows[1][w + j] = F::ZERO;
+        }
+        rows[1][w + DELTA_BITS] = F::ONE;
+        let z = c.product(&rows, w).unwrap();
+        assert!(check(&air, c, &rows, &z).is_err());
+        // A field-valued negative difference cannot substitute for a bit.
+        rows[0][w + DELTA_BITS] = -F::new(2);
+        assert!(check(&air, c, &rows, &z).is_err());
+    }
+    #[test]
+    fn padding_cannot_interrupt_the_active_prefix() {
+        let p = "STORE [0], R0\nSTORE [1], R0\nHALT".parse().unwrap();
+        let air = CpuAir {
+            program: &p,
+            initial: [F::ZERO; 8],
+            final_registers: [F::ZERO; 8],
+            limit: 3,
+        };
+        let w = Row::width(&p);
+        let mut rows = generate(&air, 4).unwrap();
+        // Move the second write down and pad after the first instead.
+        // Both tuples still occur exactly once. Only T6 forbids reactivation.
+        let (a, b) = rows.split_at_mut(2);
+        b[0][w + CLOCK..].copy_from_slice(&a[1][w + CLOCK..]);
+        a[1][w + CLOCK..].fill(F::ZERO);
+        a[1][w + CLOCK] = F::ONE;
+        a[0][w + SAME] = F::ONE;
+        a[0][w + KEEP] = F::ONE;
+        b[0][w + DELTA_BITS] = F::ONE;
+        let c = coins();
+        let z = c.product(&rows, w).unwrap();
+        assert!(check(&air, c, &rows, &z).is_err());
+    }
+
+    #[test]
+    fn address_bits_reject_an_otherwise_consistent_store() {
+        let p = "STORE [R1], R0\nHALT".parse().unwrap();
+        let mut air = CpuAir {
+            program: &p,
+            initial: [F::ZERO; 8],
+            final_registers: [F::ZERO; 8],
+            limit: 2,
+        };
+        let mut rows = generate(&air, 4).unwrap();
+        let w = Row::width(&p);
+        let address = F::new(256);
+        air.initial[1] = address;
+        air.final_registers[1] = address;
+        for r in &mut rows {
+            r[12] = address; // R1
+            r[w + ADDR] = address;
+        }
+        rows[0][3] = address; // source a
+        rows[0][8] = F::ZERO;
+        rows[0][9] = address.inverse().unwrap();
+        rows[0][w + CPU + 1] = address;
+        rows[0][w + TABLE + 1] = address;
+        let c = coins();
+        let z = c.product(&rows, w).unwrap();
+        assert!(check(&air, c, &rows, &z).is_err());
+    }
+
     #[test]
     fn reject_false_rows() {
         let p = "SET R0, 7\nSTORE [5], R0\nLOAD R0, [5]\nHALT"

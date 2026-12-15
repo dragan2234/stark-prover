@@ -1,6 +1,6 @@
 # 060 · Read/write memory for the VM
 
-**Status:** in progress (Stage 2 complete, Stage 3 next) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
+**Status:** in progress (Stage 3 implemented, awaiting critic) · **Started:** 2026-12-15 · **Branch:** research/060-vm-memory · **Agents:** Claude Code (design), Codex (implementation)
 
 <!-- Status moves through: in progress → awaiting critic → awaiting Dragan → done (check questions passed YYYY-MM-DD). It can also end as stopped (prior art or stop criterion). -->
 
@@ -198,6 +198,33 @@ Stage 1 was approved after the prior-art stop. The repository groups Stages 2 an
 | extmp | `1216c8159175caea1f6ace6aa4b90ab3e15cdd937d0e032c0d815813646550fa` |
 | deep | `869399c37d3a28e309c53b66d55ae2be4e3e110a678b3f441ce3a20bc14cead3` |
 | deepmp | `6cd07f93dc97ba7d998560466ac2fd9955f1d3fc2588dff4bb139c598fc19320` |
+
+### Stage 3 · two commitments and cost
+
+The [pipeline](../../crates/core/src/experimental.rs) binds the statement and main root, draws α and γ, then binds the separate four-coordinate product tree before drawing composition weights. The parameters use the combined width. The main tree opens the prefix and the auxiliary tree opens the suffix at exactly the same positions. Both feed the existing quotient and FRI projection. The extra scalar residual count is **38+k**, superseding the logical count in the design. There are four additional opcode checks, three CPU masks, 13+k table bit, address and padding checks, three table masks, seven ordering and value checks including the linear boundary, and eight product coordinates.
+
+```sh
+cargo build --release --bin vm --bin stark4
+target/release/vm run examples/programs/array_sum.asm
+for op in prove verify; do
+  target/release/stark4 "$op" mem target/array.bin vm examples/programs/array_sum.asm 28 0,0,0,0,0,0,0,0 0,0,1,6,0,0,0,0
+done
+cargo test -p stark-vm
+cargo test --test memory
+cargo run --release --example memory_cost
+```
+
+[Grid tests](../../crates/vm/src/memory.rs) exercise wrong reads with recomputed matching products, clock reversal, nonbinary differences, altered rows, invalid addresses and product changes. [Proof tests](../../tests/memory.rs) exercise deterministic encoding, truncation, trailing data, altered roots, public output and mode binding. Independent replay computes the expected product root and checks that substituting the root from challenges drawn too early fails. A grid test checks polynomial identities directly. It does not measure a cheating prover's success probability.
+
+**Measured cost.** [Raw CSV](../results/060-memory.csv) from the [release example](../../examples/memory_cost.rs) on Apple M1 Pro, 16 GiB, Rust 1.98.1, default features and configuration. One warmup then four timed executions per case, alternating the two register-only modes in each pair. Each program has six instructions, 4,002 executed steps and 4,096 padded rows. Times are medians of in-process prove (including encoding) and verify (from bytes), excluding parsing and file I/O.
+
+| Program | Mode | Prove ms | Verify ms | Bytes |
+|---|---|---:|---:|---:|
+| Register copies | ext | 65.023 | 1.937 | 264,743 |
+| Register copies | mem | 107.542 | 2.378 | 322,762 |
+| 1,000 stores and 1,000 loads | mem | 107.290 | 2.371 | 322,762 |
+
+For the same register program the ratios of medians are **1.654×** proving time and **1.219×** proof size. Neither meets the 3× redirect criterion. No ext measurement exists for LOAD/STORE because that mode rejects the program. The small sample supports this stop decision only. The near equality between the two mem cases is consistent with fixed-height padding. No throughput or scaling claim follows.
 
 ## Critic review
 

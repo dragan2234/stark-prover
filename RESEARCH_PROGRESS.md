@@ -90,3 +90,5 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 
 - Stage 1 at `3c613a3` recorded prior art, stops and design. The user approved continuing for engineering and learning.
 - Stage 2 implemented execution and grid constraints. VM unit, VM integration and Phase 4 tests passed. Legacy fixtures matched. Next integrate both commitments and measure the 3× stop before review.
+
+- Stage 3 added the STK6 prover, verifier, CLI, proof tests and [cost check](docs/results/060-memory.csv). Neither cost threshold fired. All four workspace test configurations, Clippy, formatting and Lean audit passed. Two extra grid cases passed locally and in release with all features. Next run the separate critic review and record the understanding check.

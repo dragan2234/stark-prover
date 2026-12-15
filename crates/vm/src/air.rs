@@ -2,6 +2,7 @@
 use super::{Error, Opcode, Program, Registers, Row, Trace};
 use stark_core::{BabyBear as F, MODULUS};
 
+#[derive(Clone, Copy)]
 pub struct CpuAir<'a> {
     pub program: &'a Program,
     pub initial: Registers,

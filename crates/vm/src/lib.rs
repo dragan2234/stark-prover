@@ -54,6 +54,7 @@ impl std::error::Error for Error {}
 mod interpreter;
 pub use interpreter::{Access, Interpreter};
 mod memory;
+pub use memory::MemoryAir;
 
 mod trace;
 pub use trace::{Row, Trace};

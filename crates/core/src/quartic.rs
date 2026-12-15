@@ -17,6 +17,30 @@ pub enum Scope {
 pub trait Air<const W: usize> {
     type Row: AsRef<[F]>;
     const KIND: &'static [u8];
+    const MEMORY: bool = false;
+    /// Retain the original grid for a second commitment only in memory mode.
+    fn extend_main(
+        &self,
+        d: Domain,
+        _grid: &mut Vec<Self::Row>,
+    ) -> Result<(Vec<Self::Row>, std::time::Duration)> {
+        self.extend_timed(d)
+    }
+    fn bind_memory(&self, _alpha: E, _gamma: E) -> Result<Self>
+    where
+        Self: Sized,
+    {
+        Err("not a memory AIR")
+    }
+    fn append_product(
+        &self,
+        _d: Domain,
+        _grid: &[Self::Row],
+        _rows: &mut [Self::Row],
+    ) -> Result<Vec<[F; 4]>> {
+        Err("not a memory AIR")
+    }
+
     fn height(&self) -> usize;
     fn width(&self) -> usize;
     fn count(&self) -> usize;
