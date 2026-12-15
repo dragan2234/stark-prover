@@ -1,0 +1,381 @@
+config,source,term,bits
+fib-n12-b4,p3 proven unique,air-composition,120.41503749927884
+fib-n12-b4,p3 proven unique,deep-ali,109.99982390051356
+fib-n12-b4,p3 proven unique,low-degree-test,21.69379276172509
+fib-n12-b4,p3 proven unique,batch-combination,109
+fib-n12-b4,p3 proven unique,commitment-collision,128
+fib-n12-b4,p3 proven unique,total,21.69379276172509
+fib-n12-b4,p3 proven Johnson,air-composition,109.44853204737309
+fib-n12-b4,p3 proven Johnson,deep-ali,99.03331844860782
+fib-n12-b4,p3 proven Johnson,low-degree-test,31.97692264820307
+fib-n12-b4,p3 proven Johnson,batch-combination,75.68509388153231
+fib-n12-b4,p3 proven Johnson,commitment-collision,128
+fib-n12-b4,p3 proven Johnson,total,31.97692264820307
+fib-n12-b4,p3 conjectured random words,air-composition,120.41503749927884
+fib-n12-b4,p3 conjectured random words,deep-ali,109.99982390051356
+fib-n12-b4,p3 conjectured random words,ldt-query-phase,62.72558799387435
+fib-n12-b4,p3 conjectured random words,ldt-commit-phase,108.99991194756987
+fib-n12-b4,p3 conjectured random words,batch-combination,109
+fib-n12-b4,p3 conjectured random words,commitment-collision,128
+fib-n12-b4,p3 conjectured random words,total,62.72558799387435
+fib-n12-b4,p3 legacy,air-composition,120.41503749927884
+fib-n12-b4,p3 legacy,deep-ali,109.99982390051356
+fib-n12-b4,p3 legacy,ldt-query-phase,64
+fib-n12-b4,p3 legacy,batch-combination,109
+fib-n12-b4,p3 legacy,commitment-collision,128
+fib-n12-b4,p3 legacy,total,64
+fib-n12-b4,winterfell proven unique,total,21
+fib-n12-b4,winterfell proven Johnson,total,31
+fib-n12-b4,winterfell conjectured,total,63
+fib-n12-b8,p3 proven unique,air-composition,120.41503749927884
+fib-n12-b8,p3 proven unique,deep-ali,109.99982390051356
+fib-n12-b8,p3 proven unique,low-degree-test,26.55989534289688
+fib-n12-b8,p3 proven unique,batch-combination,108
+fib-n12-b8,p3 proven unique,commitment-collision,128
+fib-n12-b8,p3 proven unique,total,26.55989534289688
+fib-n12-b8,p3 proven Johnson,air-composition,108.94853204737309
+fib-n12-b8,p3 proven Johnson,deep-ali,98.53331844860782
+fib-n12-b8,p3 proven Johnson,low-degree-test,47.976922648203065
+fib-n12-b8,p3 proven Johnson,batch-combination,73.68509388153231
+fib-n12-b8,p3 proven Johnson,commitment-collision,128
+fib-n12-b8,p3 proven Johnson,total,47.976922648203065
+fib-n12-b8,p3 conjectured random words,air-composition,120.41503749927884
+fib-n12-b8,p3 conjectured random words,deep-ali,109.99982390051356
+fib-n12-b8,p3 conjectured random words,ldt-query-phase,94.36190830330801
+fib-n12-b8,p3 conjectured random words,ldt-commit-phase,107.99995597311317
+fib-n12-b8,p3 conjectured random words,batch-combination,108
+fib-n12-b8,p3 conjectured random words,commitment-collision,128
+fib-n12-b8,p3 conjectured random words,total,94.36190830330801
+fib-n12-b8,p3 legacy,air-composition,120.41503749927884
+fib-n12-b8,p3 legacy,deep-ali,109.99982390051356
+fib-n12-b8,p3 legacy,ldt-query-phase,96
+fib-n12-b8,p3 legacy,batch-combination,108
+fib-n12-b8,p3 legacy,commitment-collision,128
+fib-n12-b8,p3 legacy,total,96
+fib-n12-b8,winterfell proven unique,total,26
+fib-n12-b8,winterfell proven Johnson,total,47
+fib-n12-b8,winterfell conjectured,total,95
+fib-n12-b16,p3 proven unique,air-composition,120.41503749927884
+fib-n12-b16,p3 proven unique,deep-ali,109.99982390051356
+fib-n12-b16,p3 proven unique,low-degree-test,29.19986309256043
+fib-n12-b16,p3 proven unique,batch-combination,107
+fib-n12-b16,p3 proven unique,commitment-collision,128
+fib-n12-b16,p3 proven unique,total,29.19986309256043
+fib-n12-b16,p3 proven Johnson,air-composition,108.44853204737309
+fib-n12-b16,p3 proven Johnson,deep-ali,98.03331844860782
+fib-n12-b16,p3 proven Johnson,low-degree-test,63.97692264820307
+fib-n12-b16,p3 proven Johnson,batch-combination,71.68509388153231
+fib-n12-b16,p3 proven Johnson,commitment-collision,128
+fib-n12-b16,p3 proven Johnson,total,63.97692264820307
+fib-n12-b16,p3 conjectured random words,air-composition,120.41503749927884
+fib-n12-b16,p3 conjectured random words,deep-ali,109.99982390051356
+fib-n12-b16,p3 conjectured random words,ldt-query-phase,126.00107116196217
+fib-n12-b16,p3 conjectured random words,ldt-commit-phase,106.99997798638864
+fib-n12-b16,p3 conjectured random words,batch-combination,107
+fib-n12-b16,p3 conjectured random words,commitment-collision,128
+fib-n12-b16,p3 conjectured random words,total,106.99997798638864
+fib-n12-b16,p3 legacy,air-composition,120.41503749927884
+fib-n12-b16,p3 legacy,deep-ali,109.99982390051356
+fib-n12-b16,p3 legacy,ldt-query-phase,128
+fib-n12-b16,p3 legacy,batch-combination,107
+fib-n12-b16,p3 legacy,commitment-collision,128
+fib-n12-b16,p3 legacy,total,107
+fib-n12-b16,winterfell proven unique,total,29
+fib-n12-b16,winterfell proven Johnson,total,62
+fib-n12-b16,winterfell conjectured,total,123
+fib-n12-b2,p3 proven unique,air-composition,120.41503749927884
+fib-n12-b2,p3 proven unique,deep-ali,109.99982390051356
+fib-n12-b2,p3 proven unique,low-degree-test,13.273686551679232
+fib-n12-b2,p3 proven unique,batch-combination,110
+fib-n12-b2,p3 proven unique,commitment-collision,128
+fib-n12-b2,p3 proven unique,total,13.273686551679232
+fib-n12-b2,p3 proven Johnson,air-composition,109.94853204737309
+fib-n12-b2,p3 proven Johnson,deep-ali,99.53331844860782
+fib-n12-b2,p3 proven Johnson,low-degree-test,15.976922648203063
+fib-n12-b2,p3 proven Johnson,batch-combination,77.68509388153231
+fib-n12-b2,p3 proven Johnson,commitment-collision,128
+fib-n12-b2,p3 proven Johnson,total,15.976922648203063
+fib-n12-b2,p3 conjectured random words,air-composition,120.41503749927884
+fib-n12-b2,p3 conjectured random words,deep-ali,109.99982390051356
+fib-n12-b2,p3 conjectured random words,ldt-query-phase,31.092155374725888
+fib-n12-b2,p3 conjectured random words,ldt-commit-phase,109.99982390051356
+fib-n12-b2,p3 conjectured random words,batch-combination,110
+fib-n12-b2,p3 conjectured random words,commitment-collision,128
+fib-n12-b2,p3 conjectured random words,total,31.092155374725888
+fib-n12-b2,p3 legacy,air-composition,120.41503749927884
+fib-n12-b2,p3 legacy,deep-ali,109.99982390051356
+fib-n12-b2,p3 legacy,ldt-query-phase,32
+fib-n12-b2,p3 legacy,batch-combination,110
+fib-n12-b2,p3 legacy,commitment-collision,128
+fib-n12-b2,p3 legacy,total,32
+fib-n12-b2,winterfell proven unique,total,13
+fib-n12-b2,winterfell proven Johnson,total,15
+fib-n12-b2,winterfell conjectured,total,31
+fib-n20-b4,p3 proven unique,air-composition,120.41503749927884
+fib-n20-b4,p3 proven unique,deep-ali,101.99999931206956
+fib-n20-b4,p3 proven unique,low-degree-test,21.698283352584316
+fib-n20-b4,p3 proven unique,batch-combination,101
+fib-n20-b4,p3 proven unique,commitment-collision,128
+fib-n20-b4,p3 proven unique,total,21.698283352584316
+fib-n20-b4,p3 proven Johnson,air-composition,109.44853204737309
+fib-n20-b4,p3 proven Johnson,deep-ali,91.03349386016382
+fib-n20-b4,p3 proven Johnson,low-degree-test,31.97692264820307
+fib-n20-b4,p3 proven Johnson,batch-combination,67.68544476914207
+fib-n20-b4,p3 proven Johnson,commitment-collision,128
+fib-n20-b4,p3 proven Johnson,total,31.97692264820307
+fib-n20-b4,p3 conjectured random words,air-composition,120.41503749927884
+fib-n20-b4,p3 conjectured random words,deep-ali,101.99999931206956
+fib-n20-b4,p3 conjectured random words,ldt-query-phase,62.72558799387435
+fib-n20-b4,p3 conjectured random words,ldt-commit-phase,100.99999965603473
+fib-n20-b4,p3 conjectured random words,batch-combination,101
+fib-n20-b4,p3 conjectured random words,commitment-collision,128
+fib-n20-b4,p3 conjectured random words,total,62.72558799387435
+fib-n20-b4,p3 legacy,air-composition,120.41503749927884
+fib-n20-b4,p3 legacy,deep-ali,101.99999931206956
+fib-n20-b4,p3 legacy,ldt-query-phase,64
+fib-n20-b4,p3 legacy,batch-combination,101
+fib-n20-b4,p3 legacy,commitment-collision,128
+fib-n20-b4,p3 legacy,total,64
+fib-n20-b4,winterfell proven unique,total,21
+fib-n20-b4,winterfell proven Johnson,total,31
+fib-n20-b4,winterfell conjectured,total,63
+vm-n12-b4,p3 proven unique,air-composition,116.5906090638623
+vm-n12-b4,p3 proven unique,deep-ali,109.4149200972329
+vm-n12-b4,p3 proven unique,low-degree-test,21.69379276172509
+vm-n12-b4,p3 proven unique,batch-combination,109
+vm-n12-b4,p3 proven unique,commitment-collision,128
+vm-n12-b4,p3 proven unique,total,21.69379276172509
+vm-n12-b4,p3 proven Johnson,air-composition,105.62410361195656
+vm-n12-b4,p3 proven Johnson,deep-ali,98.44841464532715
+vm-n12-b4,p3 proven Johnson,low-degree-test,31.97692264820307
+vm-n12-b4,p3 proven Johnson,batch-combination,75.68509388153231
+vm-n12-b4,p3 proven Johnson,commitment-collision,128
+vm-n12-b4,p3 proven Johnson,total,31.97692264820307
+vm-n12-b4,p3 conjectured random words,air-composition,116.5906090638623
+vm-n12-b4,p3 conjectured random words,deep-ali,109.4149200972329
+vm-n12-b4,p3 conjectured random words,ldt-query-phase,62.72558799387435
+vm-n12-b4,p3 conjectured random words,ldt-commit-phase,108.99991194756987
+vm-n12-b4,p3 conjectured random words,batch-combination,109
+vm-n12-b4,p3 conjectured random words,commitment-collision,128
+vm-n12-b4,p3 conjectured random words,total,62.72558799387435
+vm-n12-b4,p3 legacy,air-composition,116.5906090638623
+vm-n12-b4,p3 legacy,deep-ali,109.4149200972329
+vm-n12-b4,p3 legacy,ldt-query-phase,64
+vm-n12-b4,p3 legacy,batch-combination,109
+vm-n12-b4,p3 legacy,commitment-collision,128
+vm-n12-b4,p3 legacy,total,64
+vm-n12-b4,winterfell proven unique,total,21
+vm-n12-b4,winterfell proven Johnson,total,31
+vm-n12-b4,winterfell conjectured,total,63
+vm-n20-b4,p3 proven unique,air-composition,116.5906090638623
+vm-n20-b4,p3 proven unique,deep-ali,101.41503704065852
+vm-n20-b4,p3 proven unique,low-degree-test,21.698283352584316
+vm-n20-b4,p3 proven unique,batch-combination,101
+vm-n20-b4,p3 proven unique,commitment-collision,128
+vm-n20-b4,p3 proven unique,total,21.698283352584316
+vm-n20-b4,p3 proven Johnson,air-composition,105.62410361195656
+vm-n20-b4,p3 proven Johnson,deep-ali,90.44853158875277
+vm-n20-b4,p3 proven Johnson,low-degree-test,31.97692264820307
+vm-n20-b4,p3 proven Johnson,batch-combination,67.68544476914207
+vm-n20-b4,p3 proven Johnson,commitment-collision,128
+vm-n20-b4,p3 proven Johnson,total,31.97692264820307
+vm-n20-b4,p3 conjectured random words,air-composition,116.5906090638623
+vm-n20-b4,p3 conjectured random words,deep-ali,101.41503704065852
+vm-n20-b4,p3 conjectured random words,ldt-query-phase,62.72558799387435
+vm-n20-b4,p3 conjectured random words,ldt-commit-phase,100.99999965603473
+vm-n20-b4,p3 conjectured random words,batch-combination,101
+vm-n20-b4,p3 conjectured random words,commitment-collision,128
+vm-n20-b4,p3 conjectured random words,total,62.72558799387435
+vm-n20-b4,p3 legacy,air-composition,116.5906090638623
+vm-n20-b4,p3 legacy,deep-ali,101.41503704065852
+vm-n20-b4,p3 legacy,ldt-query-phase,64
+vm-n20-b4,p3 legacy,batch-combination,101
+vm-n20-b4,p3 legacy,commitment-collision,128
+vm-n20-b4,p3 legacy,total,64
+vm-n20-b4,winterfell proven unique,total,21
+vm-n20-b4,winterfell proven Johnson,total,31
+vm-n20-b4,winterfell conjectured,total,63
+fib-n12-b4-q100-g16,p3 proven unique,air-composition,120.41503749927884
+fib-n12-b4-q100-g16,p3 proven unique,deep-ali,109.99982390051356
+fib-n12-b4-q100-g16,p3 proven unique,low-degree-test,83.7931023803909
+fib-n12-b4-q100-g16,p3 proven unique,batch-combination,109
+fib-n12-b4-q100-g16,p3 proven unique,commitment-collision,128
+fib-n12-b4-q100-g16,p3 proven unique,total,83.7931023803909
+fib-n12-b4-q100-g16,p3 proven Johnson,air-composition,117.24511249783653
+fib-n12-b4-q100-g16,p3 proven Johnson,deep-ali,106.82989889907125
+fib-n12-b4-q100-g16,p3 proven Johnson,low-degree-test,99.00749985576877
+fib-n12-b4-q100-g16,p3 proven Johnson,batch-combination,99.0748352329226
+fib-n12-b4-q100-g16,p3 proven Johnson,commitment-collision,128
+fib-n12-b4-q100-g16,p3 proven Johnson,total,99.00749985576877
+fib-n12-b4-q100-g16,p3 conjectured random words,air-composition,120.41503749927884
+fib-n12-b4-q100-g16,p3 conjectured random words,deep-ali,109.99982390051356
+fib-n12-b4-q100-g16,p3 conjectured random words,ldt-query-phase,212.01746248085735
+fib-n12-b4-q100-g16,p3 conjectured random words,ldt-commit-phase,108.99991194756987
+fib-n12-b4-q100-g16,p3 conjectured random words,batch-combination,109
+fib-n12-b4-q100-g16,p3 conjectured random words,commitment-collision,128
+fib-n12-b4-q100-g16,p3 conjectured random words,total,108.99991194756987
+fib-n12-b4-q100-g16,p3 legacy,air-composition,120.41503749927884
+fib-n12-b4-q100-g16,p3 legacy,deep-ali,109.99982390051356
+fib-n12-b4-q100-g16,p3 legacy,ldt-query-phase,216
+fib-n12-b4-q100-g16,p3 legacy,batch-combination,109
+fib-n12-b4-q100-g16,p3 legacy,commitment-collision,128
+fib-n12-b4-q100-g16,p3 legacy,total,109
+fib-n12-b4-q100-g16,winterfell proven unique,total,83
+fib-n12-b4-q100-g16,winterfell proven Johnson,total,81
+fib-n12-b4-q100-g16,winterfell conjectured,total,123
+fib-n12-b4-k1,p3 proven unique,air-composition,27.415037499278846
+fib-n12-b4-k1,p3 proven unique,deep-ali,16.999823900513558
+fib-n12-b4-k1,p3 proven unique,low-degree-test,15.999911947569878
+fib-n12-b4-k1,p3 proven unique,batch-combination,16
+fib-n12-b4-k1,p3 proven unique,commitment-collision,128
+fib-n12-b4-k1,p3 proven unique,total,15.999911947569878
+fib-n12-b4-k1,p3 proven Johnson,air-composition,24.60768257722124
+fib-n12-b4-k1,p3 proven Johnson,deep-ali,14.192468978455953
+fib-n12-b4-k1,p3 proven Johnson,low-degree-test,7.162545471076715
+fib-n12-b4-k1,p3 proven Johnson,batch-combination,7.162545471076715
+fib-n12-b4-k1,p3 proven Johnson,commitment-collision,128
+fib-n12-b4-k1,p3 proven Johnson,total,7.162545471076715
+fib-n12-b4-k1,p3 conjectured random words,air-composition,27.415037499278846
+fib-n12-b4-k1,p3 conjectured random words,deep-ali,16.999823900513558
+fib-n12-b4-k1,p3 conjectured random words,ldt-query-phase,58.98468436456973
+fib-n12-b4-k1,p3 conjectured random words,ldt-commit-phase,15.999911947569878
+fib-n12-b4-k1,p3 conjectured random words,batch-combination,16
+fib-n12-b4-k1,p3 conjectured random words,commitment-collision,128
+fib-n12-b4-k1,p3 conjectured random words,total,15.999911947569878
+fib-n12-b4-k1,p3 legacy,air-composition,27.415037499278846
+fib-n12-b4-k1,p3 legacy,deep-ali,16.999823900513558
+fib-n12-b4-k1,p3 legacy,ldt-query-phase,64
+fib-n12-b4-k1,p3 legacy,batch-combination,16
+fib-n12-b4-k1,p3 legacy,commitment-collision,128
+fib-n12-b4-k1,p3 legacy,total,16
+fib-n12-b4-k1,winterfell,unsupported,
+fib-n12-b2-k5,p3 proven unique,air-composition,151.41503749927884
+fib-n12-b2-k5,p3 proven unique,deep-ali,140.99982390051355
+fib-n12-b2-k5,p3 proven unique,low-degree-test,13.273686551679232
+fib-n12-b2-k5,p3 proven unique,batch-combination,141
+fib-n12-b2-k5,p3 proven unique,commitment-collision,128
+fib-n12-b2-k5,p3 proven unique,total,13.273686551679232
+fib-n12-b2-k5,p3 proven Johnson,air-composition,140.9485320473731
+fib-n12-b2-k5,p3 proven Johnson,deep-ali,130.53331844860782
+fib-n12-b2-k5,p3 proven Johnson,low-degree-test,15.976922648203063
+fib-n12-b2-k5,p3 proven Johnson,batch-combination,108.68509388153231
+fib-n12-b2-k5,p3 proven Johnson,commitment-collision,128
+fib-n12-b2-k5,p3 proven Johnson,total,15.976922648203063
+fib-n12-b2-k5,p3 conjectured random words,air-composition,151.41503749927884
+fib-n12-b2-k5,p3 conjectured random words,deep-ali,140.99982390051355
+fib-n12-b2-k5,p3 conjectured random words,ldt-query-phase,31.273473798122513
+fib-n12-b2-k5,p3 conjectured random words,ldt-commit-phase,140.99982390051355
+fib-n12-b2-k5,p3 conjectured random words,batch-combination,141
+fib-n12-b2-k5,p3 conjectured random words,commitment-collision,128
+fib-n12-b2-k5,p3 conjectured random words,total,31.273473798122513
+fib-n12-b2-k5,p3 legacy,air-composition,151.41503749927884
+fib-n12-b2-k5,p3 legacy,deep-ali,140.99982390051355
+fib-n12-b2-k5,p3 legacy,ldt-query-phase,32
+fib-n12-b2-k5,p3 legacy,batch-combination,141
+fib-n12-b2-k5,p3 legacy,commitment-collision,128
+fib-n12-b2-k5,p3 legacy,total,32
+fib-n12-b2-k5,winterfell,unsupported,
+fib-n12-b4-k5,p3 proven unique,air-composition,151.41503749927884
+fib-n12-b4-k5,p3 proven unique,deep-ali,140.99982390051355
+fib-n12-b4-k5,p3 proven unique,low-degree-test,21.69379276172509
+fib-n12-b4-k5,p3 proven unique,batch-combination,140
+fib-n12-b4-k5,p3 proven unique,commitment-collision,128
+fib-n12-b4-k5,p3 proven unique,total,21.69379276172509
+fib-n12-b4-k5,p3 proven Johnson,air-composition,140.4485320473731
+fib-n12-b4-k5,p3 proven Johnson,deep-ali,130.03331844860782
+fib-n12-b4-k5,p3 proven Johnson,low-degree-test,31.97692264820307
+fib-n12-b4-k5,p3 proven Johnson,batch-combination,106.68509388153231
+fib-n12-b4-k5,p3 proven Johnson,commitment-collision,128
+fib-n12-b4-k5,p3 proven Johnson,total,31.97692264820307
+fib-n12-b4-k5,p3 conjectured random words,air-composition,151.41503749927884
+fib-n12-b4-k5,p3 conjectured random words,deep-ali,140.99982390051355
+fib-n12-b4-k5,p3 conjectured random words,ldt-query-phase,62.97931294221146
+fib-n12-b4-k5,p3 conjectured random words,ldt-commit-phase,139.99991194756987
+fib-n12-b4-k5,p3 conjectured random words,batch-combination,140
+fib-n12-b4-k5,p3 conjectured random words,commitment-collision,128
+fib-n12-b4-k5,p3 conjectured random words,total,62.97931294221146
+fib-n12-b4-k5,p3 legacy,air-composition,151.41503749927884
+fib-n12-b4-k5,p3 legacy,deep-ali,140.99982390051355
+fib-n12-b4-k5,p3 legacy,ldt-query-phase,64
+fib-n12-b4-k5,p3 legacy,batch-combination,140
+fib-n12-b4-k5,p3 legacy,commitment-collision,128
+fib-n12-b4-k5,p3 legacy,total,64
+fib-n12-b4-k5,winterfell,unsupported,
+fib-n12-b8-k5,p3 proven unique,air-composition,151.41503749927884
+fib-n12-b8-k5,p3 proven unique,deep-ali,140.99982390051355
+fib-n12-b8-k5,p3 proven unique,low-degree-test,26.55989534289688
+fib-n12-b8-k5,p3 proven unique,batch-combination,139
+fib-n12-b8-k5,p3 proven unique,commitment-collision,128
+fib-n12-b8-k5,p3 proven unique,total,26.55989534289688
+fib-n12-b8-k5,p3 proven Johnson,air-composition,139.9485320473731
+fib-n12-b8-k5,p3 proven Johnson,deep-ali,129.53331844860782
+fib-n12-b8-k5,p3 proven Johnson,low-degree-test,47.976922648203065
+fib-n12-b8-k5,p3 proven Johnson,batch-combination,104.68509388153231
+fib-n12-b8-k5,p3 proven Johnson,commitment-collision,128
+fib-n12-b8-k5,p3 proven Johnson,total,47.976922648203065
+fib-n12-b8-k5,p3 conjectured random words,air-composition,151.41503749927884
+fib-n12-b8-k5,p3 conjectured random words,deep-ali,140.99982390051355
+fib-n12-b8-k5,p3 conjectured random words,ldt-query-phase,94.68701455184487
+fib-n12-b8-k5,p3 conjectured random words,ldt-commit-phase,138.99995597311317
+fib-n12-b8-k5,p3 conjectured random words,batch-combination,139
+fib-n12-b8-k5,p3 conjectured random words,commitment-collision,128
+fib-n12-b8-k5,p3 conjectured random words,total,94.68701455184487
+fib-n12-b8-k5,p3 legacy,air-composition,151.41503749927884
+fib-n12-b8-k5,p3 legacy,deep-ali,140.99982390051355
+fib-n12-b8-k5,p3 legacy,ldt-query-phase,96
+fib-n12-b8-k5,p3 legacy,batch-combination,139
+fib-n12-b8-k5,p3 legacy,commitment-collision,128
+fib-n12-b8-k5,p3 legacy,total,96
+fib-n12-b8-k5,winterfell,unsupported,
+fib-n12-b16-k5,p3 proven unique,air-composition,151.41503749927884
+fib-n12-b16-k5,p3 proven unique,deep-ali,140.99982390051355
+fib-n12-b16-k5,p3 proven unique,low-degree-test,29.19986309256043
+fib-n12-b16-k5,p3 proven unique,batch-combination,138
+fib-n12-b16-k5,p3 proven unique,commitment-collision,128
+fib-n12-b16-k5,p3 proven unique,total,29.19986309256043
+fib-n12-b16-k5,p3 proven Johnson,air-composition,139.4485320473731
+fib-n12-b16-k5,p3 proven Johnson,deep-ali,129.03331844860782
+fib-n12-b16-k5,p3 proven Johnson,low-degree-test,63.97692264820307
+fib-n12-b16-k5,p3 proven Johnson,batch-combination,102.68509388153231
+fib-n12-b16-k5,p3 proven Johnson,commitment-collision,128
+fib-n12-b16-k5,p3 proven Johnson,total,63.97692264820307
+fib-n12-b16-k5,p3 conjectured random words,air-composition,151.41503749927884
+fib-n12-b16-k5,p3 conjectured random words,deep-ali,140.99982390051355
+fib-n12-b16-k5,p3 conjectured random words,ldt-query-phase,126.3965551911034
+fib-n12-b16-k5,p3 conjectured random words,ldt-commit-phase,137.99997798638864
+fib-n12-b16-k5,p3 conjectured random words,batch-combination,138
+fib-n12-b16-k5,p3 conjectured random words,commitment-collision,128
+fib-n12-b16-k5,p3 conjectured random words,total,126.3965551911034
+fib-n12-b16-k5,p3 legacy,air-composition,151.41503749927884
+fib-n12-b16-k5,p3 legacy,deep-ali,140.99982390051355
+fib-n12-b16-k5,p3 legacy,ldt-query-phase,128
+fib-n12-b16-k5,p3 legacy,batch-combination,138
+fib-n12-b16-k5,p3 legacy,commitment-collision,128
+fib-n12-b16-k5,p3 legacy,total,128
+fib-n12-b16-k5,winterfell,unsupported,
+fib-n12-b32-k5,p3 proven unique,air-composition,151.41503749927884
+fib-n12-b32-k5,p3 proven unique,deep-ali,140.99982390051355
+fib-n12-b32-k5,p3 proven unique,low-degree-test,30.578705091340264
+fib-n12-b32-k5,p3 proven unique,batch-combination,137
+fib-n12-b32-k5,p3 proven unique,commitment-collision,128
+fib-n12-b32-k5,p3 proven unique,total,30.578705091340264
+fib-n12-b32-k5,p3 proven Johnson,air-composition,138.9485320473731
+fib-n12-b32-k5,p3 proven Johnson,deep-ali,128.53331844860782
+fib-n12-b32-k5,p3 proven Johnson,low-degree-test,79.97692264820306
+fib-n12-b32-k5,p3 proven Johnson,batch-combination,100.68509388153231
+fib-n12-b32-k5,p3 proven Johnson,commitment-collision,128
+fib-n12-b32-k5,p3 proven Johnson,total,79.97692264820306
+fib-n12-b32-k5,p3 conjectured random words,air-composition,151.41503749927884
+fib-n12-b32-k5,p3 conjectured random words,deep-ali,140.99982390051355
+fib-n12-b32-k5,p3 conjectured random words,ldt-query-phase,158.10791186365438
+fib-n12-b32-k5,p3 conjectured random words,ldt-commit-phase,136.99998899315233
+fib-n12-b32-k5,p3 conjectured random words,batch-combination,137
+fib-n12-b32-k5,p3 conjectured random words,commitment-collision,128
+fib-n12-b32-k5,p3 conjectured random words,total,128
+fib-n12-b32-k5,p3 legacy,air-composition,151.41503749927884
+fib-n12-b32-k5,p3 legacy,deep-ali,140.99982390051355
+fib-n12-b32-k5,p3 legacy,ldt-query-phase,160
+fib-n12-b32-k5,p3 legacy,batch-combination,137
+fib-n12-b32-k5,p3 legacy,commitment-collision,128
+fib-n12-b32-k5,p3 legacy,total,128
+fib-n12-b32-k5,winterfell,unsupported,

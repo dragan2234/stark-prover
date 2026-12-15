@@ -135,6 +135,21 @@ flowchart TD
 
 Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
 
+## Security estimate
+
+[Experiment 061](docs/experiments/061-security-transcript.md) audits each mode's Fiat–Shamir transcript and estimates its soundness. Every estimate is conditional, and none is a certified security level.
+
+- **Transcripts.** Every mode binds its statement, parameters and commitments before the challenges that depend on them. Independent replays and 115 fault runs found no gap.
+- **The AIR is checked only at query points.** No mode checks the AIR identity outside the evaluation domain. A measured attack passes each query of a false statement with probability about 1/2. It ran at blowup 4, and its construction predicts the same rate at any blowup. A refinement raises the rate toward (1 + ρ)/2 for Fibonacci. At the defaults of blowup 4 and 32 queries, no analysis can give Fibonacci more than 21.7 bits. The legacy figure of 64 bits holds for no measured mode.
+- **Conditional estimates.** At the defaults the derived headline is 8.4 bits in the quartic modes and 4.0 bits in v1. In the quartic modes it reaches 100 bits with about 180 to 200 queries at blowups 16 to 64, where proofs are about 8 times larger. No estimate reaches 128 bits with quartic BabyBear challenges. Within today's limits v1 stays below 17 bits from 4,096 rows up.
+- **Calculator.** `stark4 security` prints every term with its source, and prints no estimate when a premise fails. For the standard DEEP-ALI protocol, which is not implemented here, it reproduces soundcalc's results on all 480 rows tested. Every difference of more than 1 bit from `p3-security` and `winter-air` has an identified cause.
+
+```sh
+cargo run --release --bin stark4 -- security ext fib 4096
+```
+
+[Learning notes on soundness](docs/learning/061-soundness.md) · [Claims T1–T6](docs/claims.md#security-analysis-061)
+
 ## Cargo workspace
 
 The root `stark-prover` package preserves the library imports, `vm` executable, examples and benchmarks. The [workspace guide](docs/architecture/workspace.md) maps dependencies and shows how to use individual crates.
@@ -400,7 +415,7 @@ cargo run --release --example fibonacci -- --rows 65536
 python3 scripts/vm_charts.py
 ```
 
-See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/protocol.md), [Phase 1 reproduction](docs/reproduction.md) and [Phase 2 reproduction](docs/phase-2-reproduction.md).
+See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/protocol.md), [Phase 1 reproduction](docs/reproduction.md), [Phase 2 reproduction](docs/phase-2-reproduction.md) and [Experiment 061 reproduction](docs/experiments/061-security-transcript.md#reproduction).
 
 ## Experiment index
 
@@ -493,19 +508,21 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [058 · Comparative verification](docs/experiments/058-comparative-verification.md) | Overlap with ArkLib and other Lean work |
 | [059 · ArkLib axiom check](docs/experiments/059-arklib-axioms.md) | Kernel axioms of the cited ArkLib results |
 | [060 · VM memory](docs/experiments/060-vm-memory.md) | Sorted read/write records and a quartic permutation argument |
+| [061 · Security estimate](docs/experiments/061-security-transcript.md) | Transcript audit, an attack on the in-domain AIR check and a conditional calculator |
 
 ## Current limitations
 
 This custom field-native ISA has no RISC-V compatibility. Only experimental `mem` proofs support the bounded 256-cell memory. One-hot binding adds O(P) width. The historical VM comparison covers one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
-The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
+The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. Experiment 061 found that every mode checks the AIR only at query points, which caps its soundness, and its estimates are conditional ([security estimate](#security-estimate)). There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 
 ## Research roadmap
 
 1. Seek external review and connect projection recovery to the scoped AIR identities.
-2. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
-3. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
-4. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
+2. Check the AIR identity at an out-of-domain point (DEEP-ALI) in a separate experiment, since the in-domain check caps soundness.
+3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
+4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
+5. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
 
 ## References
 

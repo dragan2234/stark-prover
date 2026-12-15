@@ -1,0 +1,13 @@
+[package]
+name = "security-references"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Experiment 061, Stage 3c: the reference estimators on the 061 configurations.
+# Outside the workspace and pinned with `=`, like the other comparison harnesses.
+[dependencies]
+p3-security = "=0.9.0-rc.2"
+winter-air = "=0.13.1"
+winter-crypto = "=0.13.1"
+winter-math = "=0.13.1"
