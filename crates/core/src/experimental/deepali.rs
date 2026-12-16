@@ -6,7 +6,7 @@
 //! committed polynomials. It is not selected by [`super::Mode`]: the proof has
 //! its own header and version, and no existing format changes.
 //!
-//! Schedule so far:
+//! Schedule:
 //! 1. the prover commits the trace, draws the composition weights and commits
 //!    the composition;
 //! 2. it draws z from the transcript outside the domain, evaluates every trace
@@ -14,8 +14,19 @@
 //! 3. the verifier replays the transcript to z and checks, once, that the
 //!    composition the AIR demands at z equals the claimed C(z). It uses the
 //!    weights of `ext`, and the factors and shifts of `quartic::Weights`, over
-//!    the extension field.
-use super::Reader;
+//!    the extension field;
+//! 4. both draw five weights λ and run FRI on the sum of five quotients, each
+//!    times its weight: (T_k(x) − T_k(z))/(x − z) for both columns,
+//!    (C(x) − C(z))/(x − z), and (T_k(x) − T_k(ωz))/(x − ωz) for both columns.
+//!    The folds, layer commitments, terminal polynomial and query positions are
+//!    those of `ext`. A query opens the trace row and the composition value at x
+//!    and −x and checks only that they reproduce the first FRI layer: there is
+//!    no in-domain AIR check, and no row at ωx.
+//!
+//! Proof: header, trace root, composition root, five claims, the roots of FRI
+//! layers 1.., the terminal coefficients, then the trace openings at the pairs
+//! (x, −x) and the openings of the composition and of each layer.
+use super::{Reader, fold, fold_layer, interpolate, positions, queries, write_rows};
 use crate::{
     BabyBear as F, BabyBearExt4 as E, Domain, PublicInputs, Result, StarkConfig,
     challenge::Challenges,
@@ -273,6 +284,147 @@ pub fn read_prefix<'a>(air: &PublicInputs, c: StarkConfig, bytes: &'a [u8]) -> R
     })
 }
 
+/// The five weights of step 4, in the order of `Claims::to_bytes`.
+fn combination(t: &mut Challenges) -> [E; 2 * WIDTH + 1] {
+    std::array::from_fn(|i| t.draw(b"deep", i))
+}
+/// The FRI input at x ∈ D, from the trace row and the composition value there:
+/// the random combination of the DEEP quotients of the five claims.
+fn quotient(x: F, row: &[F], comp: E, k: &Claims, wz: E, lambda: &[E; 2 * WIDTH + 1]) -> E {
+    let mut over_z = lambda[2 * WIDTH] * (comp - k.comp);
+    let mut over_wz = E::ZERO;
+    for j in 0..WIDTH {
+        over_z += lambda[j] * (row[j] - k.at_z[j]);
+        over_wz += lambda[WIDTH + j] * (row[j] - k.at_wz[j]);
+    }
+    // x is in the base field and z is not, so neither denominator vanishes.
+    over_z * (x - k.z).inverse().expect("z is outside the domain")
+        + over_wz * (x - wz).inverse().expect("wz is outside the domain")
+}
+
+/// An honest proof: steps 1 and 2, then FRI on the combined quotients.
+pub fn prove(air: &PublicInputs, c: StarkConfig) -> Result<Vec<u8>> {
+    let Opened {
+        domain,
+        mut t,
+        mut bytes,
+        rows,
+        trace,
+        comp,
+        composition,
+        claims,
+        ..
+    } = open(air, c)?;
+    let lambda = combination(&mut t);
+    let wz = claims.z * F::root_of_unity(air.height());
+    let mut values: Vec<E> = domain
+        .points()
+        .zip(rows.iter().zip(&comp))
+        .map(|(x, (r, &v))| quotient(x, r, v, &claims, wz, &lambda))
+        .collect();
+    let mut layers = vec![];
+    let mut d = domain;
+    loop {
+        let beta = t.draw(b"fold", layers.len());
+        values = fold_layer(&values, d, beta);
+        d = d.square()?;
+        if d.size() <= c.final_size {
+            break;
+        }
+        let layer = Tree::new(values.iter().map(|v| v.0).collect())?;
+        t.bind(b"layer", layers.len(), &layer.root());
+        bytes.extend(layer.root());
+        layers.push(layer);
+    }
+    let coeffs = interpolate(d, &values, d.size() / c.blowup)?;
+    let indices = queries(&mut t, &coeffs, c, domain.size());
+    bytes.extend(coeffs.iter().flat_map(|x| x.to_bytes()));
+    write_rows(
+        false,
+        &mut bytes,
+        &trace,
+        &positions(&indices, domain.size()),
+        |i| rows[i].to_vec(),
+    )?;
+    for tree in std::iter::once(&composition).chain(&layers) {
+        let at = positions(&indices, tree.rows().len());
+        write_rows(false, &mut bytes, tree, &at, |i| tree.rows()[i].to_vec())?;
+    }
+    Ok(bytes)
+}
+
+/// Steps 1 to 3, then the FRI queries. The AIR is never evaluated at a query.
+pub fn verify(air: &PublicInputs, c: StarkConfig, bytes: &[u8]) -> Result<()> {
+    let Prefix {
+        domain,
+        mut t,
+        trace,
+        composition,
+        claims,
+        rest,
+    } = read_prefix(air, c, bytes)?;
+    let mut reader = Reader(rest, false);
+    let lambda = combination(&mut t);
+    let wz = claims.z * F::root_of_unity(air.height());
+    let mut d = domain;
+    let mut rounds = vec![];
+    let mut root = composition;
+    loop {
+        let i = rounds.len();
+        rounds.push((d, root, t.draw(b"fold", i)));
+        d = d.square()?;
+        if d.size() <= c.final_size {
+            break;
+        }
+        root = reader.read()?;
+        t.bind(b"layer", i, &root);
+    }
+    let coeffs = (0..d.size() / c.blowup)
+        .map(|_| reader.ext())
+        .collect::<Result<Vec<_>>>()?;
+    let indices = queries(&mut t, &coeffs, c, domain.size());
+    let rows = reader.rows(
+        trace,
+        domain.size(),
+        &positions(&indices, domain.size()),
+        WIDTH,
+        |r| air.leaf(r),
+    )?;
+    let mut expected = vec![E::ZERO; c.queries];
+    for (round, (grid, root, beta)) in rounds.into_iter().enumerate() {
+        let values = reader.pairs(root, grid.size(), &indices)?;
+        let h = grid.size() / 2;
+        for (q, &i) in indices.iter().enumerate() {
+            let j = q * 2;
+            let side = i % grid.size() / h;
+            let mut pair = [values[j], values[j + 1]];
+            if round == 0 {
+                for (k, v) in pair.iter_mut().enumerate() {
+                    let x = grid.point(i % h + k * h);
+                    *v = quotient(x, &rows[j + k], *v, &claims, wz, &lambda);
+                }
+            } else if pair[side] != expected[q] {
+                return Err("inconsistent FRI layer");
+            }
+            expected[q] = fold(
+                pair[0],
+                pair[1],
+                beta * grid.point(i % h).inverse().unwrap(),
+            );
+        }
+    }
+    for (&i, &v) in indices.iter().zip(&expected) {
+        let x = d.point(i % d.size());
+        if coeffs.iter().rev().fold(E::ZERO, |y, &a| y * x + a) != v {
+            return Err("terminal mismatch");
+        }
+    }
+    if !reader.0.is_empty() {
+        return Err("trailing experimental proof bytes");
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -466,5 +618,74 @@ mod tests {
             read_prefix(&air, c, &other).err(),
             Some("wrong proof kind or version")
         );
+    }
+
+    fn config(blowup: usize, queries: usize, final_size: usize) -> StarkConfig {
+        StarkConfig {
+            blowup,
+            queries,
+            final_size,
+            ..StarkConfig::default()
+        }
+    }
+
+    #[test]
+    fn honest_proofs_verify() {
+        for (n, blowup, queries, final_size) in [
+            (8, 4, 8, 16),
+            (16, 4, 8, 16),
+            (64, 4, 32, 16),
+            (64, 8, 16, 32),
+            (256, 4, 32, 16),
+        ] {
+            let c = config(blowup, queries, final_size);
+            let air = fibonacci(n);
+            let proof = prove(&air, c).unwrap();
+            if let Err(e) = verify(&air, c, &proof) {
+                panic!("n {n}, blowup {blowup}, {queries} queries: {e}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_single_byte_change_is_rejected() {
+        let c = config(4, 4, 16);
+        let air = fibonacci(16);
+        let proof = prove(&air, c).unwrap();
+        verify(&air, c, &proof).unwrap();
+        for i in 0..proof.len() {
+            let mut bad = proof.clone();
+            bad[i] ^= 1;
+            assert!(
+                verify(&air, c, &bad).is_err(),
+                "byte {i} of {}",
+                proof.len()
+            );
+        }
+        assert!(verify(&air, c, &proof[..proof.len() - 1]).is_err());
+        let mut long = proof;
+        long.push(0);
+        assert_eq!(
+            verify(&air, c, &long).err(),
+            Some("trailing experimental proof bytes")
+        );
+    }
+
+    #[test]
+    fn formats_do_not_mix_and_the_statement_and_parameters_are_bound() {
+        use crate::experimental::{self, Mode};
+        let c = StarkConfig::default();
+        let air = fibonacci(64);
+        let proof = prove(&air, c).unwrap();
+        for mode in [Mode::Ext, Mode::Deep] {
+            let other = experimental::prove(&air, c, mode).unwrap().0;
+            assert!(verify(&air, c, &other).is_err(), "{mode:?} proof");
+            assert!(experimental::verify(&air, c, mode, &proof).is_err());
+        }
+        let mut false_air = air;
+        false_air.final_state[1] += F::ONE;
+        assert!(verify(&false_air, c, &proof).is_err());
+        assert!(verify(&air, config(8, 32, 16), &proof).is_err());
+        assert!(verify(&air, config(4, 31, 16), &proof).is_err());
     }
 }
