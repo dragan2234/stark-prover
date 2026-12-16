@@ -16,13 +16,16 @@
 //! The refinement keeps one ω-orbit unsubstituted and chooses P so that the
 //! transitions hold at n − 3 of its points. A query then passes with
 //! probability (n − 3 + (b − 1)·n/2)/(b·n), which tends to (1 + ρ)/2.
+//!
+//! Experiment 062 runs the same cheater against the DEEP-ALI prototype, which
+//! has no in-domain AIR check (`deepali_rejects_the_substitution`).
 use stark_prover::{
     BabyBear as F, BabyBearExt4 as E, Domain, FibonacciTrace, PublicInputs, StarkConfig,
     StarkProof,
     challenge::Challenges,
     composition::Composition,
     domain::trace_lde,
-    experimental::{Mode, verify as verify4},
+    experimental::{Mode, deepali, verify as verify4},
     fft::DEFAULT_FFT,
     fri,
     merkle::Tree,
@@ -197,7 +200,7 @@ fn fibonacci_rows(p: &PublicInputs, d: Domain, seed: u64, reserved: Option<usize
 }
 
 /// How the cheater stores the trace.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum Cheat {
     /// P everywhere: the control, which every query should reject.
     Honest,
@@ -598,4 +601,265 @@ fn quartic_vm() {
     assert_eq!(control, 0.0);
     let seed = forge(5_000, |s| attempt(6, s, Cheat::Substitute)).expect("no forgery");
     println!("ext VM: false R0 accepted with 6 queries at seed {seed}");
+}
+
+/// Evaluates at `x` the polynomial of degree below `n` whose values on `d` are
+/// `values`, from every `blowup`-th value (those on the subcoset offset·H).
+fn evaluate(d: Domain, n: usize, blowup: usize, values: &[E], x: E) -> E {
+    let sub = Domain::new(n, d.offset()).unwrap();
+    (0..4).fold(E::ZERO, |sum, j| {
+        let limb: Vec<F> = values.iter().step_by(blowup).map(|v| v.0[j]).collect();
+        let mut unit = E::ZERO;
+        unit.0[j] = F::ONE;
+        let coeffs = sub.ifft(&limb).unwrap();
+        sum + unit * coeffs.iter().rev().fold(E::ZERO, |a, &c| a * x + c)
+    })
+}
+
+/// A cheater's terminal polynomial when its last layer is not low degree: the
+/// one of degree below `count` that agrees with the layer at its first `count`
+/// points. No other choice agrees with the layer at more than `count` points.
+/// When the layer is low degree this is the layer's own polynomial.
+fn matched(d: Domain, values: &[E], count: usize) -> Vec<E> {
+    let xs: Vec<F> = d.points().take(count).collect();
+    let mut coeffs = vec![E::ZERO; count];
+    for j in 0..count {
+        // The Lagrange basis polynomial of point j, lowest coefficient first.
+        let mut basis = vec![F::ONE];
+        let mut denominator = F::ONE;
+        for k in (0..count).filter(|&k| k != j) {
+            let mut next = vec![F::ZERO; basis.len() + 1];
+            for (i, &b) in basis.iter().enumerate() {
+                next[i + 1] += b;
+                next[i] -= b * xs[k];
+            }
+            basis = next;
+            denominator *= xs[j] - xs[k];
+        }
+        let scale = values[j] * denominator.inverse().unwrap();
+        for (c, &b) in coeffs.iter_mut().zip(&basis) {
+            *c += scale * b;
+        }
+    }
+    coeffs
+}
+
+/// What the prover committed in 062 sends outside the domain.
+#[derive(Clone, Copy, Debug)]
+enum Claim {
+    /// What an honest prover with these rows sends: P at z and ωz, G at z.
+    Polynomials,
+    /// P's values, with C(z) replaced by what the AIR identity demands at z.
+    Patched,
+    /// The attack lifted to z: T(ωz) is claimed to be the Fibonacci successor
+    /// of T(z), and C(z) stays G(z). The AIR identity then holds at z.
+    Successor,
+}
+
+/// Who writes the deepali proof.
+#[derive(Clone, Copy)]
+enum Prover {
+    /// The true statement and its true trace, written out by this harness. It
+    /// must reproduce the honest prover's bytes: the control for the harness.
+    Truth,
+    /// The false statement of 061 with one of its storage choices.
+    Cheater(Cheat),
+}
+
+/// The deepali schedule (deepali.rs, steps 1 to 4) written independently, with
+/// the cheater's rows and claims. FRI runs on P and G with the claimed values;
+/// the openings come from the stored rows. Returns the statement and the proof.
+fn deepali_proof(
+    n: usize,
+    c: StarkConfig,
+    seed: u64,
+    prover: Prover,
+    claim: Claim,
+) -> (PublicInputs, Vec<u8>) {
+    let d = c.domain(n).unwrap();
+    let size = d.size();
+    let (p, honest, successor, stored) = match prover {
+        Prover::Truth => {
+            let trace = FibonacciTrace::generate(F::ONE, F::ONE, n).unwrap();
+            let rows = trace_lde(d, trace.columns(), DEFAULT_FFT).0;
+            let next: Vec<[F; 2]> = (0..size).map(|i| rows[(i + c.blowup) % size]).collect();
+            (trace.public_inputs(), rows.clone(), next, rows)
+        }
+        Prover::Cheater(cheat) => {
+            let p = false_fibonacci(n);
+            let honest = fibonacci_rows(&p, d, seed, None);
+            let successor: Vec<[F; 2]> = honest.iter().map(|&r| fibonacci_step(r)).collect();
+            let stored = match cheat {
+                Cheat::Honest => honest.clone(),
+                _ => store(&honest, &successor, c.blowup, None),
+            };
+            (p, honest, successor, stored)
+        }
+    };
+    let trace = Tree::new(stored.clone()).unwrap();
+    let mut t = Challenges::new(<PublicInputs as Air<2>>::KIND, deepali::VERSION);
+    let params = [
+        c.version,
+        c.blowup as u32,
+        c.queries as u32,
+        c.final_size as u32,
+        c.max_domain as u32,
+        n as u32,
+        p.width() as u32,
+        p.count() as u32,
+    ];
+    t.bind(b"parameters", 0, &le(&params));
+    t.bind(b"statement", 0, &p.statement());
+    t.bind(b"trace", 0, &trace.root());
+    let weights = Weights::draw(&mut t, p.count());
+    // The composition the cheater commits: transitions hold pointwise between
+    // P and its successor, so this is the boundary-only polynomial G.
+    let g: Vec<E> = d
+        .points()
+        .enumerate()
+        .map(|(i, x)| weights.point(&p, x, &honest[i], &successor[i]).unwrap())
+        .collect();
+    let composition = Tree::new(g.iter().map(|v| v.0).collect()).unwrap();
+    t.bind(b"composition", 0, &composition.root());
+    let z = loop {
+        let z = t.draw(b"outside", 0);
+        if z.0[1..] != [F::ZERO; 3] {
+            break z;
+        }
+    };
+    let wz = z * F::root_of_unity(n);
+    let column = |k: usize| -> Vec<E> { honest.iter().map(|r| E::from(r[k])).collect() };
+    let at = |x: E| -> [E; 2] { [0, 1].map(|k| evaluate(d, n, c.blowup, &column(k), x)) };
+    let at_z = at(z);
+    let mut at_wz = at(wz);
+    let mut comp = evaluate(d, n, c.blowup, &g, z);
+    match claim {
+        Claim::Polynomials => {}
+        Claim::Patched => {
+            comp = deepali::expected_composition(&p, &weights, z, at_z, at_wz).unwrap();
+        }
+        Claim::Successor => at_wz = [at_z[1], at_z[0] + at_z[1]],
+    }
+    let claims: Vec<u8> = at_z
+        .iter()
+        .chain(&at_wz)
+        .chain([&comp])
+        .flat_map(|v| v.to_bytes())
+        .collect();
+    t.bind(b"claims", 0, &claims);
+    let lambda: Vec<E> = (0..5).map(|i| t.draw(b"deep", i)).collect();
+    let mut values: Vec<E> = d
+        .points()
+        .enumerate()
+        .map(|(i, x)| {
+            let mut over_z = lambda[4] * (g[i] - comp);
+            let mut over_wz = E::ZERO;
+            for k in 0..2 {
+                over_z += lambda[k] * (honest[i][k] - at_z[k]);
+                over_wz += lambda[2 + k] * (honest[i][k] - at_wz[k]);
+            }
+            over_z * (x - z).inverse().unwrap() + over_wz * (x - wz).inverse().unwrap()
+        })
+        .collect();
+    let mut bytes = [
+        deepali::MAGIC.as_slice(),
+        &[deepali::VERSION],
+        <PublicInputs as Air<2>>::KIND,
+    ]
+    .concat();
+    bytes.extend(trace.root());
+    bytes.extend(composition.root());
+    bytes.extend(&claims);
+    let mut layers: Vec<Tree<4>> = vec![];
+    let mut domain = d;
+    loop {
+        let beta = t.draw(b"fold", layers.len());
+        values = fold_layer(&values, domain, beta);
+        domain = domain.square().unwrap();
+        if domain.size() <= c.final_size {
+            break;
+        }
+        let layer = Tree::new(values.iter().map(|v| v.0).collect()).unwrap();
+        t.bind(b"layer", layers.len(), &layer.root());
+        bytes.extend(layer.root());
+        layers.push(layer);
+    }
+    let coeffs = matched(domain, &values, domain.size() / c.blowup);
+    let terminal: Vec<u8> = coeffs.iter().flat_map(|x| x.to_bytes()).collect();
+    t.bind(b"terminal", 0, &terminal);
+    let indices: Vec<usize> = (0..c.queries).map(|i| t.query(i, size)).collect();
+    bytes.extend(&terminal);
+    for &i in &positions(&indices, size) {
+        bytes.extend(stored[i].iter().flat_map(|x| x.to_bytes()));
+        for h in trace.open(i).unwrap().path {
+            bytes.extend(h);
+        }
+    }
+    for tree in std::iter::once(&composition).chain(&layers) {
+        for &i in &positions(&indices, tree.rows().len()) {
+            let o = tree.open(i).unwrap();
+            bytes.extend(o.row.iter().flat_map(|x| x.to_bytes()));
+            for h in o.path {
+                bytes.extend(h);
+            }
+        }
+    }
+    (p, bytes)
+}
+
+/// Experiment 062: the 061 cheater against DEEP-ALI. The AIR is no longer read
+/// at a query point, so the next-row substitution has nothing to act on. The
+/// cheater must lie about T(ωz), and FRI links the claims to the commitments.
+#[test]
+fn deepali_rejects_the_substitution() {
+    const IDENTITY: &str = "AIR identity fails at the out-of-domain point";
+    let full = StarkConfig::default();
+    // Control: this harness writes the honest prover's proof byte for byte, so
+    // a rejection below is not a malformed proof.
+    for n in [16, 32] {
+        let (p, bytes) = deepali_proof(n, full, 0, Prover::Truth, Claim::Polynomials);
+        assert_eq!(bytes, deepali::prove(&p, full).unwrap(), "n = {n}");
+        deepali::verify(&p, full, &bytes).unwrap();
+    }
+    // All 32 queries: no forgery is accepted. The identity check stops the
+    // honest-looking claims. The patched and lifted claims pass the identity
+    // and are stopped by FRI.
+    for n in [16, 32] {
+        for cheat in [Cheat::Honest, Cheat::Substitute] {
+            for claim in [Claim::Polynomials, Claim::Patched, Claim::Successor] {
+                for seed in 0..25 {
+                    let (p, bytes) = deepali_proof(n, full, seed, Prover::Cheater(cheat), claim);
+                    let err = deepali::verify(&p, full, &bytes).expect_err("forgery accepted");
+                    match claim {
+                        Claim::Polynomials => assert_eq!(err, IDENTITY),
+                        _ => assert!(
+                            matches!(err, "inconsistent FRI layer" | "terminal mismatch"),
+                            "n {n}, {cheat:?}, {claim:?}, seed {seed}: {err}"
+                        ),
+                    }
+                }
+            }
+        }
+    }
+    // One query. ext and deep accept the substitution with probability 1/2,
+    // from the in-domain AIR check, and a cheater without it with probability 0.
+    // Here the honest-looking claims never pass. The patched and lifted claims
+    // pass only when the queried final-layer position is one of the 4 of 16 that
+    // the cheater's terminal polynomial matches: ρ = 1/4, with or without the
+    // substitution. That is FRI's own per-query error, and the substitution adds
+    // nothing to it.
+    let one = config(1);
+    for cheat in [Cheat::Honest, Cheat::Substitute] {
+        for claim in [Claim::Polynomials, Claim::Patched, Claim::Successor] {
+            let pass = rate(400, |s| {
+                let (p, bytes) = deepali_proof(16, one, s, Prover::Cheater(cheat), claim);
+                deepali::verify(&p, one, &bytes).is_ok()
+            });
+            println!("deepali, {cheat:?}, {claim:?}: per-query acceptance {pass:.3}");
+            match claim {
+                Claim::Polynomials => assert_eq!(pass, 0.0),
+                _ => near(pass, 0.25, 400, "deepali per query"),
+            }
+        }
+    }
 }

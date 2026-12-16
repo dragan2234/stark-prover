@@ -100,7 +100,7 @@ pub fn run() -> Result<()> {
 pub fn phase4() -> Result<()> {
     use stark_core::{
         PublicInputs,
-        experimental::{Mode, prove, verify},
+        experimental::{Mode, deepali, prove, verify},
         quartic::Air,
     };
     fn process<const W: usize>(
@@ -124,6 +124,23 @@ pub fn phase4() -> Result<()> {
         }
         Ok(())
     }
+    /// The 062 prototype has its own proof format and supports the Fibonacci AIR only.
+    fn process_deepali(air: &PublicInputs, action: &str, file: &str) -> Result<()> {
+        let c = StarkConfig::default();
+        match action {
+            "prove" => fs::write(file, deepali::prove(air, c)?)?,
+            "verify" => {
+                let mut bytes = vec![];
+                fs::File::open(file)?
+                    .take(32 << 20)
+                    .read_to_end(&mut bytes)?;
+                deepali::verify(air, c, &bytes)?;
+                println!("verified");
+            }
+            _ => return Err("expected prove or verify".into()),
+        }
+        Ok(())
+    }
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
         [cmd, rest @ ..] if cmd == "security" => {
@@ -136,9 +153,15 @@ pub fn phase4() -> Result<()> {
                 initial: [field(a)?, field(b)?],
                 final_state: [field(x)?, field(y)?],
             };
+            if m == "deepali" {
+                return process_deepali(&p, cmd, file);
+            }
             process(&p, cmd, Mode::parse(m)?, file)
         }
         [cmd, m, file, kind, source, steps, initial, outputs] if kind == "vm" => {
+            if m == "deepali" {
+                return Err("deepali supports the Fibonacci AIR only".into());
+            }
             let program: Program = fs::read_to_string(source)?.parse()?;
 
             let air = CpuAir {
