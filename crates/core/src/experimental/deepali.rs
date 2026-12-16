@@ -45,17 +45,15 @@ const WIDTH: usize = 2;
 /// What the prover sends outside the domain: both trace columns at z and ωz,
 /// and the composition at z. The point z itself is derived, not sent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Claims {
-    pub z: E,
-    pub at_z: [E; WIDTH],
-    pub at_wz: [E; WIDTH],
-    pub comp: E,
+struct Claims {
+    z: E,
+    at_z: [E; WIDTH],
+    at_wz: [E; WIDTH],
+    comp: E,
 }
 impl Claims {
-    /// Encoded length: five quartic elements.
-    pub const BYTES: usize = (2 * WIDTH + 1) * 16;
     /// `at_z`, then `at_wz`, then `comp`.
-    pub fn to_bytes(&self) -> Vec<u8> {
+    fn to_bytes(self) -> Vec<u8> {
         self.at_z
             .iter()
             .chain(&self.at_wz)
@@ -66,7 +64,7 @@ impl Claims {
     /// The claims an honest prover sends, as the evaluations at `z` and `ωz` of
     /// the polynomials of degree below `n` behind the trace rows and composition
     /// values on `d`. Their values on the subcoset `offset·H` determine them.
-    pub fn evaluate(n: usize, d: Domain, rows: &[[F; WIDTH]], comp: &[E], z: E) -> Result<Self> {
+    fn evaluate(n: usize, d: Domain, rows: &[[F; WIDTH]], comp: &[E], z: E) -> Result<Self> {
         let step = d.size() / n;
         let sub = Domain::new(n, d.offset())?;
         let column =
@@ -104,7 +102,7 @@ fn in_domain(d: Domain, v: E) -> bool {
 }
 /// The out-of-domain point. `deep::outside` already rejects base-field values,
 /// so neither z nor ωz can lie in the domain; the loop states that requirement.
-pub fn point(t: &mut Challenges, d: Domain, n: usize) -> E {
+fn point(t: &mut Challenges, d: Domain, n: usize) -> E {
     let w = F::root_of_unity(n);
     loop {
         let z = outside(t);
@@ -141,19 +139,18 @@ fn start(a: &PublicInputs, c: StarkConfig) -> Result<(Domain, Challenges, Vec<u8
 
 /// The prover after steps 1 and 2. `bytes` holds the header, both roots and the
 /// claims; `t` is bound through the claims.
-pub struct Opened {
-    pub domain: Domain,
-    pub t: Challenges,
-    pub bytes: Vec<u8>,
-    pub rows: Vec<[F; WIDTH]>,
-    pub trace: Tree<WIDTH>,
-    pub weights: Weights,
-    pub comp: Vec<E>,
-    pub composition: Tree<4>,
-    pub claims: Claims,
+struct Opened {
+    domain: Domain,
+    t: Challenges,
+    bytes: Vec<u8>,
+    rows: Vec<[F; WIDTH]>,
+    trace: Tree<WIDTH>,
+    comp: Vec<E>,
+    composition: Tree<4>,
+    claims: Claims,
 }
 /// Steps 1 and 2 for an honest prover.
-pub fn open(air: &PublicInputs, c: StarkConfig) -> Result<Opened> {
+fn open(air: &PublicInputs, c: StarkConfig) -> Result<Opened> {
     let (domain, mut t, mut bytes) = start(air, c)?;
     let mut grid = Vec::new();
     let (rows, _) = air.extend_main(domain, &mut grid)?;
@@ -175,7 +172,6 @@ pub fn open(air: &PublicInputs, c: StarkConfig) -> Result<Opened> {
         bytes,
         rows,
         trace,
-        weights,
         comp,
         composition,
         claims,
@@ -239,18 +235,18 @@ pub fn expected_composition(
 
 /// The verifier after step 3: the transcript is bound through the claims, and
 /// the AIR identity at z holds.
-pub struct Prefix<'a> {
-    pub domain: Domain,
-    pub t: Challenges,
-    pub trace: Digest,
-    pub composition: Digest,
-    pub claims: Claims,
+struct Prefix<'a> {
+    domain: Domain,
+    t: Challenges,
+    trace: Digest,
+    composition: Digest,
+    claims: Claims,
     /// The proof bytes after the claims.
-    pub rest: &'a [u8],
+    rest: &'a [u8],
 }
 /// Steps 1 to 3 for the verifier: read the roots and claims, replay the
 /// transcript to z and check the AIR identity there.
-pub fn read_prefix<'a>(air: &PublicInputs, c: StarkConfig, bytes: &'a [u8]) -> Result<Prefix<'a>> {
+fn read_prefix<'a>(air: &PublicInputs, c: StarkConfig, bytes: &'a [u8]) -> Result<Prefix<'a>> {
     let (domain, mut t, header) = start(air, c)?;
     let mut reader = Reader(
         bytes
@@ -493,7 +489,7 @@ mod tests {
         expected.extend(o.composition.root());
         expected.extend(o.claims.to_bytes());
         assert_eq!(o.bytes, expected);
-        assert_eq!(o.bytes.len(), 8 + 32 + 32 + Claims::BYTES);
+        assert_eq!(o.bytes.len(), 8 + 32 + 32 + 5 * 16);
         assert_eq!(open(&air, c).unwrap().bytes, o.bytes, "deterministic");
     }
 
@@ -541,17 +537,20 @@ mod tests {
         let c = StarkConfig::default();
         let air = fibonacci(32);
         let o = open(&air, c).unwrap();
+        let (_, mut t, _) = start(&air, c).unwrap();
+        t.bind(b"trace", 0, &o.trace.root());
+        let weights = Weights::draw(&mut t, air.count());
         let (m, b) = (o.domain.size(), o.domain.size() / 32);
         for i in [0, 1, 5, 17, m / 2, m - 1] {
             let (r, s) = (o.rows[i], o.rows[(i + b) % m]);
             let x = E::from(o.domain.point(i));
-            let got = expected_composition(&air, &o.weights, x, r.map(E::from), s.map(E::from));
+            let got = expected_composition(&air, &weights, x, r.map(E::from), s.map(E::from));
             assert_eq!(got.unwrap(), o.comp[i], "point {i}");
         }
         // Outside the domain, the honest claims satisfy the same formula.
         let k = o.claims;
         assert_eq!(
-            expected_composition(&air, &o.weights, k.z, k.at_z, k.at_wz).unwrap(),
+            expected_composition(&air, &weights, k.z, k.at_z, k.at_wz).unwrap(),
             k.comp
         );
     }
@@ -577,7 +576,7 @@ mod tests {
         let c = StarkConfig::default();
         let air = fibonacci(32);
         let o = open(&air, c).unwrap();
-        let start = o.bytes.len() - Claims::BYTES;
+        let start = o.bytes.len() - 5 * 16;
         let names = ["T_0(z)", "T_1(z)", "T_0(wz)", "T_1(wz)", "C(z)"];
         for (k, name) in names.iter().enumerate() {
             // A change in the base coordinate and one in an extension coordinate.
