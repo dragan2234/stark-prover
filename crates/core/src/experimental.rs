@@ -8,6 +8,8 @@ use crate::{
 };
 use std::time::{Duration, Instant};
 
+pub mod deepali;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     Ext,
