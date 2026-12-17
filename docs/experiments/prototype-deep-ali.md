@@ -1,4 +1,4 @@
-# 062 · DEEP-ALI prototype
+# DEEP-ALI prototype
 
 **Status:** prototype · **Started:** 2026-12-16 · **Branch:** research/062-deep-ali, from research/061-security-transcript at 34e86e3 · **Agent:** Claude Code
 
