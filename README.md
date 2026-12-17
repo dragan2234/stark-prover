@@ -4,7 +4,7 @@
 
 An experimental STARK proving system and algebraic virtual machine built from scratch in Rust. It supports independent verification of program execution, Apple Silicon acceleration for specialized workloads and reproducible performance research.
 
-[59 experiments](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
+[Experiment index](#experiment-index) · [Phase 1](docs/research-findings.md) · [Phase 2](docs/phase-2-research-findings.md) · [Phase 3](docs/phase-3-research-findings.md) · [VM examples](docs/vm/examples.md) · [Phase 4](docs/phase-4-research-findings.md) · [Phase 5](#phase-5-results)
 
 The first two studies ask how fast a two-column Fibonacci prover can run on an Apple M1 Pro while preserving proof bytes. Phase 3 asks what it costs to prove the same computation on a programmable machine. At 32,767 iterations, the single-threaded VM took **32.73×** as long to prove in the median pair. Its verifier checked a proof of **163,836 instructions in 2.958 ms** without executing the program. Phase 4 measures the cost of quartic challenges and the proof size savings from shared authentication paths on both workloads.
 
@@ -90,18 +90,23 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 
 ### Lean verification coverage
 
-> **Status.** This is a learning formalization. [ArkLib](https://github.com/Verified-zkEVM/ArkLib) (deda469) already proves equivalent or stronger results without our external premise. They cover the BCIKS unique-decoding correlated agreement, Reed–Solomon line MCA, backward FRI recovery and FRI soundness against adaptive provers. 49 of our 68 theorems overlap with upstream results, and none of the eight Phase 5 topics is mathematically new. See [058](docs/experiments/058-comparative-verification.md) and the [059 axiom check](docs/experiments/059-arklib-axioms.md).
+**What Lean establishes.** Given a good projection draw and enough matching sites, the recovered trace columns agree with the committed words on the original accepting set. Within the unique-decoding radius, every successful recovery of the same fixed columns yields the same trace polynomials, even when later challenges and accepting sets differ. If the domain and trace values come from the base field, those polynomials have base-field coefficients.
 
-Lean 4.19.0 and Mathlib v4.19.0 check **68 theorems** in the [Lean project](formal/Stark.lean). The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) records the assumptions and remaining proof obligations.
+The [Lean project](formal/Stark.lean) uses Lean 4.19.0 and Mathlib v4.19.0. The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) lists the checked statements and their hypotheses.
 
-| Experiment | Theorems | What Lean checks |
-|---|---:|---|
-| [052 · Foundations](formal/Stark/Basic.lean) | 10 | Finite sets, polynomial identity, RS distance lower bound, unique decoding and query counts |
-| [053 · Affine cancellation](formal/Stark/Affine.lean) | 6 | Uniform fibers, exact zero counts and a union bound over coordinates |
-| [054 · Actual-coordinate recovery](formal/Stark/Agreement.lean) | 8 | Outside one exceptional set, every close polynomial recovers joint agreement at every matching site |
-| [055 · Binary FRI](formal/Stark/Folding.lean) | 14 | Opposite signs, squaring fibers, degree bounds and one-step recovery |
-| [056 · Backward induction](docs/phase5/backward-induction.md) | 17 | Recovery on the original passing positions through any finite binary schedule, plus adaptive fold counts |
-| [057 · Single-point DEEP](docs/phase5/deep-formalization.md) | 13 | Quotient reconstruction, the claimed value at the off-domain point and combined mask and fold counts |
+| Proof step | What Lean checks |
+|---|---|
+| [052 · Foundations](formal/Stark/Basic.lean) | Finite sets, polynomial identity, RS distance lower bound, unique decoding and query counts |
+| [053 · Affine cancellation](formal/Stark/Affine.lean) | Uniform fibers, exact zero counts and a union bound over coordinates |
+| [054 · Actual-coordinate recovery](formal/Stark/Agreement.lean) | Outside one exceptional set, every close polynomial recovers joint agreement at every matching site |
+| [055 · Binary FRI](formal/Stark/Folding.lean) | Opposite signs, squaring fibers, degree bounds and one-step recovery |
+| [056 · Backward induction](docs/phase5/backward-induction.md) | Recovery on the original passing positions through any finite binary schedule, plus adaptive fold counts |
+| [057 · Single-point DEEP](docs/phase5/deep-formalization.md) | Quotient reconstruction, the claimed value at the off-domain point and combined mask and fold counts |
+| [063 · Projection recovery](formal/Stark/Projection.lean) | Given `recovers`, a degree-below-k mixture witness on S with at most e sites outside S yields joint witnesses on S and a polynomial identity for the mixture |
+| [062 · Canonical trace decoding](formal/Stark/Decoder.lean) | The decoder returns `none` exactly when no nearby polynomial exists. For 1 ≤ k ≤ m and 2e < m − k + 1, at most one polynomial fits each word on the m-point domain |
+| [064 · Base-field descent](formal/Stark/BaseField.lean) | Interpolation at k distinct base points with base values identifies the decoded polynomial as the image of a base polynomial of degree below k |
+
+**Prior work.** This is a learning formalization. The [original comparison](docs/experiments/058-comparative-verification.md) found overlap for 49 of the 68 declarations it surveyed. [ArkLib](https://github.com/Verified-zkEVM/ArkLib) at deda469 already proves unique-decoding correlated agreement, Reed–Solomon line MCA, backward FRI recovery and adaptive FRI soundness. See the [upstream axiom check](docs/experiments/059-arklib-axioms.md).
 
 **External premise.** In the unique-decoding regime, let M be the domain size and Q the field size. The BCIKS hypothesis `imageGap` says that if more than M/Q of the distinct words in a fixed affine family are close to the code, the offset and all directions agree with low-degree polynomials on a common set at the same radius. The conditional proofs take this implication explicitly. Lean has not proved BCIKS here.
 
@@ -116,20 +121,27 @@ flowchart TD
     F[Checked binary FRI and path density] --> R[Deterministic backward recovery outside exceptions]
     R --> D[Single-point DEEP recovery outside exceptions]
     B --> C[Conditional adaptive exception counts]
-    R --> T[Open trace and AIR argument]
+    R --> T[Projection recovery given a good draw]
     D --> T
     B --> T
-    T --> I[Open full interactive soundness bound]
+    T --> U[Canonical trace under unique decoding]
+    U --> V[Base-field descent given embedded nodes and values]
+    V --> X[Open AIR cancellation and shifted identity]
+    X --> I[Open full interactive soundness bound]
     C --> I
     classDef checked fill:#e0f6e4,color:#142d19
     classDef conditional fill:#fff0c2,color:#443400
     classDef openTask fill:#eee,color:#222
-    class A,F,R,D checked
-    class B,C conditional
-    class G,T,I openTask
+    class A,F,R,D,U,V checked
+    class B,C,T conditional
+    class G,X,I openTask
 ```
 
-**Remaining work.** Connect the concrete domains and verifier openings to the model, discharge or retain the external gap premise, prove the scoped AIR identity and cancellation argument, and combine all challenge and query probabilities. The complete STARK protocol and its Rust implementation have not been formally verified. Computational commitment binding and Fiat–Shamir security require separate analysis. The one-point construction is incomplete as a full DEEP-FRI protocol.
+**Remaining obligations**
+
+- Connect verifier openings, the BabyBear embedding and the concrete domain to the model. Show that the committed trace is fixed before the AIR weights and that the recovered FRI word matches the projection on the accepting set.
+- Supply `imageGap` or retain it as an explicit assumption. Prove scoped AIR cancellation, the degree bounds and the polynomial identity using current and successor rows.
+- Combine the conditional bounds across adaptive histories and final queries. The full interactive theorem remains open. Computational commitment binding, Fiat–Shamir security and verification of the Rust implementation require separate arguments. The single-point construction covers one DEEP step.
 
 [Lean learning guide](docs/phase5/lean-learning-guide.md) · [Detailed proof dependencies](docs/phase5/proof-dependencies.md) · [Reproduction instructions](formal/README.md)
 
@@ -509,6 +521,9 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [059 · ArkLib axiom check](docs/experiments/059-arklib-axioms.md) | Kernel axioms of the cited ArkLib results |
 | [060 · VM memory](docs/experiments/060-vm-memory.md) | Sorted read/write records and a quartic permutation argument |
 | [061 · Security estimate](docs/experiments/061-security-transcript.md) | Transcript audit, an attack on the in-domain AIR check and a conditional calculator |
+| [062 · Canonical trace decoding](docs/experiments/062-canonical-trace-decoding.md) | Uniqueness across successful recoveries of fixed trace columns |
+| [063 · Projection recovery](docs/experiments/063-projection-recovery.md) | Simultaneous agreement on the original accepting set given a good draw |
+| [064 · Base-field descent](docs/experiments/064-base-field-descent.md) | Interpolation of successfully decoded trace columns over the base field |
 
 ## Current limitations
 
