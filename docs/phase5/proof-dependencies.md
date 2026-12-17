@@ -15,11 +15,12 @@ flowchart TD
   D[057 quotient algebra and mask recovery] --> P3
   C --> H[057 conditional mask and fold count]
   F --> H
-  P2 --> T[Open trace and composition recovery]
+  P2 --> T[Projection recovery on S given recovers]
   P3 --> T
   C --> T
   A --> X[Open AIR cancellation and identity]
-  T --> X
+  T --> U[Open canonical trace and base-field descent]
+  U --> X
   X --> I[Open full interactive bound]
   F --> I
   H --> I
@@ -28,9 +29,11 @@ flowchart TD
   classDef conditional fill:#fff0c2,color:#443400
   classDef pending fill:#eee,color:#222
   class A,R,E,B,S,P2,P3,D,Q checked
-  class C,F,H conditional
-  class G,T,X,I pending
+  class C,F,H,T conditional
+  class G,U,X,I pending
 ```
+
+The arrows into [projection recovery](../experiments/063-projection-recovery.md) indicate intended inputs. The protocol instantiations remain open.
 
 Green means checked under the local algebraic and transcript hypotheses, including exclusions of bad events where specified. Amber adds the external affine agreement premise. Gray indicates external or unfinished work. The finite-tape proof uses earlier words only. See [056](backward-induction.md) and [057](deep-formalization.md).
 

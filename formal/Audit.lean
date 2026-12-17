@@ -20,6 +20,8 @@ run_cmd do
     ``Stark.actualCoordinate,
     ``Stark.imageToCoefficients,
     ``Stark.recoveryOutside,
+    ``Stark.nearOfAgreementOn,
+    ``Stark.recoverProjectionOn,
     ``Stark.scalarCount,
     ``Stark.scalarGood,
     ``Stark.foldCount,

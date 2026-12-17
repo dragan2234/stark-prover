@@ -14,7 +14,8 @@
 | [Backward](../../formal/Stark/Backward.lean) | 9 | Backward induction and adaptive fold counts |
 | [Deep](../../formal/Stark/Deep.lean) | 8 | [057](deep-formalization.md) quotient identities, degree reduction and claim reconstruction |
 | [Recovery](../../formal/Stark/Recovery.lean) | 5 | Protocol 3 and exceptional pairs of mask and fold tapes |
-| **Total** | **68** | **30 added after 055** |
+| [Projection](../../formal/Stark/Projection.lean) | 2 | [063 Projection Recovery](../experiments/063-projection-recovery.md) Agreement on S gives proximity and, given recovers, joint witnesses on S |
+| **Total** | **70** | |
 
 The deterministic theorems backward, protocolTwo and protocolThree use explicitly defined exclusions of bad draws. They do not assume that the initial word has a polynomial witness. For a zero-round schedule the terminal constraint itself supplies the base case. For arbitrary rounds, each induction step uses recoverStep and the actual-coordinate predicate obtained by excluding the scalar event.
 
@@ -32,13 +33,13 @@ The [published theorem](literature-map.md) is not kernel checked here. The user 
 
 ## Audit
 
-Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. All 68 reports list propext and Quot.sound. All except intersectionBound, affineLaw, constantNonzero, mixtureLaw, denominator and maskMix also list Classical.choice. No custom axioms, sorryAx, unverified declarations or new dependencies. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
+Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. All 70 reports list propext and Quot.sound. All except intersectionBound, affineLaw, constantNonzero, mixtureLaw, denominator and maskMix also list Classical.choice. No custom axioms, sorryAx, unverified declarations or new dependencies. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
 
 ## Remaining obligations
 
 1. Model the actual base-field embedding, coset schedule, indices, degree budgets and verifier openings. Show that passing executable checks imply the abstract path equations under appropriate binding assumptions.
 2. Prove or import the published common-agreement premise in Lean, or retain it explicitly in the conditional statement. The elementary alternative has its own open proof obligations.
-3. Apply the initial projection lemma to decoded trace columns and the composition. Fix the unique trace before AIR weights, recover base coefficients and prove scoped cancellation, degree accounting and the shifted identity contradiction.
+3. Instantiate recoverProjectionOn for the protocol tuple, error budget and actual draw. Fix the unique trace before AIR weights, recover base coefficients and prove scoped cancellation, degree accounting and the shifted identity contradiction.
 4. Compose conditional counts across the whole interactive strategy. The fold tapes and optional mask are covered for a fixed prefix. Still needed are AIR and projection coins, the off-domain point and response, averaging over earlier histories, and connecting the final query count to acceptance.
 
 These are work packages, not unsolved kernel goals. The Rust refinement, computational commitments and Fiat–Shamir transformation are separate from the ideal interaction. No complete soundness theorem or concrete security level is claimed. No numerical correction was needed.
