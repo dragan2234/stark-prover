@@ -14,7 +14,14 @@
 | [Backward](../../formal/Stark/Backward.lean) | 9 | Backward induction and adaptive fold counts |
 | [Deep](../../formal/Stark/Deep.lean) | 8 | [057](deep-formalization.md) quotient identities, degree reduction and claim reconstruction |
 | [Recovery](../../formal/Stark/Recovery.lean) | 5 | Protocol 3 and exceptional pairs of mask and fold tapes |
-| **Total** | **68** | **30 added after 055** |
+| [Projection](../../formal/Stark/Projection.lean) | 2 | [063 Projection Recovery](../experiments/063-projection-recovery.md) Agreement on S gives proximity and, given recovers, joint witnesses on S |
+| [Decoder](../../formal/Stark/Decoder.lean) | 6 | [062 Canonical Trace Decoding](../experiments/062-canonical-trace-decoding.md) Optional word decoding and equality across successful trace recoveries |
+| [BaseField](../../formal/Stark/BaseField.lean) | 3 | [064](../experiments/064-base-field-descent.md) Interpolation, decoded word descent and canonical trace family descent |
+| **Total** | **79** | |
+
+For a field embedding φ from F into E, baseFieldDescent uses k distinct embedded nodes with embedded values to identify a polynomial of degree below k over E as the coefficientwise image of a polynomial over F of degree below k. Under the decoder bounds below, decodedWordDescends derives enough nodes from the error budget. canonicalTraceDescends applies it to all successfully decoded columns when the domain and column values lie in the image of φ. The composition need not be base-valued.
+
+For fixed D, k, e and committed columns, decodeWord returns none exactly when no nearby polynomial exists. With 1 ≤ k ≤ D.card and 2e < D.card − k + 1, any two nearby witnesses coincide. The radius alone gives no existence guarantee. Under the projection hypotheses, recoverCanonicalTrace supplies witnesses on the original S. The separate traceChallengeIndependent theorem equates all such trace families even if the offsets and accepting sets differ. It assumes the same committed words in both continuations.
 
 The deterministic theorems backward, protocolTwo and protocolThree use explicitly defined exclusions of bad draws. They do not assume that the initial word has a polynomial witness. For a zero-round schedule the terminal constraint itself supplies the base case. For arbitrary rounds, each induction step uses recoverStep and the actual-coordinate predicate obtained by excluding the scalar event.
 
@@ -32,13 +39,13 @@ The [published theorem](literature-map.md) is not kernel checked here. The user 
 
 ## Audit
 
-Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. All 68 reports list propext and Quot.sound. All except intersectionBound, affineLaw, constantNonzero, mixtureLaw, denominator and maskMix also list Classical.choice. No custom axioms, sorryAx, unverified declarations or new dependencies. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
+Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. All 79 reports list propext and Quot.sound. All except intersectionBound, affineLaw, constantNonzero, mixtureLaw, denominator and maskMix also list Classical.choice. No custom axioms, sorryAx, unverified declarations or new dependencies. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
 
 ## Remaining obligations
 
 1. Model the actual base-field embedding, coset schedule, indices, degree budgets and verifier openings. Show that passing executable checks imply the abstract path equations under appropriate binding assumptions.
 2. Prove or import the published common-agreement premise in Lean, or retain it explicitly in the conditional statement. The elementary alternative has its own open proof obligations.
-3. Apply the initial projection lemma to decoded trace columns and the composition. Fix the unique trace before AIR weights, recover base coefficients and prove scoped cancellation, degree accounting and the shifted identity contradiction.
+3. Instantiate recoverCanonicalTrace for the protocol tuple, error budget and actual draw. Connect the fixed trace decoder and canonicalTraceDescends to the concrete domain and trace values. Prove scoped cancellation, degree accounting and the shifted identity contradiction.
 4. Compose conditional counts across the whole interactive strategy. The fold tapes and optional mask are covered for a fixed prefix. Still needed are AIR and projection coins, the off-domain point and response, averaging over earlier histories, and connecting the final query count to acceptance.
 
 These are work packages, not unsolved kernel goals. The Rust refinement, computational commitments and Fiat–Shamir transformation are separate from the ideal interaction. No complete soundness theorem or concrete security level is claimed. No numerical correction was needed.
