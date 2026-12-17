@@ -3,6 +3,7 @@ import Stark.Affine
 import Stark.Agreement
 import Stark.Projection
 import Stark.Decoder
+import Stark.BaseField
 import Stark.Folding
 import Stark.Backward
 import Stark.Recovery

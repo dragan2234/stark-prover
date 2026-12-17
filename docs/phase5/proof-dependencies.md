@@ -22,7 +22,10 @@ flowchart TD
   R --> K[062 canonical decoding and invariance given joint witnesses]
   T --> L[062 existence from successful projection]
   K --> L
-  L --> U[Open base-field descent]
+  M[Mathlib interpolation and 052 polynomial identity] --> V[064 descent from k base evaluations]
+  V --> U[064 descent given successful decoding and base inputs]
+  K --> U
+  L --> U
   U --> X
   X --> I[Open full interactive bound]
   F --> I
@@ -31,14 +34,16 @@ flowchart TD
   classDef checked fill:#e0f6e4,color:#142d19
   classDef conditional fill:#fff0c2,color:#443400
   classDef pending fill:#eee,color:#222
-  class A,R,E,B,S,P2,P3,D,Q,K checked
+  class A,R,E,B,S,P2,P3,D,Q,K,M,V,U checked
   class C,F,H,T,L conditional
-  class G,U,X,I pending
+  class G,X,I pending
 ```
 
 The arrows into [projection recovery](../experiments/063-projection-recovery.md) indicate intended inputs. The protocol instantiations remain open.
 
 [Canonical decoding](../experiments/062-canonical-trace-decoding.md) separates two applications. Given joint witnesses, nearOfAgreementOn and uniqueDecoding identify every recovered trace polynomial with the fixed decoder output. Obtaining those witnesses from a projection additionally uses recoverProjectionOn with the good-draw predicate. The comparison between two successful recoveries needs no probability premise.
+
+[Base-field descent](../experiments/064-base-field-descent.md) uses decodeWord_some_iff to count at least k matching positions, then identifies the mapped interpolant with the decoded polynomial. No gap premise is needed once decoding succeeds. The arrow from projection-based existence indicates one way to supply that input. The concrete domain and trace values must still be shown to lie in the base field.
 
 Green means checked under the local algebraic and transcript hypotheses, including exclusions of bad events where specified. Amber adds the external affine agreement premise. Gray indicates external or unfinished work. The finite-tape proof uses earlier words only. See [056](backward-induction.md) and [057](deep-formalization.md).
 
