@@ -19,7 +19,10 @@ flowchart TD
   P3 --> T
   C --> T
   A --> X[Open AIR cancellation and identity]
-  T --> U[Open canonical trace and base-field descent]
+  R --> K[062 canonical decoding and invariance given joint witnesses]
+  T --> L[062 existence from successful projection]
+  K --> L
+  L --> U[Open base-field descent]
   U --> X
   X --> I[Open full interactive bound]
   F --> I
@@ -28,12 +31,14 @@ flowchart TD
   classDef checked fill:#e0f6e4,color:#142d19
   classDef conditional fill:#fff0c2,color:#443400
   classDef pending fill:#eee,color:#222
-  class A,R,E,B,S,P2,P3,D,Q checked
-  class C,F,H,T conditional
+  class A,R,E,B,S,P2,P3,D,Q,K checked
+  class C,F,H,T,L conditional
   class G,U,X,I pending
 ```
 
 The arrows into [projection recovery](../experiments/063-projection-recovery.md) indicate intended inputs. The protocol instantiations remain open.
+
+[Canonical decoding](../experiments/062-canonical-trace-decoding.md) separates two applications. Given joint witnesses, nearOfAgreementOn and uniqueDecoding identify every recovered trace polynomial with the fixed decoder output. Obtaining those witnesses from a projection additionally uses recoverProjectionOn with the good-draw predicate. The comparison between two successful recoveries needs no probability premise.
 
 Green means checked under the local algebraic and transcript hypotheses, including exclusions of bad events where specified. Amber adds the external affine agreement premise. Gray indicates external or unfinished work. The finite-tape proof uses earlier words only. See [056](backward-induction.md) and [057](deep-formalization.md).
 
