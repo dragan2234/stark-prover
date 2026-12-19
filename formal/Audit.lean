@@ -6,6 +6,13 @@ open Lean
 -- Inspect the compiled declarations independently of the source's printed reports.
 run_cmd do
   let required := [
+    ``Stark.shiftedAirIdentity,
+    ``Stark.airClearAt,
+    ``Stark.airComplementNonzero,
+    ``Stark.airScopeFactor,
+    ``Stark.airVanishingOff,
+    ``Stark.airVanishingAt,
+    ``Stark.airVanishingDegree,
     ``Stark.uniformFiber,
     ``Stark.uniformImage,
     ``Stark.affineLaw,
