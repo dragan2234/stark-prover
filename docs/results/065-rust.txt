@@ -1,0 +1,31 @@
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling constant_time_eq v0.4.2
+   Compiling arrayref v0.3.9
+   Compiling stark-runtime v0.1.0 (<checkout>/crates/runtime)
+   Compiling stark-field v0.1.0 (<checkout>/crates/field)
+   Compiling arrayvec v0.7.6
+   Compiling stark-polynomial v0.1.0 (<checkout>/crates/polynomial)
+   Compiling cc v1.4.4
+   Compiling blake3 v1.8.3
+   Compiling stark-commitments v0.1.0 (<checkout>/crates/commitments)
+   Compiling stark-core v0.1.0 (<checkout>/crates/core)
+   Compiling stark-vm v0.1.0 (<checkout>/crates/vm)
+   Compiling stark-cli v0.1.0 (<checkout>/crates/cli)
+   Compiling stark-prover v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.21s
+     Running tests/phase4.rs (target/debug/deps/phase4-afa080cf88768146)
+
+running 2 tests
+test vm_versions ... ok
+test fibonacci_versions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.97s
+
+     Running tests/vm.rs (target/debug/deps/vm-ac288521b5380fa8)
+
+running 1 test
+test cpu_residuals_and_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
