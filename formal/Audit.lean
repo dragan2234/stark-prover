@@ -6,6 +6,14 @@ open Lean
 -- Inspect the compiled declarations independently of the source's printed reports.
 run_cmd do
   let required := [
+    ``Stark.airOfRecovery,
+    ``Stark.airSatisfiedOfIdentity,
+    ``Stark.airBadBound,
+    ``Stark.airBadExact,
+    ``Stark.airBadEmpty,
+    ``Stark.airCancellationCount,
+    ``Stark.airEvalAffine,
+    ``Stark.airActive,
     ``Stark.airClearCheck,
     ``Stark.airNumeratorDegree,
     ``Stark.airCompositionDegree,
