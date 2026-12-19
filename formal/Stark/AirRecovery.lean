@@ -6,6 +6,8 @@ and its separate projection draw. No probability over transcripts is assumed. -/
 namespace Stark
 open Finset Polynomial
 
+section Recovery
+
 variable {E ι ρ : Type*} [Field E] [DecidableEq E] [Fintype E]
   [Fintype ρ] [DecidableEq ρ]
 
@@ -148,6 +150,111 @@ theorem airRecoveryOutside {F : Type*} [Field F] (φ : F →+* E)
     obtain ⟨i, _, rfl⟩ := mem_image.mp hz
     exact values j i
 
+end Recovery
+
+section Builtins
+variable {E ι : Type*} [Field E] [DecidableEq E]
+
+/-- The six residuals in the order of `fibonacci::constraints`, with the
+scopes and shifts used by the quartic `Air<2>` instance on `PublicInputs`. -/
+noncomputable def fibonacciAir (H : Finset E) (last : E)
+    (initial finalRow : Fin 2 → E) : Fin 6 → AirRule E (Fin 2)
+  | 0 => ⟨H.erase last, X ^ (H.card - 1), .sub (.next 0) (.cur 1)⟩
+  | 1 => ⟨H.erase last, X ^ (H.card - 1), .sub (.sub (.next 1) (.cur 0)) (.cur 1)⟩
+  | 2 => ⟨{1}, X, .sub (.cur 0) (.lit (initial 0))⟩
+  | 3 => ⟨{1}, X, .sub (.cur 1) (.lit (initial 1))⟩
+  | 4 => ⟨{last}, X, .sub (.cur 0) (.lit (finalRow 0))⟩
+  | 5 => ⟨{last}, X, .sub (.cur 1) (.lit (finalRow 1))⟩
+
+/-- Membership of either endpoint already entails a nonempty trace grid. -/
+theorem fibonacciAirFits (H : Finset E) (last : E) (initial finalRow : Fin 2 → E)
+    (first : (1 : E) ∈ H) (hl : last ∈ H) :
+    ∀ i, (fibonacciAir H last initial finalRow i).fits H := by
+  simp [Fin.forall_fin_succ, fibonacciAir]
+  refine ⟨airLinearStepFits H last _ hl ?_, airLinearStepFits H last _ hl ?_,
+    airEndpointFits H 1 _ first ?_, airEndpointFits H 1 _ first ?_,
+    airEndpointFits H last _ hl ?_, airEndpointFits H last _ hl ?_⟩
+  all_goals exact le_rfl
+
+/-- Satisfaction means the Fibonacci recurrence away from the last site
+and both coordinates of the two public rows at their designated sites. -/
+theorem fibonacciAirSatisfied (H : Finset E) (last ω : E)
+    (initial finalRow : Fin 2 → E) (T : Fin 2 → E[X]) :
+    airSatisfied ω (fibonacciAir H last initial finalRow) T ↔
+      (∀ h ∈ H.erase last, (T 0).eval (ω * h) = (T 1).eval h) ∧
+      (∀ h ∈ H.erase last, (T 1).eval (ω * h) = (T 0).eval h + (T 1).eval h) ∧
+      (T 0).eval 1 = initial 0 ∧ (T 1).eval 1 = initial 1 ∧
+      (T 0).eval last = finalRow 0 ∧ (T 1).eval last = finalRow 1 := by
+  simp [airSatisfied, Fin.forall_fin_succ, fibonacciAir, airExprEval, AirExpr.value,
+    sub_sub, sub_eq_zero]
+
+/-- Abstract column locations for the non-memory CPU, with no packing hypothesis.
+The halt opcode selector is separate from the halted state. -/
+structure CpuAirCols (ι : Type*) where
+  clock : ι
+  pc : ι
+  halted : ι
+  haltOp : ι
+  taken : ι
+  target : ι
+  result : ι
+  reg : Fin 8 → ι
+  dst : Fin 8 → ι
+
+abbrev CpuEleven := Unit ⊕ Unit ⊕ Unit ⊕ Fin 8
+
+/-- Grouped by scope, not the Rust transcript order. The final clock is included. -/
+abbrev CpuAirIndex (p : ℕ) := CpuEleven ⊕ (Fin 8 ⊕ Unit) ⊕ Unit ⊕ Fin (p + 43) ⊕ CpuEleven
+
+def cpuInitial (c : CpuAirCols ι) (initial : Fin 8 → E) : CpuEleven → AirExpr E ι
+  | .inl _ => .cur c.clock
+  | .inr (.inl _) => .cur c.pc
+  | .inr (.inr (.inl _)) => .cur c.halted
+  | .inr (.inr (.inr j)) => .sub (.cur (c.reg j)) (.lit (initial j))
+
+def cpuTransition (E : Type*) (c : CpuAirCols ι) [Field E] : CpuEleven → AirExpr E ι
+  | .inl _ => .add (.sub (.sub (.next c.clock) (.cur c.clock)) (.lit 1)) (.cur c.halted)
+  | .inr (.inl _) => .sub (.next c.halted) (.cur c.haltOp)
+  | .inr (.inr (.inl _)) =>
+    .sub (.add (.sub (.sub (.next c.pc) (.cur c.pc)) (.lit 1)) (.cur c.haltOp))
+      (.mul (.cur c.taken) (.sub (.sub (.cur c.target) (.cur c.pc)) (.lit 1)))
+  | .inr (.inr (.inr j)) =>
+    .sub (.sub (.next (c.reg j)) (.cur (c.reg j)))
+      (.mul (.cur (c.dst j)) (.sub (.cur c.result) (.cur (c.reg j))))
+
+/-- The program-dependent all-row relations are supplied separately.
+Last and deadline may coincide, with different constraint indices. -/
+noncomputable def cpuAir {p : ℕ} (H : Finset E) (last deadline limit : E)
+    (c : CpuAirCols ι) (initial finalRow : Fin 8 → E) (rows : Fin (p + 43) → AirExpr E ι) :
+    CpuAirIndex p → AirRule E ι
+  | .inl j => ⟨{1}, X, cpuInitial c initial j⟩
+  | .inr (.inl (.inl j)) => ⟨{last}, X, .sub (.cur (c.reg j)) (.lit (finalRow j))⟩
+  | .inr (.inl (.inr _)) => ⟨{last}, X, .sub (.cur c.clock) (.lit limit)⟩
+  | .inr (.inr (.inl _)) => ⟨{deadline}, X, .sub (.cur c.halted) (.lit 1)⟩
+  | .inr (.inr (.inr (.inl j))) => ⟨H, X, rows j⟩
+  | .inr (.inr (.inr (.inr j))) => ⟨H.erase last, 0, cpuTransition E c j⟩
+
+theorem cpuAirIndexCard (p : ℕ) : Fintype.card (CpuAirIndex p) = p + 75 := by
+  simp [CpuAirIndex, CpuEleven, Fintype.card_sum]
+  omega
+
+theorem cpuAirFits {p : ℕ} (H : Finset E) (last deadline limit : E)
+    (c : CpuAirCols ι) (initial finalRow : Fin 8 → E) (rows : Fin (p + 43) → AirExpr E ι)
+    (first : (1 : E) ∈ H) (hl : last ∈ H) (hd : deadline ∈ H)
+    (quadratic : ∀ j, (rows j).order ≤ 2) :
+    ∀ i, (cpuAir H last deadline limit c initial finalRow rows i).fits H := by
+  rintro (j | ((j | _) | (_ | (j | j))))
+  · apply airEndpointFits H 1 _ first
+    rcases j with (_ | (_ | (_ | k))) <;> exact le_rfl
+  · exact airEndpointFits H last _ hl le_rfl
+  · exact airEndpointFits H last _ hl le_rfl
+  · exact airEndpointFits H deadline _ hd le_rfl
+  · exact airAllFits H _ (card_pos.mpr ⟨1, first⟩) (quadratic j)
+  · apply airStepFits H last _ hl
+    rcases j with (_ | (_ | (_ | k))) <;> simp [cpuTransition, AirExpr.order]
+
+end Builtins
+
 end Stark
 
 #print axioms Stark.committedAirBadDecoded
@@ -156,3 +263,7 @@ end Stark
 #print axioms Stark.airOfCanonicalRecovery
 #print axioms Stark.airOfProjection
 #print axioms Stark.airRecoveryOutside
+#print axioms Stark.fibonacciAirFits
+#print axioms Stark.fibonacciAirSatisfied
+#print axioms Stark.cpuAirIndexCard
+#print axioms Stark.cpuAirFits

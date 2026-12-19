@@ -186,6 +186,51 @@ theorem airClearCheck {H : Finset E} {ω x : E} {A : ρ → AirRule E ι}
   rw [airClearAt (fits i).1 off]
   simp only [airTerm, eval_mul, eval_add, eval_C, airExprEval, here, there]
 
+section ScopeBudgets
+/-- The endpoint may also be the deadline. Scopes need not be disjoint. -/
+theorem airEndpointFits (H : Finset E) (z : E) (p : AirExpr E ι)
+    (hz : z ∈ H) (deg : p.order ≤ 1) : (AirRule.mk {z} X p).fits H := by
+  have sub : ({z} : Finset E) ⊆ H := singleton_subset_iff.mpr hz
+  have count := card_sdiff_add_card_eq_card sub
+  have bound := Nat.mul_le_mul_right (H.card - 1) deg
+  simp only [card_singleton, one_mul] at count bound
+  refine ⟨sub, ?_⟩
+  simp only [natDegree_X]
+  omega
+
+theorem airLinearStepFits (H : Finset E) (last : E) (p : AirExpr E ι)
+    (hl : last ∈ H) (deg : p.order ≤ 1) :
+    (AirRule.mk (H.erase last) (X ^ (H.card - 1)) p).fits H := by
+  have count := card_sdiff_add_card_eq_card (erase_subset last H)
+  have size := card_pos.mpr ⟨last, hl⟩
+  have bound := Nat.mul_le_mul_right (H.card - 1) deg
+  rw [card_erase_of_mem hl] at count
+  rw [one_mul] at bound
+  refine ⟨erase_subset _ _, ?_⟩
+  simp only [natDegree_X_pow]
+  omega
+
+theorem airStepFits (H : Finset E) (last : E) (p : AirExpr E ι)
+    (hl : last ∈ H) (deg : p.order ≤ 2) :
+    (AirRule.mk (H.erase last) 0 p).fits H := by
+  have count := card_sdiff_add_card_eq_card (erase_subset last H)
+  have size := card_pos.mpr ⟨last, hl⟩
+  have bound := Nat.mul_le_mul_right (H.card - 1) deg
+  rw [card_erase_of_mem hl] at count
+  refine ⟨erase_subset _ _, ?_⟩
+  simp only [natDegree_zero]
+  omega
+
+theorem airAllFits (H : Finset E) (p : AirExpr E ι)
+    (pos : 1 ≤ H.card) (deg : p.order ≤ 2) :
+    (AirRule.mk H X p).fits H := by
+  have bound := Nat.mul_le_mul_right (H.card - 1) deg
+  refine ⟨Subset.rfl, ?_⟩
+  simp [natDegree_X]
+  omega
+
+end ScopeBudgets
+
 end Stark
 
 #print axioms Stark.shiftedAirIdentity
@@ -198,3 +243,7 @@ end Stark
 #print axioms Stark.airCompositionDegree
 #print axioms Stark.airNumeratorDegree
 #print axioms Stark.airClearCheck
+#print axioms Stark.airEndpointFits
+#print axioms Stark.airLinearStepFits
+#print axioms Stark.airStepFits
+#print axioms Stark.airAllFits
