@@ -21,9 +21,10 @@ for path in Path(".").rglob("*.lean"):
         if re.search(r"\b(sorry|admit|sorryAx|axiom|axioms)\b", line) and not line.startswith("#print axioms "):
             raise SystemExit(f"{path}:{number} contains a proof placeholder or axiom declaration")
 audit = re.findall(r"``Stark\.(\w+)", Path("Audit.lean").read_text())
-if sorted(audit) != sorted(names) or len(set(names)) < 79:
+if sorted(audit) != sorted(names) or len(set(names)) < 121:
     raise SystemExit("The compiled theorem audit and source declarations differ")
 PY
 lake build
 lake env lean Stark.lean
 lake env lean Audit.lean
+lake env lean AirChecks.lean

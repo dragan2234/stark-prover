@@ -18,7 +18,10 @@ flowchart TD
   P2 --> T[Projection recovery on S given recovers]
   P3 --> T
   C --> T
-  A --> X[Open AIR cancellation and identity]
+  A --> X[065 exact AIR cancellation at one fixed failure]
+  R --> J[065 shifted identity on joint sites]
+  Z[065 scoped clearing and degree budgets] --> J
+  Z --> X
   R --> K[062 canonical decoding and invariance given joint witnesses]
   T --> L[062 existence from successful projection]
   K --> L
@@ -26,17 +29,23 @@ flowchart TD
   V --> U[064 descent given successful decoding and base inputs]
   K --> U
   L --> U
-  U --> X
-  X --> I[Open full interactive bound]
+  K --> X
+  X --> Y[065 satisfaction for every qualifying joint recovery]
+  J --> Y
+  Y --> O[065 conditional recovery and descent]
+  U --> O
+  C --> O
+  O --> I[Open full interactive bound]
+  W[Open concrete Rust refinement and binding] --> I
   F --> I
   H --> I
   Q[052 uniform tuple count] --> I
   classDef checked fill:#e0f6e4,color:#142d19
   classDef conditional fill:#fff0c2,color:#443400
   classDef pending fill:#eee,color:#222
-  class A,R,E,B,S,P2,P3,D,Q,K,M,V,U checked
-  class C,F,H,T,L conditional
-  class G,X,I pending
+  class A,R,E,B,S,P2,P3,D,Q,K,M,V,U,X,J,Z,Y checked
+  class C,F,H,T,L,O conditional
+  class G,W,I pending
 ```
 
 The arrows into [projection recovery](../experiments/063-projection-recovery.md) indicate intended inputs. The protocol instantiations remain open.
@@ -44,6 +53,8 @@ The arrows into [projection recovery](../experiments/063-projection-recovery.md)
 [Canonical decoding](../experiments/062-canonical-trace-decoding.md) separates two applications. Given joint witnesses, nearOfAgreementOn and uniqueDecoding identify every recovered trace polynomial with the fixed decoder output. Obtaining those witnesses from a projection additionally uses recoverProjectionOn with the good-draw predicate. The comparison between two successful recoveries needs no probability premise.
 
 [Base-field descent](../experiments/064-base-field-descent.md) uses decodeWord_some_iff to count at least k matching positions, then identifies the mapped interpolant with the decoded polynomial. No gap premise is needed once decoding succeeds. The arrow from projection-based existence indicates one way to supply that input. The concrete domain and trace values must still be shown to lie in the base field.
+
+[065](../experiments/065-air-cancellation-shifted-identity.md) fixes the trace exception before drawing weights. The shifted identity needs two recovered trace rows and the local rational check on the start. It uses no base descent. The combined result adds descent and a separate projection count for each later composition word under imageGap. No averaging over the full interaction has been checked.
 
 Green means checked under the local algebraic and transcript hypotheses, including exclusions of bad events where specified. Amber adds the external affine agreement premise. Gray indicates external or unfinished work. The finite-tape proof uses earlier words only. See [056](backward-induction.md) and [057](deep-formalization.md).
 

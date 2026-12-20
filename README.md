@@ -90,7 +90,7 @@ The [informal derivation](docs/phase5/joint-proximity.md) follows passing FRI pa
 
 ### Lean verification coverage
 
-**What Lean establishes.** Given a good projection draw and enough matching sites, the recovered trace columns agree with the committed words on the original accepting set. Within the unique-decoding radius, every successful recovery of the same fixed columns yields the same trace polynomials, even when later challenges and accepting sets differ. If the domain and trace values come from the base field, those polynomials have base-field coefficients.
+**What Lean establishes.** Given a good projection draw and enough matching sites, the recovered trace columns agree with the committed words on the original accepting set. Within the unique-decoding radius, every successful recovery of the same fixed columns yields the same trace polynomials, even when later challenges and accepting sets differ. If the domain and trace values come from the base field, those polynomials have base-field coefficients. With the scoped local checks and sufficient shifted overlap, every such recovery outside the fixed AIR exception set satisfies the abstract AIR.
 
 The [Lean project](formal/Stark.lean) uses Lean 4.19.0 and Mathlib v4.19.0. The [compiled declaration audit](formal/Audit.lean) permits only `propext`, `Classical.choice` and `Quot.sound`. The [formalization register](docs/phase5/formalization-progress.md) lists the checked statements and their hypotheses.
 
@@ -105,6 +105,7 @@ The [Lean project](formal/Stark.lean) uses Lean 4.19.0 and Mathlib v4.19.0. The 
 | [063 · Projection recovery](formal/Stark/Projection.lean) | Given `recovers`, a degree-below-k mixture witness on S with at most e sites outside S yields joint witnesses on S and a polynomial identity for the mixture |
 | [062 · Canonical trace decoding](formal/Stark/Decoder.lean) | The decoder returns `none` exactly when no nearby polynomial exists. For 1 ≤ k ≤ m and 2e < m − k + 1, at most one polynomial fits each word on the m-point domain |
 | [064 · Base-field descent](formal/Stark/BaseField.lean) | Interpolation at k distinct base points with base values identifies the decoded polynomial as the image of a base polynomial of degree below k |
+| [065 · Scoped AIR recovery](formal/Stark/AirRecovery.lean) | For a fixed trace, the exceptional fraction of full independent weight draws is at most 1/Q under uniform sampling. The later projection bound still needs `imageGap` for each composition word. |
 
 **Prior work.** This is a learning formalization. The [original comparison](docs/experiments/058-comparative-verification.md) found overlap for 49 of the 68 declarations it surveyed. [ArkLib](https://github.com/Verified-zkEVM/ArkLib) at deda469 already proves unique-decoding correlated agreement, Reed–Solomon line MCA, backward FRI recovery and adaptive FRI soundness. See the [upstream axiom check](docs/experiments/059-arklib-axioms.md).
 
@@ -126,26 +127,31 @@ flowchart TD
     B --> T
     T --> U[Canonical trace under unique decoding]
     U --> V[Base-field descent given embedded nodes and values]
-    V --> X[Open AIR cancellation and shifted identity]
-    X --> I[Open full interactive soundness bound]
+    U --> X[Scoped AIR satisfaction given joint witnesses and local checks]
+    A --> X
+    X --> Y[Conditional projection and AIR recovery]
+    V --> Y
+    B --> Y
+    Y --> I
+    Z[Open Rust refinement and binding] --> I[Open full interactive soundness bound]
     C --> I
     classDef checked fill:#e0f6e4,color:#142d19
     classDef conditional fill:#fff0c2,color:#443400
     classDef openTask fill:#eee,color:#222
-    class A,F,R,D,U,V checked
-    class B,C,T conditional
-    class G,X,I openTask
+    class A,F,R,D,U,V,X checked
+    class B,C,T,Y conditional
+    class G,Z,I openTask
 ```
 
 **Remaining obligations**
 
 - Connect verifier openings, the BabyBear embedding and the concrete domain to the model. Show that the committed trace is fixed before the AIR weights and that the recovered FRI word matches the projection on the accepting set.
-- Supply `imageGap` or retain it as an explicit assumption. Prove scoped AIR cancellation, the degree bounds and the polynomial identity using current and successor rows.
+- Supply `imageGap` or retain it as an explicit assumption. Relate the actual emitted constraints to the scoped Lean model. The CPU all-row expressions still require a concrete translation and degree check.
 - Combine the conditional bounds across adaptive histories and final queries. The full interactive theorem remains open. Computational commitment binding, Fiat–Shamir security and verification of the Rust implementation require separate arguments. The single-point construction covers one DEEP step.
 
 [Lean learning guide](docs/phase5/lean-learning-guide.md) · [Detailed proof dependencies](docs/phase5/proof-dependencies.md) · [Reproduction instructions](formal/README.md)
 
-Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The second review used the same project context. It provides no independent external peer review or claim of novelty.
+Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The original second review used the same project context. The critics of Experiments 060–065 were AI agents in fresh contexts. None of these reviews is external peer review, and the project makes no novelty claim.
 
 ## Security estimate
 
@@ -524,6 +530,7 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [062 · Canonical trace decoding](docs/experiments/062-canonical-trace-decoding.md) | Uniqueness across successful recoveries of fixed trace columns |
 | [063 · Projection recovery](docs/experiments/063-projection-recovery.md) | Simultaneous agreement on the original accepting set given a good draw |
 | [064 · Base-field descent](docs/experiments/064-base-field-descent.md) | Interpolation of successfully decoded trace columns over the base field |
+| [065 · AIR cancellation and shifted identity](docs/experiments/065-air-cancellation-shifted-identity.md) | A fixed AIR exception set for all later qualifying recoveries and a conditional projection theorem |
 
 ## Current limitations
 
@@ -533,7 +540,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 
 ## Research roadmap
 
-1. Seek external review and connect projection recovery to the scoped AIR identities.
+1. Seek external review and discharge the premises of the conditional AIR recovery: `imageGap` for each composition word, the translation and order bound for CPU all-row expressions, Rust refinement and commitment binding.
 2. Check the AIR identity at an out-of-domain point (DEEP-ALI) in a separate experiment, since the in-domain check caps soundness.
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.

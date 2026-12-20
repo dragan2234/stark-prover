@@ -7,3 +7,7 @@ import Stark.BaseField
 import Stark.Folding
 import Stark.Backward
 import Stark.Recovery
+import Stark.AirScope
+import Stark.AirIdentity
+import Stark.AirCancellation
+import Stark.AirRecovery

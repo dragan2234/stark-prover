@@ -17,7 +17,15 @@
 | [Projection](../../formal/Stark/Projection.lean) | 2 | [063 Projection Recovery](../experiments/063-projection-recovery.md) Agreement on S gives proximity and, given recovers, joint witnesses on S |
 | [Decoder](../../formal/Stark/Decoder.lean) | 6 | [062 Canonical Trace Decoding](../experiments/062-canonical-trace-decoding.md) Optional word decoding and equality across successful trace recoveries |
 | [BaseField](../../formal/Stark/BaseField.lean) | 3 | [064](../experiments/064-base-field-descent.md) Interpolation, decoded word descent and canonical trace family descent |
-| **Total** | **79** | |
+| [AirScope](../../formal/Stark/AirScope.lean) | 10 | Vanishing products, subgroup grid, scope inverses and nonzero complements |
+| [AirIdentity](../../formal/Stark/AirIdentity.lean) | 14 | Shifted overlap, row expressions, strict degree bounds, local checks and four scope budgets |
+| [AirCancellation](../../formal/Stark/AirCancellation.lean) | 8 | First-coordinate activity, exact counts and satisfaction given joint recovery |
+| [AirRecovery](../../formal/Stark/AirRecovery.lean) | 10 | Fixed exceptions, projection and descent, Fibonacci equations and CPU scope model |
+| **Total** | **121** | |
+
+[065](../experiments/065-air-cancellation-shifted-identity.md) uses scopes contained in H, a strict degree budget for each cleared term, injective sites off H and a permutation representing multiplication by ω. At m + 2n ≤ 2·card S, checked current and successor rows determine the polynomial identity. A violating site selected from the committed decoder outputs gives one affine cancellation event of fraction 1/Q for uniform independent pairs. There is no such charge for valid outputs or a missing decoding. In the latter case qualifying recovery is impossible.
+
+`airOfCanonicalRecovery` takes universal joint witnesses and a local check on each accepting start. `airOfProjection` supplies witnesses from a good projection, retains the accepting set and obtains base descent for embedded nodes and words. `airRecoveryOutside` quantifies first over good AIR draws, then over composition words with imageGap, then over good projections and all qualifying witnesses. Its projection budget is m/Q. It does not average over transcripts.
 
 For a field embedding φ from F into E, baseFieldDescent uses k distinct embedded nodes with embedded values to identify a polynomial of degree below k over E as the coefficientwise image of a polynomial over F of degree below k. Under the decoder bounds below, decodedWordDescends derives enough nodes from the error budget. canonicalTraceDescends applies it to all successfully decoded columns when the domain and column values lie in the image of φ. The composition need not be base-valued.
 
@@ -25,7 +33,7 @@ For fixed D, k, e and committed columns, decodeWord returns none exactly when no
 
 The deterministic theorems backward, protocolTwo and protocolThree use explicitly defined exclusions of bad draws. They do not assume that the initial word has a polynomial witness. For a zero-round schedule the terminal constraint itself supplies the base case. For arbitrary rounds, each induction step uses recoverStep and the actual-coordinate predicate obtained by excluding the scalar event.
 
-The original four declarations with explicit gap premises are noCommonBound, actualCoordinate, imageToCoefficients and recoveryOutside. The six new ones are scalarCount, foldCount, adaptiveFolds, adaptiveRecovery, maskCount and adaptiveDeep. In particular, deterministic recovery alone does not establish that exceptions are rare. The adaptive bounds count uniform tapes for predictable incoming words, with the initial prefix held fixed.
+The original four declarations with explicit gap premises are noCommonBound, actualCoordinate, imageToCoefficients and recoveryOutside. The fold and mask results with a gap are scalarCount, foldCount, adaptiveFolds, adaptiveRecovery, maskCount and adaptiveDeep. Experiment 065 adds airRecoveryOutside with imageGap for each later composition tuple. In particular, deterministic recovery alone does not establish that exceptions are rare. The adaptive bounds count uniform tapes for predictable incoming words, with the initial prefix held fixed.
 
 ## Hypothesis boundary
 
@@ -39,13 +47,13 @@ The [published theorem](literature-map.md) is not kernel checked here. The user 
 
 ## Audit
 
-Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. All 79 reports list propext and Quot.sound. All except intersectionBound, affineLaw, constantNonzero, mixtureLaw, denominator and maskMix also list Classical.choice. No custom axioms, sorryAx, unverified declarations or new dependencies. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
+Lean 4.19.0 with Mathlib v4.19.0. Run `bash verify.sh` in formal/. The source check compares declaration names with both the per-module #print axioms commands and the required names in [Audit.lean](../../formal/Audit.lean). The compiled audit requires theorem declarations and checks transitive dependencies independently. The audit checks all 121 declarations against propext, Quot.sound and Classical.choice. [Boundary examples](../../formal/AirChecks.lean) run in the same gate. No new dependencies were introduced. BCIKS is an argument of a proposition, so its presence must be read from theorem types rather than the logical axiom list.
 
 ## Remaining obligations
 
 1. Model the actual base-field embedding, coset schedule, indices, degree budgets and verifier openings. Show that passing executable checks imply the abstract path equations under appropriate binding assumptions.
 2. Prove or import the published common-agreement premise in Lean, or retain it explicitly in the conditional statement. The elementary alternative has its own open proof obligations.
-3. Instantiate recoverCanonicalTrace for the protocol tuple, error budget and actual draw. Connect the fixed trace decoder and canonicalTraceDescends to the concrete domain and trace values. Prove scoped cancellation, degree accounting and the shifted identity contradiction.
-4. Compose conditional counts across the whole interactive strategy. The fold tapes and optional mask are covered for a fixed prefix. Still needed are AIR and projection coins, the off-domain point and response, averaging over earlier histories, and connecting the final query count to acceptance.
+3. Instantiate airRecoveryOutside with the committed tuple, actual openings and concrete shift. Relate ordered Rust residuals and weight indices to the Lean rules, including the supplied CPU all-row expressions. Trace descent alone does not transport arbitrary extension-field rules to base-field execution semantics.
+4. Compose conditional counts across the whole interactive strategy. The fold tapes and optional mask are covered for a fixed prefix. The per-prefix AIR and projection counts still need composition with the off-domain point, response, mask, folds and final queries across histories.
 
 These are work packages, not unsolved kernel goals. The Rust refinement, computational commitments and Fiat–Shamir transformation are separate from the ideal interaction. No complete soundness theorem or concrete security level is claimed. No numerical correction was needed.
