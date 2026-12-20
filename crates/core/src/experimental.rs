@@ -9,6 +9,7 @@ use crate::{
 use std::time::{Duration, Instant};
 
 pub mod deepali;
+pub mod ood;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {

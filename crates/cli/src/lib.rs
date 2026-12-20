@@ -100,7 +100,7 @@ pub fn run() -> Result<()> {
 pub fn phase4() -> Result<()> {
     use stark_core::{
         PublicInputs,
-        experimental::{Mode, deepali, prove, verify},
+        experimental::{Mode, deepali, ood, prove, verify},
         quartic::Air,
     };
     fn process<const W: usize>(
@@ -118,6 +118,23 @@ pub fn phase4() -> Result<()> {
                     .take(32 << 20)
                     .read_to_end(&mut bytes)?;
                 verify(air, c, mode, &bytes)?;
+                println!("verified");
+            }
+            _ => return Err("expected prove or verify".into()),
+        }
+        Ok(())
+    }
+    /// The 066 mode has its own proof format and takes any AIR except memory.
+    fn process_ood<const W: usize>(air: &impl Air<W>, action: &str, file: &str) -> Result<()> {
+        let c = StarkConfig::default();
+        match action {
+            "prove" => fs::write(file, ood::prove(air, c)?)?,
+            "verify" => {
+                let mut bytes = vec![];
+                fs::File::open(file)?
+                    .take(32 << 20)
+                    .read_to_end(&mut bytes)?;
+                ood::verify(air, c, &bytes)?;
                 println!("verified");
             }
             _ => return Err("expected prove or verify".into()),
@@ -156,6 +173,9 @@ pub fn phase4() -> Result<()> {
             if m == "deepali" {
                 return process_deepali(&p, cmd, file);
             }
+            if m == "ood" {
+                return process_ood(&p, cmd, file);
+            }
             process(&p, cmd, Mode::parse(m)?, file)
         }
         [cmd, m, file, kind, source, steps, initial, outputs] if kind == "vm" => {
@@ -170,6 +190,13 @@ pub fn phase4() -> Result<()> {
                 final_registers: registers(outputs)?,
                 limit: steps.parse()?,
             };
+            if m == "ood" {
+                return if program.uses_memory() {
+                    Err("ood does not support LOAD and STORE".into())
+                } else {
+                    process_ood(&air, cmd, file)
+                };
+            }
             let mode = Mode::parse(m)?;
             if mode == Mode::Mem {
                 process(&MemoryAir::new(air), cmd, mode, file)

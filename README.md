@@ -43,7 +43,7 @@ HALT
 
 ## Experimental quartic protocols
 
-The legacy CLI and proof APIs still use v1. The separate `stark4` executable takes the full public statement and requires an explicit mode. `ext` uses quartic challenges and FRI. `extmp` authenticates the same values with shared Merkle paths. `deep` and `deepmp` add one out-of-domain claim before FRI.
+The legacy CLI and proof APIs still use v1. The separate `stark4` executable takes the full public statement and requires an explicit mode. `ext` uses quartic challenges and FRI. `extmp` authenticates the same values with shared Merkle paths. `deep` and `deepmp` add one out-of-domain claim before FRI. `ood` checks the AIR identity at an out-of-domain point (`stark4 prove ood FILE fib …` or `vm …`).
 
 ```sh
 cargo build --release --bin stark4
@@ -158,15 +158,15 @@ Phase 5 used AI assistance for the literature search, mathematical derivations, 
 [Experiment 061](docs/experiments/061-security-transcript.md) audits each mode's Fiat–Shamir transcript and estimates its soundness. Every estimate is conditional, and none is a certified security level.
 
 - **Transcripts.** Every mode binds its statement, parameters and commitments before the challenges that depend on them. Independent replays and 115 fault runs found no gap.
-- **The AIR is checked only at query points.** No mode checks the AIR identity outside the evaluation domain. A measured attack passes each query of a false statement with probability about 1/2. It ran at blowup 4, and its construction predicts the same rate at any blowup. A refinement raises the rate toward (1 + ρ)/2 for Fibonacci. At the defaults of blowup 4 and 32 queries, no analysis can give Fibonacci more than 21.7 bits. The legacy figure of 64 bits holds for no measured mode.
+- **The AIR is checked only at query points.** Six modes check the AIR identity only inside the evaluation domain. A measured attack passes each query of a false statement with probability about 1/2. It ran at blowup 4, and its construction predicts the same rate at any blowup. A refinement raises the rate toward (1 + ρ)/2 for Fibonacci. At the defaults of blowup 4 and 32 queries, no analysis can give Fibonacci more than 21.7 bits. The legacy figure of 64 bits holds for no measured mode. The experimental `ood` mode checks the AIR at a random point outside the domain. The attack was accepted in none of the runs against it, with proofs 5% to 13% smaller and proving about 1.0× to 1.5× the time of `deep`. It has no soundness analysis and no bit-security estimate (claim T7).
 - **Conditional estimates.** At the defaults the derived headline is 8.4 bits in the quartic modes and 4.0 bits in v1. In the quartic modes it reaches 100 bits with about 180 to 200 queries at blowups 16 to 64, where proofs are about 8 times larger. No estimate reaches 128 bits with quartic BabyBear challenges. Within today's limits v1 stays below 17 bits from 4,096 rows up.
-- **Calculator.** `stark4 security` prints every term with its source, and prints no estimate when a premise fails. For the standard DEEP-ALI protocol, which is not implemented here, it reproduces soundcalc's results on all 480 rows tested. Every difference of more than 1 bit from `p3-security` and `winter-air` has an identified cause.
+- **Calculator.** `stark4 security` prints every term with its source, and prints no estimate when a premise fails. For the standard DEEP-ALI protocol, which it models and the `ood` mode only resembles, it reproduces soundcalc's results on all 480 rows tested. Every difference of more than 1 bit from `p3-security` and `winter-air` has an identified cause.
 
 ```sh
 cargo run --release --bin stark4 -- security ext fib 4096
 ```
 
-[Learning notes on soundness](docs/learning/061-soundness.md) · [Claims T1–T6](docs/claims.md#security-analysis-061)
+[Learning notes on soundness](docs/learning/061-soundness.md) · [Claims T1–T7](docs/claims.md#security-analysis-061)
 
 ## Cargo workspace
 
@@ -531,20 +531,23 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [063 · Projection recovery](docs/experiments/063-projection-recovery.md) | Simultaneous agreement on the original accepting set given a good draw |
 | [064 · Base-field descent](docs/experiments/064-base-field-descent.md) | Interpolation of successfully decoded trace columns over the base field |
 | [065 · AIR cancellation and shifted identity](docs/experiments/065-air-cancellation-shifted-identity.md) | A fixed AIR exception set for all later qualifying recoveries and a conditional projection theorem |
+| [066 · Out-of-domain AIR check](docs/experiments/066-ood-air-check.md) | An `ood` mode that checks the AIR at a random point outside the domain, and the 061 attack run against it |
 
 ## Current limitations
 
 This custom field-native ISA has no RISC-V compatibility. Only experimental `mem` proofs support the bounded 256-cell memory. One-hot binding adds O(P) width. The historical VM comparison covers one loop on one machine. Metal is experimental and platform-dependent. See [verification assumptions](docs/vm/verification.md).
 
-The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. Experiment 061 found that every mode checks the AIR only at query points, which caps its soundness, and its estimates are conditional ([security estimate](#security-estimate)). There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
+The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes **no concrete security level**. Phase 5 tightens the conditional analysis within the unique-decoding regime. Experiment 061 found that six modes check the AIR only at query points, which caps their soundness, and its estimates are conditional ([security estimate](#security-estimate)). There is no formal Fiat–Shamir soundness reduction, zero-knowledge masking or independent cryptographic audit. The single-point construction covers only one DEEP step. A full DEEP-FRI construction remains incomplete.
 
 ## Research roadmap
 
 1. Seek external review and discharge the premises of the conditional AIR recovery: `imageGap` for each composition word, the translation and order bound for CPU all-row expressions, Rust refinement and commitment binding.
-2. Check the AIR identity at an out-of-domain point (DEEP-ALI) in a separate experiment, since the in-domain check caps soundness.
+2. Write the soundness argument for the `ood` mode ([066](docs/experiments/066-ood-air-check.md)), which checks the AIR out of domain but has no bound yet.
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
 5. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
+6. Seed the 061 VM control runs through the transcript, as 066 does with `max_domain`, since its 100 control runs are one proof repeated.
+7. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
 
 ## References
 
