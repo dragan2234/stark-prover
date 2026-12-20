@@ -21,6 +21,7 @@ flowchart TD
   A --> X[065 exact AIR cancellation at one fixed failure]
   R --> J[065 shifted identity on joint sites]
   Z[065 scoped clearing and degree budgets] --> J
+  Z --> X
   R --> K[062 canonical decoding and invariance given joint witnesses]
   T --> L[062 existence from successful projection]
   K --> L

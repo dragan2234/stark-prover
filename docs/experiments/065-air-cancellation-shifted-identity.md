@@ -103,6 +103,7 @@ See the [claims register](../claims.md).
 | F18 | Fibonacci equations and grouped CPU budgets | Proven for modeled rules with CPU order premise | [Models](../../formal/Stark/AirRecovery.lean) | A mismatch of modeled scopes and conclusions |
 | F19 | Non-memory comparison and selected tests | Measured | [Log](../results/065-rust.txt) | A disagreement in the inspected path |
 | L4 | Protocol and implementation correspondence remain open | Limitation | [Register](../phase5/formalization-progress.md) | Checked protocol refinement |
+| L6 | Fresh-context AI critics are internal review; no novelty claim | Limitation | [Critic review](#critic-review) | An external audit or review |
 
 ## Explained for Dragan
 

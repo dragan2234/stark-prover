@@ -151,7 +151,7 @@ flowchart TD
 
 [Lean learning guide](docs/phase5/lean-learning-guide.md) · [Detailed proof dependencies](docs/phase5/proof-dependencies.md) · [Reproduction instructions](formal/README.md)
 
-Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The original second review used the same project context. Experiment 065 used a separate context for its internal critique. Neither constitutes external peer review.
+Phase 5 used AI assistance for the literature search, mathematical derivations, second review, Lean proofs and documentation. The original second review used the same project context. The critics of Experiments 060–065 were AI agents in fresh contexts. None of these reviews is external peer review, and the project makes no novelty claim.
 
 ## Security estimate
 
@@ -540,7 +540,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 
 ## Research roadmap
 
-1. Seek external review and connect projection recovery to the scoped AIR identities.
+1. Seek external review and discharge the premises of the conditional AIR recovery: `imageGap` for each composition word, the translation and order bound for CPU all-row expressions, Rust refinement and commitment binding.
 2. Check the AIR identity at an out-of-domain point (DEEP-ALI) in a separate experiment, since the in-domain check caps soundness.
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
