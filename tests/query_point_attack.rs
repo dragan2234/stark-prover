@@ -25,7 +25,7 @@ use stark_prover::{
     challenge::Challenges,
     composition::Composition,
     domain::trace_lde,
-    experimental::{Mode, deepali, verify as verify4},
+    experimental::{Mode, deepali, ood, verify as verify4},
     fft::DEFAULT_FFT,
     fri,
     merkle::Tree,
@@ -861,5 +861,474 @@ fn deepali_rejects_the_substitution() {
                 _ => near(pass, 0.25, 400, "deepali per query"),
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Experiment 066: the same cheater against the `ood` mode, for any AIR.
+// ---------------------------------------------------------------------------
+
+/// Which rows the `ood` cheater writes: the honest prover's (the control), or
+/// the cheater's P with its stored rows.
+struct Rows {
+    /// P on D: the rows FRI is run on.
+    honest: Vec<Vec<F>>,
+    /// For each i, a row that satisfies every transition from `honest[i]`.
+    successor: Vec<Vec<F>>,
+    /// What the Merkle tree holds and the queries open.
+    stored: Vec<Vec<F>>,
+}
+
+type Step = dyn Fn(&[E], &[E]) -> Vec<E>;
+
+/// The `ood` schedule (ood.rs, steps 1 to 4) written independently, for the
+/// cheater's rows and claims. FRI runs on P and G; the openings are the stored
+/// rows. `step` maps the row at z to a row at ωz that satisfies every transition
+/// from it, given the template row P(ωz) for the unconstrained columns.
+fn ood_proof<const W: usize, A: Air<W>>(
+    air: &A,
+    c: StarkConfig,
+    rows: &Rows,
+    claim: Claim,
+    step: &Step,
+) -> Vec<u8> {
+    let n = air.height();
+    let d = c.domain(n).unwrap();
+    let size = d.size();
+    let width = air.width();
+    let (honest, successor, stored) = (&rows.honest, &rows.successor, &rows.stored);
+    let trace = Tree::new(stored.iter().map(|r| air.leaf(r)).collect()).unwrap();
+    let mut t = Challenges::new(A::KIND, ood::VERSION);
+    let params = [
+        c.version,
+        c.blowup as u32,
+        c.queries as u32,
+        c.final_size as u32,
+        c.max_domain as u32,
+        n as u32,
+        width as u32,
+        air.count() as u32,
+    ];
+    t.bind(b"parameters", 0, &le(&params));
+    t.bind(b"statement", 0, &air.statement());
+    t.bind(b"trace", 0, &trace.root());
+    let weights = Weights::draw(&mut t, air.count());
+    let g: Vec<E> = d
+        .points()
+        .enumerate()
+        .map(|(i, x)| weights.point(air, x, &honest[i], &successor[i]).unwrap())
+        .collect();
+    let composition = Tree::new(g.iter().map(|v| v.0).collect()).unwrap();
+    t.bind(b"composition", 0, &composition.root());
+    let z = loop {
+        let z = t.draw(b"outside", 0);
+        if z.0[1..] != [F::ZERO; 3] {
+            break z;
+        }
+    };
+    let wz = z * F::root_of_unity(n);
+    let column = |k: usize| -> Vec<E> { honest.iter().map(|r| E::from(r[k])).collect() };
+    let columns: Vec<Vec<E>> = (0..width).map(column).collect();
+    let at = |x: E| -> Vec<E> {
+        columns
+            .iter()
+            .map(|v| evaluate(d, n, c.blowup, v, x))
+            .collect()
+    };
+    let at_z = at(z);
+    let mut at_wz = at(wz);
+    let mut comp = evaluate(d, n, c.blowup, &g, z);
+    match claim {
+        Claim::Polynomials => {}
+        Claim::Patched => {
+            comp = ood::expected_composition(air, &weights, z, &at_z, &at_wz).unwrap();
+        }
+        Claim::Successor => at_wz = step(&at_z, &at_wz),
+    }
+    let claims: Vec<u8> = at_z
+        .iter()
+        .chain(&at_wz)
+        .chain([&comp])
+        .flat_map(|v| v.to_bytes())
+        .collect();
+    t.bind(b"claims", 0, &claims);
+    let lambda: Vec<E> = (0..2 * width + 1).map(|i| t.draw(b"deep", i)).collect();
+    let mut values: Vec<E> = d
+        .points()
+        .enumerate()
+        .map(|(i, x)| {
+            let mut over_z = lambda[2 * width] * (g[i] - comp);
+            let mut over_wz = E::ZERO;
+            for k in 0..width {
+                over_z += lambda[k] * (honest[i][k] - at_z[k]);
+                over_wz += lambda[width + k] * (honest[i][k] - at_wz[k]);
+            }
+            over_z * (x - z).inverse().unwrap() + over_wz * (x - wz).inverse().unwrap()
+        })
+        .collect();
+    let mut bytes = [ood::MAGIC.as_slice(), &[ood::VERSION], A::KIND].concat();
+    bytes.extend(trace.root());
+    bytes.extend(composition.root());
+    bytes.extend(&claims);
+    let mut layers: Vec<Tree<4>> = vec![];
+    let mut domain = d;
+    loop {
+        let beta = t.draw(b"fold", layers.len());
+        values = fold_layer(&values, domain, beta);
+        domain = domain.square().unwrap();
+        if domain.size() <= c.final_size {
+            break;
+        }
+        let layer = Tree::new(values.iter().map(|v| v.0).collect()).unwrap();
+        t.bind(b"layer", layers.len(), &layer.root());
+        bytes.extend(layer.root());
+        layers.push(layer);
+    }
+    let coeffs = matched(domain, &values, domain.size() / c.blowup);
+    let terminal: Vec<u8> = coeffs.iter().flat_map(|x| x.to_bytes()).collect();
+    t.bind(b"terminal", 0, &terminal);
+    let indices: Vec<usize> = (0..c.queries).map(|i| t.query(i, size)).collect();
+    bytes.extend(&terminal);
+    for &i in &positions(&indices, size) {
+        bytes.extend(stored[i].iter().flat_map(|x| x.to_bytes()));
+        for h in trace.open(i).unwrap().path {
+            bytes.extend(h);
+        }
+    }
+    for tree in std::iter::once(&composition).chain(&layers) {
+        for &i in &positions(&indices, tree.rows().len()) {
+            let o = tree.open(i).unwrap();
+            bytes.extend(o.row.iter().flat_map(|x| x.to_bytes()));
+            for h in o.path {
+                bytes.extend(h);
+            }
+        }
+    }
+    let _ = size;
+    bytes
+}
+
+fn fib_step_e(r: &[E], _template: &[E]) -> Vec<E> {
+    vec![r[1], r[0] + r[1]]
+}
+
+/// The Fibonacci cheater's rows for a false statement of length `n`.
+fn fib_rows(p: &PublicInputs, c: StarkConfig, seed: u64, cheat: Cheat) -> Rows {
+    let d = c.domain(p.length).unwrap();
+    let reserved = cheat.orbit(seed, c.blowup);
+    let honest: Vec<Vec<F>> = fibonacci_rows(p, d, seed, reserved)
+        .iter()
+        .map(|r| r.to_vec())
+        .collect();
+    let successor: Vec<Vec<F>> = honest
+        .iter()
+        .map(|r| fibonacci_step([r[0], r[1]]).to_vec())
+        .collect();
+    let stored = match cheat {
+        Cheat::Honest => honest.clone(),
+        _ => store(&honest, &successor, c.blowup, reserved),
+    };
+    Rows {
+        honest,
+        successor,
+        stored,
+    }
+}
+
+fn fib_ood(
+    n: usize,
+    c: StarkConfig,
+    seed: u64,
+    cheat: Cheat,
+    claim: Claim,
+) -> (PublicInputs, Vec<u8>) {
+    let p = false_fibonacci(n);
+    let rows = fib_rows(&p, c, seed, cheat);
+    let bytes = ood_proof(&p, c, &rows, claim, &fib_step_e);
+    (p, bytes)
+}
+
+/// The VM cheater of `quartic_vm`, for the `ood` mode. The false claim raises
+/// R0; P is the honest trace with R0 raised in the last row only.
+struct VmCheater<'a> {
+    claim: CpuAir<'a>,
+    honest: Vec<Vec<F>>,
+}
+impl<'a> VmCheater<'a> {
+    fn new(program: &'a Program, c: StarkConfig) -> (Self, CpuAir<'a>) {
+        let initial = [F::ZERO; 8];
+        let end = Interpreter::new(program, initial, 1000)
+            .unwrap()
+            .run()
+            .unwrap();
+        let truth = CpuAir {
+            program,
+            initial,
+            final_registers: end.registers,
+            limit: end.clock,
+        };
+        let mut claim = truth;
+        claim.final_registers[0] += F::ONE;
+        let n = truth.height();
+        let d = c.domain(n).unwrap();
+        let last = F::root_of_unity(n).pow(n as u32 - 1);
+        let mut honest = truth.extend(d).unwrap();
+        for (x, row) in d.points().zip(honest.iter_mut()) {
+            let basis = last
+                * (x.pow(n as u32) - F::ONE)
+                * (F::new(n as u32) * (x - last)).inverse().unwrap();
+            row[11] += basis;
+        }
+        (Self { claim, honest }, truth)
+    }
+    /// The successor row of `r`: every transition holds, the other columns are
+    /// those of `template` (column 9 is replaced by `extra`).
+    fn step<
+        T: Copy + std::ops::Add<Output = T> + std::ops::Sub<Output = T> + std::ops::Mul<Output = T>,
+    >(
+        r: &[T],
+        template: &[T],
+        extra: T,
+        one: T,
+    ) -> Vec<T> {
+        let mut s = template.to_vec();
+        let halt = r[19 + Opcode::Halt as usize];
+        s[0] = r[0] + one - r[2];
+        s[2] = halt;
+        s[1] = r[1] + one - halt + r[10] * (r[5] - r[1] - one);
+        for j in 0..8 {
+            s[11 + j] = r[11 + j] + r[29 + j] * (r[7] - r[11 + j]);
+        }
+        s[9] = extra;
+        s
+    }
+    fn rows(&self, c: StarkConfig, seed: u64, cheat: Cheat) -> Rows {
+        let size = self.honest.len();
+        let mut rng = Rng(seed);
+        let successor: Vec<Vec<F>> = (0..size)
+            .map(|i| {
+                Self::step(
+                    &self.honest[i],
+                    &self.honest[(i + c.blowup) % size],
+                    rng.next(),
+                    F::ONE,
+                )
+            })
+            .collect();
+        let stored = match cheat {
+            Cheat::Honest => self.honest.clone(),
+            _ => store(&self.honest, &successor, c.blowup, None),
+        };
+        Rows {
+            honest: self.honest.clone(),
+            successor,
+            stored,
+        }
+    }
+    fn proof(&self, c: StarkConfig, seed: u64, cheat: Cheat, claim: Claim) -> Vec<u8> {
+        let mut rng = Rng(seed ^ 0xABCD);
+        let extra = rng.next();
+        let step = move |r: &[E], t: &[E]| Self::step(r, t, E::from(extra), E::ONE);
+        ood_proof(&self.claim, c, &self.rows(c, seed, cheat), claim, &step)
+    }
+}
+
+/// One line of the raw data in docs/results/066-attack.csv.
+fn record(air: &str, claim: &str, cheat: &str, queries: usize, runs: u64, accepted: u64) {
+    println!(
+        "csv,{air},{claim},{cheat},{queries},{runs},{accepted},{:.4}",
+        accepted as f64 / runs as f64
+    );
+}
+fn count(runs: u64, attempt: impl Fn(u64) -> bool) -> u64 {
+    (0..runs).filter(|&s| attempt(s)).count() as u64
+}
+/// The acceptance bound of criterion 2: 1/b + 4 standard errors.
+fn floor(runs: u64, blowup: usize) -> f64 {
+    let p = 1.0 / blowup as f64;
+    p + 4.0 * (p * (1.0 - p) / runs as f64).sqrt()
+}
+
+#[test]
+fn ood_fibonacci_control_reproduces_the_honest_prover() {
+    let full = StarkConfig::default();
+    for n in [16, 32] {
+        let p = FibonacciTrace::generate(F::ONE, F::ONE, n)
+            .unwrap()
+            .public_inputs();
+        let d = full.domain(n).unwrap();
+        let rows: Vec<Vec<F>> = trace_lde(
+            d,
+            FibonacciTrace::generate(F::ONE, F::ONE, n)
+                .unwrap()
+                .columns(),
+            DEFAULT_FFT,
+        )
+        .0
+        .iter()
+        .map(|r| r.to_vec())
+        .collect();
+        let size = rows.len();
+        let next = (0..size)
+            .map(|i| rows[(i + full.blowup) % size].clone())
+            .collect();
+        let r = Rows {
+            honest: rows.clone(),
+            successor: next,
+            stored: rows,
+        };
+        let bytes = ood_proof(&p, full, &r, Claim::Polynomials, &fib_step_e);
+        assert_eq!(bytes, ood::prove(&p, full).unwrap(), "n = {n}");
+        ood::verify(&p, full, &bytes).unwrap();
+    }
+}
+
+#[test]
+fn ood_fibonacci() {
+    let wide = 32;
+    // Criterion 1: the 061 attack, with 061's runs.
+    let one = config(1);
+    for (cheat, runs) in [(Cheat::Honest, 500u64), (Cheat::Substitute, 2000)] {
+        let k = count(runs, |s| {
+            let (p, b) = fib_ood(16, one, s, cheat, Claim::Polynomials);
+            ood::verify(&p, one, &b).is_ok()
+        });
+        record("fib16", "polynomials", &format!("{cheat:?}"), 1, runs, k);
+        assert_eq!(k, 0, "{cheat:?}: the 061 attack must not pass a query");
+    }
+    let k = count(1000, |s| {
+        let (p, b) = fib_ood(wide, one, s, Cheat::Reserve, Claim::Polynomials);
+        ood::verify(&p, one, &b).is_ok()
+    });
+    record("fib32", "polynomials", "Reserve", 1, 1000, k);
+    assert_eq!(k, 0, "reserved orbit");
+    let eight = config(8);
+    let k = count(20_000, |s| {
+        let (p, b) = fib_ood(16, eight, s, Cheat::Substitute, Claim::Polynomials);
+        ood::verify(&p, eight, &b).is_ok()
+    });
+    record("fib16", "polynomials", "Substitute", 8, 20_000, k);
+    assert_eq!(k, 0, "no forgery with 8 queries");
+    // Criterion 2: claims written for the new check.
+    let runs = 400;
+    for claim in [Claim::Patched, Claim::Successor] {
+        let mut rates = vec![];
+        for cheat in [Cheat::Honest, Cheat::Substitute, Cheat::Reserve] {
+            let n = if matches!(cheat, Cheat::Reserve) {
+                wide
+            } else {
+                16
+            };
+            let k = count(runs, |s| {
+                let (p, b) = fib_ood(n, one, s, cheat, claim);
+                ood::verify(&p, one, &b).is_ok()
+            });
+            record(
+                &format!("fib{n}"),
+                &format!("{claim:?}"),
+                &format!("{cheat:?}"),
+                1,
+                runs,
+                k,
+            );
+            let r = k as f64 / runs as f64;
+            assert!(r <= floor(runs, one.blowup), "{claim:?} {cheat:?}: {r}");
+            rates.push(r);
+        }
+        let se = (0.25f64 * 0.75 / runs as f64).sqrt();
+        assert!(
+            rates[1] - rates[0] <= 4.0 * se,
+            "{claim:?}: substitution helps"
+        );
+    }
+}
+
+#[test]
+fn ood_vm_control_and_attack() {
+    let program: Program = include_str!("../examples/programs/fibonacci.asm")
+        .parse()
+        .unwrap();
+    let full = StarkConfig::default();
+    let (cheater, truth) = VmCheater::new(&program, full);
+    // Control: the honest prover's bytes, rebuilt independently.
+    let d = full.domain(truth.height()).unwrap();
+    let rows: Vec<Vec<F>> = truth.extend(d).unwrap();
+    let size = rows.len();
+    let next = (0..size)
+        .map(|i| rows[(i + full.blowup) % size].clone())
+        .collect();
+    let r = Rows {
+        honest: rows.clone(),
+        successor: next,
+        stored: rows,
+    };
+    let step = |_: &[E], _: &[E]| unreachable!();
+    let bytes = ood_proof(&truth, full, &r, Claim::Polynomials, &step);
+    assert_eq!(bytes, ood::prove(&truth, full).unwrap());
+    ood::verify(&truth, full, &bytes).unwrap();
+    // Criterion 1.
+    let n = truth.height();
+    println!("VM height {n}");
+    // The VM cheater's rows do not depend on the seed unless it substitutes, so
+    // the seed also moves the transcript through max_domain (a verifier limit
+    // bound into the parameters). Without it the control runs are one run.
+    let seeded = |c: StarkConfig, s: u64| StarkConfig {
+        max_domain: c.max_domain + s as usize,
+        ..c
+    };
+    let one = config(1);
+    for (cheat, runs) in [(Cheat::Honest, 100u64), (Cheat::Substitute, 400)] {
+        let k = count(runs, |s| {
+            ood::verify(
+                &cheater.claim,
+                one,
+                &cheater.proof(one, s, cheat, Claim::Polynomials),
+            )
+            .is_ok()
+        });
+        record("vm", "polynomials", &format!("{cheat:?}"), 1, runs, k);
+        assert_eq!(k, 0, "{cheat:?}");
+    }
+    let six = config(6);
+    let k = count(5000, |s| {
+        ood::verify(
+            &cheater.claim,
+            six,
+            &cheater.proof(six, s, Cheat::Substitute, Claim::Polynomials),
+        )
+        .is_ok()
+    });
+    record("vm", "polynomials", "Substitute", 6, 5000, k);
+    assert_eq!(k, 0, "no forgery with 6 queries");
+    // Criterion 2.
+    let runs = 400;
+    for claim in [Claim::Patched, Claim::Successor] {
+        let mut rates = vec![];
+        for cheat in [Cheat::Honest, Cheat::Substitute] {
+            let k = count(runs, |s| {
+                ood::verify(
+                    &cheater.claim,
+                    seeded(one, s),
+                    &cheater.proof(seeded(one, s), s, cheat, claim),
+                )
+                .is_ok()
+            });
+            record(
+                "vm",
+                &format!("{claim:?}"),
+                &format!("{cheat:?}"),
+                1,
+                runs,
+                k,
+            );
+            let r = k as f64 / runs as f64;
+            assert!(r <= floor(runs, one.blowup), "{claim:?} {cheat:?}: {r}");
+            rates.push(r);
+        }
+        let se = (0.25f64 * 0.75 / runs as f64).sqrt();
+        assert!(
+            rates[1] - rates[0] <= 4.0 * se,
+            "{claim:?}: substitution helps"
+        );
     }
 }
