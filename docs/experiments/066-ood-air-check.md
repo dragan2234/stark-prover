@@ -1,6 +1,6 @@
 # 066 · Check the AIR out of domain (fix T1)
 
-**Status:** in progress · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
+**Status:** awaiting critic · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result.
 
@@ -56,3 +56,60 @@ Fixed before any result. They are not moved afterwards.
 7. Critic in a fresh context on Sonnet, recorded below. Then the Explained section and check questions.
 
 Time budget: one session. Nothing is pushed beyond the branch and a draft PR, which the task asks for, and nothing is merged.
+
+## Results
+
+All measured, at small sizes, blowup 4, one machine. Raw data: [066-attack.csv](../results/066-attack.csv) and [066-overhead.csv](../results/066-overhead.csv). Code: [ood.rs](../../crates/core/src/experimental/ood.rs), [ood_vm.rs](../../tests/ood_vm.rs) and the `ood_*` tests of [query_point_attack.rs](../../tests/query_point_attack.rs). Rerun with `cargo test --release --test query_point_attack ood -- --nocapture`, and `python3 scripts/066_overhead.py` after `cargo build --release`.
+
+**What was built.** A mode `ood`, generic over `quartic::Air` (Fibonacci and the VM; memory AIRs are refused), with header `STK8` and version 6. It follows the 062 schedule. Only the lift is new. The AIR residuals are polynomials over the base field. `ood::lift` extends them to extension-field rows by polarization (21 evaluations of the base-field residual function at the four coordinate rows, their negatives and pair sums) and so adds no second copy of the VM constraints. It requires total degree at most 2 in the row entries. `stark4 prove|verify ood FILE fib … | vm …` runs it. No existing mode, format or API changed: `Mode`, `deepali.rs` and every old proof are untouched.
+
+**Stop criteria, in order.**
+
+1. **The 061 attack fails: met.** With claims taken from its own polynomials, the substitution cheater was accepted **0 of 2000** times (Fibonacci n = 16, one query), **0 of 1000** (reserved orbit, n = 32), **0 of 400** (VM, n = 64), and the forgery searches found nothing in **20,000** seeds (Fibonacci, 8 queries) or **5,000** (VM, 6 queries). The 95% upper bounds are 0.15% (2000 runs), 0.75% (400 runs), and about 1.5 × 10⁻⁴ and 6 × 10⁻⁴ for the searches. The controls without substitution also gave 0. In 061 the same runs were accepted at 0.49 to 0.61 per query, and forged in 8 and 6 queries. The mutation checks show the harness can fail: with the identity check removed from the verifier, the control cheater is accepted 500 of 500 times; with the terminal check removed, the adaptive cheaters are accepted 100%. Both mutations were reverted.
+2. **Adaptive claims: met, with a different reading than "0".** A cheater that knows the check patches C(z) or claims T(ωz) as the successor of T(z). It then passes the identity at z and is stopped by FRI alone. Its one-query acceptance (400 runs per cell, with 4 standard errors = 0.087 around 1/4):
+
+| Statement | Claims | Honest rows | Substituted rows | Reserved orbit |
+|---|---|---:|---:|---:|
+| Fibonacci n = 16 (reserve: n = 32) | patched C(z) | 0.300 | 0.273 | 0.230 |
+| | successor | 0.270 | 0.268 | 0.253 |
+| VM n = 64 | patched C(z) | 0.250 | 0.228 | n/a |
+| | successor | 0.265 | 0.215 | n/a |
+
+   All cells are within 1/4 + 4 standard errors, and substitution never raised the rate. A rate of 0 is out of reach for any query-based test of a word that can be 1/4-close to the code, so I read the criterion as "the T1 gain is gone", fixed before the run, and said so under Stop criteria. The 062 prototype's numbers (0.21 to 0.27) are reproduced.
+3. **No regression: met.** `cargo test --workspace` passes in release and debug, as do `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings`. The 060 fixtures are covered by the existing tests, which pass.
+4. **The lift is right: met.** It equals independent Fibonacci residuals written over the extension field on 20 random extension rows, and equals the base-field residuals on base-field rows. For the VM, the third finite difference of every residual along random lines is zero (degree at most 2, 50 lines), and `lift` equals the quadratic through three base-field points on a line, evaluated at an extension element (10 lines). Honest VM proofs verify, which they could not if the lift were wrong.
+5. **Honest proofs verify: met.** Fibonacci n = 8 to 64 at blowups 4 and 8; the VM; CLI proofs up to Fibonacci n = 16,384 and a VM of 1,000 loop iterations. Every single-byte change of a 16-row Fibonacci proof is rejected, and a sample of 400 positions of a VM proof. The attack harness's control reproduces the honest prover's bytes exactly for Fibonacci n = 16 and 32 and for the VM.
+6. **Overhead (reported):** against `deep`, median of 5 CLI runs, process start-up included.
+
+| Statement | `deep` bytes | `ood` bytes | size | prove `deep` | prove `ood` | ratio | verify ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fibonacci n = 1024 | 185,464 | 172,984 | −6.7% | 12.7 ms | 10.3 ms | 0.81 | 0.89 |
+| Fibonacci n = 4096 | 249,016 | 234,488 | −5.8% | 26.0 ms | 31.7 ms | 1.22 | 0.94 |
+| Fibonacci n = 16,384 | 320,760 | 304,184 | −5.2% | 95.4 ms | 115.8 ms | 1.21 | 0.92 |
+| VM, 54 steps (n = 64) | 99,831 | 87,223 | −12.6% | 3.8 ms | 5.8 ms | 1.53 | 1.10 |
+| VM, 5,004 steps (n = 8192) | 300,759 | 280,983 | −6.6% | 153.4 ms | 234.0 ms | 1.53 | 1.06 |
+
+   The 1,024-row `deep` proving run has a 365 ms outlier (maximum), so its median is the better estimate and the 0.81 is within start-up noise. Proofs are smaller because `ood` opens two trace rows per query (x and −x), while `deep` opens three (it also reads ωx). The cost is in proving: for the VM, the claims need every column's polynomial (2·width + 1 extension values) and the quotient sum runs over the whole width at every domain point. The `deep` proofs here are not at equal security to `ood` proofs: no security level is claimed for either.
+
+**A harness artifact found on the way.** The first VM run showed the "patched claims, honest rows" cheater accepted 400 of 400 times at one query. The VM cheater's rows depend on the seed only through the substituted rows, so with honest rows every run was the same proof and the rate was 0 or 1 by chance. The seeded runs now also vary `max_domain`, a limit the verifier binds into the transcript, so each run has its own challenges. After that fix the rate is 0.25, as for Fibonacci. The 061 harness has the same property for its VM control (100 runs of one proof) and is unchanged.
+
+**What this does not show.**
+- **No soundness.** No bound and no bit-security number for `ood`. It is not shown that the DEEP quotients (degree below n − 1 for trace and composition) fit FRI's degree bound without slack, nor how the random combination of 2·width + 1 quotients and the identity check at z compose. T2's lower bounds do not apply, since they assume the in-domain check.
+- **One cheater family** and three claim strategies, at blowup 4, n up to 64 for the VM. Cheaters that commit layers other than the folds of their own word, or that choose P so that its claims also fit FRI, were not tried.
+- **Degree 2.** The lift is correct only for residuals of total degree at most 2. A new AIR with higher-degree constraints needs its own lift or a generalized one. The code does not check this at run time.
+- **Memory AIRs** are refused. No zero-knowledge. The extension field is the quartic one, so the identity check at z has an error of about (degree)/|E|, not analysed here.
+- **Timing** is one machine, five runs, wall-clock with process start-up. It is not a benchmark and not at equal security.
+
+## Critic review
+
+(pending)
+
+## Claims added/changed
+
+| ID | Claim | Status | Evidence | Falsified by |
+|---|---|---|---|---|
+| T7 (new) | The 061 attack fails against `ood`; adaptive claims reach about 1/b per query; size and time against `deep` | measured | [attack data](../results/066-attack.csv), [overhead data](../results/066-overhead.csv) | Any acceptance of the 061 attack, an adaptive cheater above 1/b + 4 standard errors, or a rerun that does not reproduce the data |
+| T1 (changed) | Affected modes are the six of 061, not `ood` | measured | as before, plus T7 | as before |
+| L2 (changed) | The cap applies to the six modes of 061; `ood` has no estimate | limitation | T7 | A soundness argument for `ood` |
+
+The same changes are in [docs/claims.md](../claims.md), and the README changes match them.
