@@ -546,8 +546,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
 4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
 5. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
-6. Seed the 061 VM control runs through the transcript, as 066 does with `max_domain`, since its 100 control runs are one proof repeated.
-7. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
+6. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
 
 ## References
 

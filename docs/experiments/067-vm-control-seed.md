@@ -1,6 +1,6 @@
 # 067 · Seed the 061 VM control
 
-**Status:** in progress · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
+**Status:** awaiting critic · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result. This closes roadmap item 6, which came from critic finding 8 of [066](066-ood-air-check.md).
 
@@ -43,3 +43,71 @@ Fixed before any result.
 7. Write the Explained and Check questions sections, then stop for Dragan.
 
 Nothing is pushed, no PR is opened and nothing is merged.
+
+## Results
+
+All measured with `cargo test --release --test query_point_attack quartic_vm -- --nocapture`.
+
+**Baseline** (before any edit): per-query acceptance with substitution 0.482, without substitution 0.000, and a forgery of the false R0 with 6 queries at seed 22. The refactor that splits `quartic_attempt` into `quartic_proof` and a verifying wrapper left these three outputs unchanged.
+
+**The flaw (criterion 3).** Counting the byte-distinct proofs of the 100 unseeded control runs gave **1 distinct proof in 100 runs**. The control was one measurement repeated, not 100. The cause is as stated in the Question: the seed enters only the random column 9 of the successor rows, and the honest-rows cheater stores none of them.
+
+**The fix.** Each control run uses `max_domain + seed`, a verifier limit that is bound into the transcript through the parameters, as 066 does. The control proofs are now **100 distinct proofs** (asserted in the test). **Criterion 2:** all 100 are rejected, and each with the error "inconsistent composition", which is the reason 061 gives, so none is malformed (asserted). The control rate is still 0.000, now over 100 independent transcripts.
+
+**Criterion 1:** after the fix the output is 0.482, 0.000 and seed 22, as in the baseline. The `Substitute` runs are not seeded this way, so no 061 number moved.
+
+**Criterion 5:** `cargo test --workspace` passes in release, `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. The debug run is recorded below. **Criterion 6:** no register entry or README claim states a number that depends on the VM control. T1 cites the substitution rate only, so docs/claims.md is unchanged. The only README change removes the finished roadmap item.
+
+**Changes.** [tests/query_point_attack.rs](../../tests/query_point_attack.rs) only, plus the roadmap line in the README and a pointer in 066. No library code changed.
+
+**What this does not show.** It does not make the 061 VM result stronger: the claim T1 for the VM rests on the 400 substitution runs and the forgery at 6 queries, which were already seeded through the substituted rows. It does not check other controls in the file beyond reading them: the Fibonacci controls draw random trace tables from the seed, so they vary (the 066 critic found no other fixed control). The v1 VM and `mem` were never run in this harness.
+
+## Critic review
+
+(pending)
+
+## Claims added/changed
+
+None. No claim in [docs/claims.md](../claims.md) depends on the VM control, so the register is unchanged.
+
+## Explained for Dragan
+
+**What we asked.** A control run checks that the test can say "no". The 061 attack test for the VM ran a control, a cheater who stores honest rows and so should always be rejected, 100 times. We asked whether those were really 100 different tries.
+
+**What we found.** They were not. Each run is a Fiat–Shamir proof: the challenges come from hashing everything the prover committed. The test's "seed" only changed one column of rows that this cheater never stores. So every run hashed to the same challenges and produced the same proof byte for byte. A result of "0 accepted in 100" was "0 accepted in 1". We fixed it by also changing a verifier resource limit, `max_domain`, that is hashed into the transcript, so each run gets its own challenges without changing the proof's meaning. Now the control is 100 distinct proofs, all rejected for the reason 061 predicts.
+
+**Why it matters.** A control that is one run gives no estimate of a rate. Here the answer is still 0, so 061's conclusions stand, but they now rest on a real control.
+
+**What it does not show.** It does not change the attack rates or any claim. It does not mean all controls elsewhere are sound: only this one was checked.
+
+## Check questions
+
+1. Why did the 100 unseeded VM control runs give one proof?
+   - A. The seed did not reach anything the prover commits or hashes for a cheater that stores honest rows, so every run had the same challenges.
+   - B. The Merkle tree is deterministic, so every proof is the same whatever the input.
+   - C. The verifier ignores the seed.
+   - D. The control was run with 1 query, and one query gives one proof.
+2. Why is `max_domain` a legitimate way to vary the transcript?
+   - A. It changes the number of FRI layers.
+   - B. It is part of the parameters the prover and the verifier both bind into the transcript, so the proof stays valid for a verifier that uses the same value, and each value gives fresh challenges.
+   - C. It changes the trace, so it makes the cheater stronger.
+   - D. The verifier does not read it, so it is free.
+3. After the fix the control rate is still 0.000. What does that tell us?
+   - A. The T1 attack is fixed.
+   - B. The 061 VM control now rests on 100 independent transcripts and still shows no acceptance, so 061's conclusion stands, and no attack rate changed.
+   - C. The substitution runs are also seeded through `max_domain`.
+   - D. Honest-row cheaters can never pass any query of any AIR.
+
+<details><summary>Answers</summary>
+
+1. A. For the honest-rows cheater, the seed only affected rows it never stored, so the commitments, the transcript and the proof were identical.
+2. B. The limit is in the bound parameters, so both sides hash it, and different values give different challenges for the same proof content.
+3. B. Nothing about the attack rates changed (substitution still 0.482). Only the control became a real measurement.
+
+</details>
+
+**Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
+
+## External validation step
+
+Not due: last drafted in [066](066-ood-air-check.md).
