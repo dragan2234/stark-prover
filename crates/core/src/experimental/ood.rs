@@ -126,6 +126,9 @@ fn start<const W: usize, A: Air<W>>(
     if A::MEMORY {
         return Err("ood does not support memory AIRs");
     }
+    if !degree_at_most_two(a) {
+        return Err("ood requires AIR residuals of degree at most 2");
+    }
     let n = a.height();
     let d = c.domain(n)?;
     let mut t = Challenges::new(A::KIND, VERSION);
@@ -143,6 +146,36 @@ fn start<const W: usize, A: Air<W>>(
     t.bind(b"parameters", 0, &params.map(u32::to_le_bytes).concat());
     t.bind(b"statement", 0, &a.statement());
     Ok((d, t, header))
+}
+
+/// Whether the residuals have degree at most 2 along fixed pseudo-random lines
+/// in row space: the third finite difference vanishes. `lift` is exact only
+/// for such AIRs. This is a randomized test, not a proof of the degree.
+fn degree_at_most_two<const W: usize, A: Air<W>>(air: &A) -> bool {
+    let w = air.width();
+    let mut state = 0x2545_F491_4F6C_DD1Du64;
+    let mut next = || {
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        F::new(((state >> 33) % 2013265921) as u32)
+    };
+    for _ in 0..4 {
+        let (x, v): (Vec<F>, Vec<F>) = (0..2 * w).map(|_| (next(), next())).unzip();
+        let at = |t: u32| {
+            let p: Vec<F> = x.iter().zip(&v).map(|(&a, &b)| a + b * F::new(t)).collect();
+            let mut out = vec![];
+            air.residuals(&p[..w], &p[w..], |_, r| out.push(r));
+            out
+        };
+        let f: Vec<_> = (0..4).map(at).collect();
+        let three = F::new(3);
+        if (0..f[0].len()).any(|i| f[3][i] - f[2][i] * three + f[1][i] * three - f[0][i] != F::ZERO)
+        {
+            return false;
+        }
+    }
+    true
 }
 
 /// The residuals of `air` at the extension-field rows `r` and `s`: the same
