@@ -1,6 +1,6 @@
 # 066 · Check the AIR out of domain (fix T1)
 
-**Status:** awaiting Dragan (critic done, finding 7 open) · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
+**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result.
 
@@ -114,12 +114,12 @@ All measured, at small sizes, blowup 4, one machine. Raw data: [066-attack.csv](
 | 4 | FRI degree slack undocumented | Listed as an open soundness point with no argument. It does not block this experiment, which claims no soundness | rebutted as out of scope, kept as limitation |
 | 5 | 0.8× proving ratio and verify ratios are start-up noise | Reworded to about 1.0× to 1.5×, verification not measured, in README, T7 and here | fixed |
 | 6 | T1 Cause says "every mode"; T3 not scoped; `ood` "resembles" vs "standard" | T1 and T3 scoped to the six modes; wording unified | fixed |
-| 7 | Rule 1 was handled by my judgment, not Dragan's decision | The 062 prototype exists, so the technique and the Fibonacci result are not new. Whether to proceed was my call, and Dragan is asked to confirm it | open: needs Dragan |
+| 7 | Rule 1 was handled by my judgment, not Dragan's decision | Rebutted by Dragan on 2026-12-20: the 062 prototype was an engineering prototype with the protocol explicitly waived, Fibonacci only, with no critic, register entry or measurement. 066 is the first protocol-compliant version and adds the VM, the 061 harness, the cost measurement, the degree guard and the register. It stays numbered 066 | rebutted |
 | 8 | VM honest control was one repeated proof | The harness now seeds it; the row is a 100-run measurement | fixed |
 | 9 | Cheater shares verifier code | Listed as a limitation | fixed |
 | 10 | z ∈ H and poles not excluded | Listed as a limitation | fixed |
 
-Finding 7 stays open until Dragan confirms.
+No finding is open.
 
 ## Claims added/changed
 
