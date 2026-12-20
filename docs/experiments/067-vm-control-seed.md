@@ -1,6 +1,6 @@
 # 067 · Seed the 061 VM control
 
-**Status:** awaiting critic · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
+**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result. This closes roadmap item 6, which came from critic finding 8 of [066](066-ood-air-check.md).
 
@@ -58,13 +58,24 @@ All measured with `cargo test --release --test query_point_attack quartic_vm -- 
 
 **Criterion 5:** `cargo test --workspace` passes in release, `cargo fmt --all --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. The debug run is recorded below. **Criterion 6:** no register entry or README claim states a number that depends on the VM control. T1 cites the substitution rate only, so docs/claims.md is unchanged. The only README change removes the finished roadmap item.
 
+**A second instance, found by the critic.** The 066 test `ood_vm_control_and_attack` had the same flaw in its honest and substituted `polynomials` rows (a probe gave 1 distinct proof in 100 runs), although 066 said it had seeded them. It is now seeded and guarded by the same distinctness check. Its results are unchanged (0 of 100, 0 of 400), so [066-attack.csv](../results/066-attack.csv) is identical, and the false sentence in 066 is corrected there.
+
+**Fibonacci controls.** Every Fibonacci control and attack draws its trace from `fibonacci_rows`, whose interior is random in the seed. A new test checks that the 100 seeds give 100 distinct traces. I did not count distinct proofs for the v1, `ext`, `deep`, `deepali` and `ood` Fibonacci harnesses separately, but they all build their proofs from those traces.
+
 **Changes.** [tests/query_point_attack.rs](../../tests/query_point_attack.rs) only, plus the roadmap line in the README and a pointer in 066. No library code changed.
 
-**What this does not show.** It does not make the 061 VM result stronger: the claim T1 for the VM rests on the 400 substitution runs and the forgery at 6 queries, which were already seeded through the substituted rows. It does not check other controls in the file beyond reading them: the Fibonacci controls draw random trace tables from the seed, so they vary (the 066 critic found no other fixed control). The v1 VM and `mem` were never run in this harness.
+**What this does not show.** It does not make the 061 VM result stronger: the claim T1 for the VM rests on the 400 substitution runs and the forgery at 6 queries, which were already seeded through the substituted rows. The Fibonacci controls were checked only through their shared trace source (above). The v1 VM and `mem` were never run in this harness.
 
 ## Critic review
 
-(pending)
+**Reviewer:** a fresh Sonnet subagent with the repository and this file only · **Date:** 2026-12-20. It confirmed the diagnosis and the fix, the unchanged baseline (0.482, 0.000, seed 22), the refactor and that reverting the seeding fails the guard.
+
+| # | Finding | Response | Status |
+|---|---|---|---|
+| 1 | Blocking: the `ood` VM honest control has the same flaw, and 066 wrongly said it was seeded | Confirmed. Seeded, guarded with a distinctness assert, results unchanged, 066 corrected | fixed |
+| 2 | "Fibonacci controls vary" was never measured | Test added that the 100 seeds give 100 distinct traces; wording now says it is checked through the shared source only | fixed |
+| 3 | The error-message assert does not catch a seeding regression; only the distinctness assert does | Correct, and noted. The distinctness assert is the guard (reverting the seeding makes it fail, as the critic ran) | rebutted |
+| 4 | The distinctness check should be shared | `distinct` helper now used by both tests | fixed |
 
 ## Claims added/changed
 

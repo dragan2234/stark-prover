@@ -616,11 +616,11 @@ fn quartic_vm() {
     let control_proofs: Vec<Vec<u8>> = (0..100)
         .map(|s| proof(seeded(s), s, Cheat::Honest))
         .collect();
-    let distinct = control_proofs
-        .iter()
-        .collect::<std::collections::HashSet<_>>()
-        .len();
-    assert_eq!(distinct, 100, "control runs must be 100 distinct proofs");
+    assert_eq!(
+        distinct(&control_proofs),
+        100,
+        "control runs must be 100 distinct proofs"
+    );
     // Every control proof is well formed and fails for the reason 061 gives: the
     // composition the AIR demands at the query differs from the committed one.
     for (s, bytes) in control_proofs.iter().enumerate() {
@@ -1170,6 +1170,14 @@ impl<'a> VmCheater<'a> {
     }
 }
 
+/// The number of byte-distinct proofs among `proofs`.
+fn distinct(proofs: &[Vec<u8>]) -> usize {
+    proofs
+        .iter()
+        .collect::<std::collections::HashSet<_>>()
+        .len()
+}
+
 /// One line of the raw data in docs/results/066-attack.csv.
 fn record(air: &str, claim: &str, cheat: &str, queries: usize, runs: u64, accepted: u64) {
     println!(
@@ -1315,13 +1323,18 @@ fn ood_vm_control_and_attack() {
     };
     let one = config(1);
     for (cheat, runs) in [(Cheat::Honest, 100u64), (Cheat::Substitute, 400)] {
+        // Each run is its own proof (067): the control has no other source of
+        // randomness, so it is also guarded here.
+        let proofs: Vec<Vec<u8>> = (0..runs)
+            .map(|s| cheater.proof(seeded(one, s), s, cheat, Claim::Polynomials))
+            .collect();
+        assert_eq!(
+            distinct(&proofs),
+            runs as usize,
+            "{cheat:?}: repeated proofs"
+        );
         let k = count(runs, |s| {
-            ood::verify(
-                &cheater.claim,
-                one,
-                &cheater.proof(one, s, cheat, Claim::Polynomials),
-            )
-            .is_ok()
+            ood::verify(&cheater.claim, seeded(one, s), &proofs[s as usize]).is_ok()
         });
         record("vm", "polynomials", &format!("{cheat:?}"), 1, runs, k);
         assert_eq!(k, 0, "{cheat:?}");
@@ -1368,4 +1381,23 @@ fn ood_vm_control_and_attack() {
             "{claim:?}: substitution helps"
         );
     }
+}
+
+/// Every Fibonacci control and attack draws its trace from `fibonacci_rows`,
+/// whose interior is random in the seed, so its proofs differ per seed (067).
+#[test]
+fn fibonacci_controls_are_distinct_per_seed() {
+    let c = config(1);
+    let p = false_fibonacci(16);
+    let d = c.domain(16).unwrap();
+    let rows: Vec<Vec<u8>> = (0..100)
+        .map(|s| {
+            fibonacci_rows(&p, d, s, None)
+                .iter()
+                .flatten()
+                .flat_map(|x| x.to_bytes())
+                .collect()
+        })
+        .collect();
+    assert_eq!(distinct(&rows), 100);
 }
