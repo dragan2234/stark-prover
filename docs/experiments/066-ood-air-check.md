@@ -1,6 +1,6 @@
 # 066 · Check the AIR out of domain (fix T1)
 
-**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
+**Status:** done (check questions passed 2026-12-20) · **Started:** 2026-12-20 · **Branch:** research/066-ood-air-check · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result.
 
@@ -175,7 +175,7 @@ One technical point: the VM constraints are written for base-field rows, but the
 
 </details>
 
-**Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
+**Understanding check:** passed 2026-12-20 (answers A, C, C, all correct).
 
 ## External validation step
 
