@@ -17,9 +17,11 @@ fn encode(index: usize, row: &[F], buf: &mut [u8; 17]) -> usize {
     }
     5 + 4 * row.len()
 }
-/// Experiment 068 (feature `merkle-oneshot`): rows of up to 16 limbs are
-/// encoded into one stack buffer and hashed in one call. The bytes are those
-/// `reference_leaf` feeds to the streaming hasher, so the digest is the same.
+/// Experiment 068: rows of up to 16 limbs are encoded into one stack buffer
+/// and hashed in one call. The bytes are those `reference_leaf` feeds to the
+/// streaming hasher, so the digest is the same. This is the default; the
+/// feature `merkle-legacy-leaf` restores the streaming path for rows of more
+/// than 3 limbs, which reproduces the 068 baseline.
 #[inline]
 fn leaf_oneshot(index: usize, row: &[F]) -> Digest {
     let mut buf = [0; 5 + 4 * 16];
@@ -31,7 +33,7 @@ fn leaf_oneshot(index: usize, row: &[F]) -> Digest {
 }
 #[inline]
 fn leaf(index: usize, row: &[F]) -> Digest {
-    if cfg!(feature = "merkle-oneshot") && row.len() > 3 && row.len() <= 16 {
+    if !cfg!(feature = "merkle-legacy-leaf") && row.len() > 3 && row.len() <= 16 {
         return leaf_oneshot(index, row);
     }
     if row.len() > 3 {

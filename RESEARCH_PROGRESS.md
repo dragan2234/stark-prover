@@ -119,6 +119,8 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
 
 - Preregistered on `research/068-merkle-profiling` before any measurement: hypotheses H1 to H3, an Amdahl gate for the streaming frontier, byte equality as a hard criterion, and the improvement thresholds.
 - Baseline profile at 2²⁰ Fibonacci rows: Merkle commit is 77% of proving, proof encoding 0.03%. Four-limb leaves took the slow streaming-hasher path.
-- `merkle-oneshot` (one-shot leaf encoding up to 16 limbs, off by default) keeps all proof bytes and cuts Fibonacci proving by 8.4% to 9.9% and VM proving by 3% to 5% (claim K2). `merkle-stream` saves 45 µs and is rejected (K3). Peak memory is unchanged by both (K4).
+- One-shot leaf encoding up to 16 limbs (now the default; `merkle-legacy-leaf` restores the old path) keeps all proof bytes and cuts Fibonacci proving by 8.4% to 9.9% and VM proving by 3% to 5% (claim K2). `merkle-stream` saves 45 µs and is rejected (K3). Peak memory is unchanged by both (K4).
 - The 2²⁰ runs were taken on a machine with about 9 GB of swap in use. Two blocks stopped at the preregistered swap guard. Rerun on a quiet machine before relying on the 2²⁰ numbers.
 - Status: awaiting critic review and Dragan's check questions. Nothing pushed.
+- Rerun (2026-12-22, commit 1ae7ae6, Chrome open, 9.7 GB swap in use): 2¹⁶ and 2¹⁸ confirmed the gain (−8.75% to −10.35%) and byte equality. 2²⁰ was skipped by the swap rule and is still first-run data. The one-shot path became the default after the rerun.
+- Next: 069 (degree slack in `ood`) and 070 (a 64-byte Merkle node, format change) are on the roadmap.

@@ -1,10 +1,11 @@
 #!/bin/sh
 # Experiment 068: build baseline and candidate binaries. Usage: scripts/068_build.sh OUTDIR
-# Variants: base (no feature), c (merkle-oneshot), b (merkle-stream), d (both). Serial release builds.
+# One-shot leaves are the default since the 068 rerun, so the 068 baseline needs merkle-legacy-leaf.
+# Variants: base (legacy leaves), c (default), b (legacy leaves + merkle-stream), d (merkle-stream). Serial release builds.
 set -e
 out=${1:?output directory}
 mkdir -p "$out"
-for v in base:"" c:merkle-oneshot b:merkle-stream d:merkle-oneshot,merkle-stream; do
+for v in base:merkle-legacy-leaf c: b:merkle-legacy-leaf,merkle-stream d:merkle-stream; do
   name=${v%%:*}; feats=${v#*:}
   mkdir -p "$out/$name"
   if [ -n "$feats" ]; then f="--features $feats"; else f=""; fi

@@ -1,6 +1,6 @@
 # 068 · Merkle commitment profiling and streaming multiproofs
 
-**Status:** awaiting rerun on a quiet machine (critic done, check questions passed 2026-12-22) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
+**Status:** awaiting Dragan (critic done, check questions passed 2026-12-22; 2²⁰ rerun still open) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any measurement. This takes roadmap item 4 of the README. Hardware: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS.
 
@@ -59,7 +59,7 @@ Fixed before any measurement. They are not moved afterwards.
 ## Plan
 
 1. **Phase 2, baseline.** A component benchmark example, `examples/merkle_profile.rs`, replicates the leaf bytes and node input with `blake3` and times, in separate passes, leaf encoding, leaf hashing, node hashing, the real `Tree::new` (checked against the sum of the passes), path collection with `open`, `frontier`, and frontier serialization, for trees of the shapes the prover builds (2 limbs for the Fibonacci trace, 4 limbs for composition and layers). The end-to-end profile uses the existing `phase4` driver, whose `Stats` fields (`trace_lde`, `composition`, `commit`, `fold`, `encode`) do not overlap, and the peak resident size from `wait4`. `fri` overlaps `fold` and `commit` and is not summed. The Merkle share of `encode` is split with the component benchmark.
-2. **Phase 3, candidates** behind cargo features of `stark-commitments`, off by default, forwarded by `stark-core` and the root package: `merkle-oneshot` (C) and `merkle-stream` (B); D is both. The default build is the baseline and does not change.
+2. **Phase 3, candidates** behind cargo features of `stark-commitments`, off by default at the time (C later became the default, see Rerun), forwarded by `stark-core` and the root package: `merkle-oneshot` (C) and `merkle-stream` (B); D is both. The default build is the baseline and does not change.
 3. **Phase 4, benchmark.** Separate release binaries for baseline, C, B and D, serial build as in 047. Fresh process per run, one excluded warmup per size, alternating order that rotates the variants, at least 15 pairs at 2²⁰ Fibonacci and fewer at smaller sizes, modes `ext` and `extmp`, Fibonacci 2¹⁶, 2¹⁸, 2²⁰ and VM 2¹⁴ to 2¹⁶ steps. Medians, P95, interquartile range and a bootstrap interval of the paired median. Raw CSV is kept.
 4. **Phase 5, validation.** `cargo test --workspace` (release and debug), `cargo fmt --all --check`, clippy, the byte-equality test over the modes, with every feature combination.
 5. **Phase 6, documents.** Results here, CSV in `docs/results/068-*`, scripts in `scripts/068_*`, a chart, the Serbian note [docs/learning/068-merkle-profiling-sr.md](../learning/068-merkle-profiling-sr.md), the claims register if a claim is made, the research progress log.
@@ -169,23 +169,43 @@ No variant changes it. At 2²⁰ `ext` the paired change in peak resident size i
 - No parallel (`parallel`) or Metal build was measured, and a parallel build changes the balance between hashing and the rest.
 - One machine, a loaded one (memory pressure); the 2²⁰ extmp block is incomplete. Verification time was not a target: it is 2.6 to 3.5 ms and the leaf change affects it only through the same leaf function.
 - Candidate benchmark binaries were built before a clippy-only rewrite of two loops (`as_chunks_mut`); the final source was rebuilt and re-checked for byte equality and tests, but not re-timed.
-- Whether C should become the default is not decided: it is a feature, off by default.
+- At the time of the first run C was a feature, off by default. It became the default after the rerun (see Rerun).
 - The cause of B's binary-level slowdown is unknown.
 
 ### Reproduction
 
 ```sh
-scripts/068_build.sh /tmp/bin068                      # base, c, b, d binaries
+scripts/068_build.sh /tmp/bin068                      # base (legacy leaves), c (default), b, d binaries; see Rerun
 for v in base c b d; do scripts/068_bytes.sh /tmp/bin068/$v; done | sort | uniq -c   # same hashes
 python3 scripts/068_pairs.py comp /tmp/bin068 22 2,4 base,c,b,d 12 > comp.csv
 python3 scripts/068_pairs.py e2e /tmp/bin068 fib 16,18,20 ext,extmp base,c,b,d 16 1 > fib.csv
 python3 scripts/068_pairs.py e2e /tmp/bin068 vm 14,16 ext,extmp base,c,b,d 16 1 > vm.csv
 python3 scripts/068_analyze.py comp comp.csv; python3 scripts/068_analyze.py e2e fib.csv
 python3 scripts/068_summarize.py profile.csv; python3 scripts/068_chart.py > stages.svg
-cargo test --workspace --release; cargo test --release --features merkle-oneshot,merkle-stream
+cargo test --workspace --release; cargo test --release --features merkle-legacy-leaf,merkle-stream
 ```
 
 The chart is [stages.svg](../results/068/stages.svg).
+
+### Rerun on the final code (2026-12-22)
+
+Other applications were open during the rerun (Google Chrome with several renderer processes, and Visual Studio Code), and the machine had **9.7 to 9.8 GB of 11.3 GB of swap in use** in every block, with 4,000 to 66,000 free 16 KiB pages ([e2e-fib.err](../results/068/rerun/e2e-fib.err) records free pages and swap before and after each block). The rerun is therefore still a measurement under memory pressure.
+
+- **Code and commit.** Binaries were built from commit 1ae7ae6 (final code; that commit only adds the memory logging to the pair script). Proof hashes of base, C, B and D are identical to each other and to the first run in all seven proofs ([rerun/bytes-*.txt](../results/068/rerun/)).
+- **Rule for 2²⁰** (set by Dragan before the run): run it only if swap use is low at the start of the block (limit 4,096 MB). Swap was 9,697 MB, so **both 2²⁰ blocks were skipped** ([e2e-fib.err](../results/068/rerun/e2e-fib.err), `SKIPPED`). **The 2²⁰ numbers in this file and in K1 to K4 are still the first-run values, measured under memory pressure, and must be rerun on a quiet machine.**
+- **2¹⁶ and 2¹⁸, 16 pairs each, medians with 95% intervals** ([analysis](../results/068/rerun/analysis-e2e-fib.txt)):
+
+| Statement | Mode | Baseline | C | Change C | Change B |
+|---|---|---:|---:|---:|---:|
+| Fibonacci 2¹⁶ | ext | 276.4 ms | 245.4 ms | −10.35% [−11.99, −9.78] | +1.01% [+0.22, +2.23] |
+| Fibonacci 2¹⁶ | extmp | 276.9 ms | 248.9 ms | −9.30% [−9.84, −8.24] | +1.38% [+0.52, +2.23] |
+| Fibonacci 2¹⁸ | ext | 1,127.0 ms | 1,024.5 ms | −8.75% [−10.43, −7.62] | +1.20% [−1.26, +2.96] |
+| Fibonacci 2¹⁸ | extmp | 1,101.9 ms | 998.2 ms | −9.23% [−10.80, −8.79] | +1.40% [+0.71, +3.17] |
+
+  D equals C again (−9.13% and −9.47% at 2¹⁸). The rerun confirms the first run: C is 8.75% to 10.35% faster, every interval excludes 0 and the order effects are below 1 point except D at 2¹⁸ `ext` (−2.1), which is not C. Peak memory differs by at most 0.3% (within the baseline spread). The commit share of proving is 76.8% to 77.3% at these sizes, the same as the 76.8% at 2²⁰ (K1). B is again 1% to 1.4% slower, with intervals that exclude 0 in three of the four cells. Its cause is still unknown.
+- **Default.** The rerun confirmed the gain and byte equality, so one-shot leaves are now the default. The switch is reversed: the feature `merkle-legacy-leaf` (off by default) restores the streaming path for rows of more than 3 limbs and reproduces the baseline of this experiment; `merkle-oneshot` no longer exists. A paired check of the default build against `merkle-legacy-leaf` gives −10.04% [−10.45, −9.58] at 2¹⁶ and −9.28% [−10.05, −7.23] at 2¹⁸ ([analysis](../results/068/rerun/analysis-default-check.txt)), and the proof hashes are unchanged. Workspace tests pass in release and debug, with and without `merkle-legacy-leaf`, and fmt and clippy are clean.
+- **Not rerun:** 2²⁰ (both modes), the VM, the component benchmark and the `low-memory` comparison. They keep their first-run values and their caveats.
+- **Open notes, no further work in this experiment:** the 1% to 2% slowdown of the B binary has no known cause, and the size of the VM gain is not established.
 
 ## Critic review
 
@@ -247,7 +267,7 @@ New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profilin
 
 </details>
 
-**Understanding check:** passed 2026-12-22 (answers B, B, B, all correct, asked in Serbian). The experiment is not marked done: a rerun of the timing pairs on a quiet machine is pending.
+**Understanding check:** passed 2026-12-22 (answers B, B, B, all correct, asked in Serbian). The experiment is not marked done: the 2²⁰ rerun is still open (see Rerun).
 
 ## External validation step
 

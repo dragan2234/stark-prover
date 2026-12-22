@@ -58,7 +58,7 @@ metal = ["stark-core/metal"]
 research = ["stark-core/research"]
 low-memory = ["stark-core/low-memory"]
 compact = ["stark-core/compact"]
-merkle-oneshot = ["stark-core/merkle-oneshot"]
+merkle-legacy-leaf = ["stark-core/merkle-legacy-leaf"]
 merkle-stream = ["stark-core/merkle-stream"]
 parallel = ["dep:rayon", "stark-core/parallel"]
 

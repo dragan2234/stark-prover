@@ -19,7 +19,7 @@ research = ["stark-polynomial/research", "stark-commitments/research", "stark-ru
 metal = ["stark-commitments/metal"]
 low-memory = ["stark-commitments/low-memory"]
 compact = ["stark-commitments/compact"]
-merkle-oneshot = ["stark-commitments/merkle-oneshot"]
+merkle-legacy-leaf = ["stark-commitments/merkle-legacy-leaf"]
 merkle-stream = ["stark-commitments/merkle-stream"]
 
 [dev-dependencies]

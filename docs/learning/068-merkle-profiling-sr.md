@@ -48,4 +48,4 @@ Svako merenje je **par**: baseline i kandidat, svaki u svežem procesu, naizmeni
 
 - Mašina je bila pod pritiskom memorije (oko 9 GB swapa). Zaštita od swapa zaustavila je dva bloka, pa je 2²⁰ `extmp` nepotpun (14 umesto 16 parova). Treba ponoviti na čistoj mašini.
 - Nije merena `parallel` ni Metal varijanta.
-- Ništa se ne menja u protokolu, transkriptu, formatu dokaza ni pravilima verifikacije. C je cargo opcija i podrazumevano je isključena. Da li postaje podrazumevana, odlučuje Dragan.
+- Ništa se ne menja u protokolu, transkriptu, formatu dokaza ni pravilima verifikacije. Posle ponovljenog merenja (2¹⁶ i 2¹⁸, uz otvoren Chrome i pun swap) C je postao podrazumevan, a stari put se vraća opcijom `merkle-legacy-leaf`. Merenje za 2²⁰ i VM treba ponoviti na mirnoj mašini.
