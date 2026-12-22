@@ -1,6 +1,6 @@
 # 068 · Merkle commitment profiling and streaming multiproofs
 
-**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
+**Status:** awaiting rerun on a quiet machine (critic done, check questions passed 2026-12-22) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any measurement. This takes roadmap item 4 of the README. Hardware: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS.
 
@@ -247,7 +247,7 @@ New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profilin
 
 </details>
 
-**Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
+**Understanding check:** passed 2026-12-22 (answers B, B, B, all correct, asked in Serbian). The experiment is not marked done: a rerun of the timing pairs on a quiet machine is pending.
 
 ## External validation step
 
