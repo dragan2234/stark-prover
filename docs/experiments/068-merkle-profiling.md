@@ -1,6 +1,6 @@
 # 068 · Merkle commitment profiling and streaming multiproofs
 
-**Status:** in progress · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
+**Status:** awaiting critic · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any measurement. This takes roadmap item 4 of the README. Hardware: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS.
 
@@ -66,3 +66,122 @@ Fixed before any measurement. They are not moved afterwards.
 6. **Critic** in a fresh context, then Explained and Check questions, then stop for Dragan.
 
 Nothing is pushed, published or merged. Memory pressure: one run at a time, 2²⁰ Fibonacci needs about 1 GiB.
+
+## Results
+
+Serial release builds, Apple M1 Pro, one machine, fresh process per measurement, alternating variant order. Raw data and the analysis outputs are in [docs/results/068/](../results/068/). Reproduction is at the end of this section.
+
+**Environment caveat.** During the runs the machine was under memory pressure from other applications (about 9.2 of 10 GB of swap in use, `pmset` reported no thermal or performance warning). The preregistered swap guard stopped two blocks, listed under Exclusions. Every number below carries this caveat. The 2²⁰ results should be rerun with the other applications closed before they are treated as final.
+
+### Phase 2 · Baseline profile
+
+At 2²⁰ Fibonacci rows in `ext` (median of 6 fresh processes, first proof; [analysis-profile.txt](../results/068/analysis-profile.txt)); the stages do not overlap, and "other" is what no timer covers.
+
+| Stage | ms | Share of proving |
+|---|---:|---:|
+| Merkle commit (`Tree::new` for trace, composition, every FRI layer) | 3,357 | 76.8% |
+| Composition | 624 | 14.3% |
+| FRI fold | 188 | 4.3% |
+| Trace LDE | 142 | 3.3% |
+| Proof encoding (rows, paths or frontier, bytes) | 1.4 | 0.03% |
+| Other | 61 | 1.4% |
+| **Proving** | **4,370** | |
+
+`extmp` is the same within 1%. Verification is 3.5 ms (`ext`) and 2.6 ms (`extmp`), proofs are 585,128 and 303,220 bytes, and peak resident size is 971 MiB. The VM (n = 65,536) has the same shape: commit 336 ms of 1,189 ms (28%), composition 531 ms, trace LDE 235 ms.
+
+**Component split** at 2²² leaves, the size of the trees at 2²⁰ rows (15 runs, [component-baseline-w2.csv](../results/068/component-baseline-w2.csv), [component-baseline-w4.csv](../results/068/component-baseline-w4.csv)). Each pass runs alone, so none overlaps:
+
+| Pass | 2 limbs | 4 limbs |
+|---|---:|---:|
+| Leaf encoding (bytes only) | 2.7 ms | 4.7 ms |
+| Leaf hashing, one call per leaf | 315 ms | 317 ms |
+| Leaf encoding and hashing as the code does it | 315 ms (one call) | 489 ms (streaming hasher) |
+| Internal nodes (65-byte inputs, two BLAKE3 blocks) | 635 ms | 626 ms |
+| `Tree::new`, real | 951 ms | 1,178 ms |
+| 64 authentication paths (`open`) | 0.03 ms | 0.02 ms |
+| Frontier (includes its paths) | 0.06 ms | 0.06 ms |
+| Frontier serialization | < 0.01 ms | < 0.01 ms |
+
+The replicas agree with the real tree (the root is asserted equal) and the sum of the passes matches `Tree::new` to within 6% (1,115 against 1,178 ms for 4 limbs, 950 against 951 ms for 2). The three trees of a Fibonacci proof (trace with 2 limbs; composition and all FRI layers with 4 limbs, together about the size of the trace tree again) account for 0.95 + 1.18 + 1.18 ≈ 3.3 s, the measured 3.36 s of commit.
+
+### Stop criteria
+
+- **1 Byte equality: met.** The proofs of `ext`, `extmp`, `deep`, `deepmp` (Fibonacci n = 4,096 and the Fibonacci VM program), `mem` (array_sum) and the v1 VM proof have identical hashes and sizes in baseline, C, B and D ([bytes-*.txt](../results/068/), [scripts/068_bytes.sh](../../scripts/068_bytes.sh)). Unit tests also compare the one-shot leaf with the reference leaf for 1 to 16 limbs, and the streaming frontier with the path frontier for blocks 1, 2, 8 and 256.
+- **2 Amdahl gate for B: met.** Path collection, the frontier and serialization take 0.06 ms in the component benchmark and `encode` is 1.4 ms of 4,344 ms (0.03%) end to end, below the 0.5% line. B therefore has no end-to-end gain to claim, whatever its component result.
+- **3 Merkle ceiling: not triggered.** Commit is 77% of proving.
+- **4 Improvement thresholds**, in the next two sections.
+- **5 Memory**, below.
+- **6 Validity and exclusions:**
+  - The first attempt at 2²⁰ `ext` stopped at the swap guard after 2 pairs (8 rows in [e2e-fib.csv](../results/068/e2e-fib.csv), excluded; log in `e2e-fib.err.1`).
+  - The second attempt ([e2e-fib20.csv](../results/068/e2e-fib20.csv)) finished `ext` with 16 pairs inside the guard, then stopped `extmp` after 14 pairs. Those 14 pairs are reported but are outside the preregistered end-to-end criterion (fewer than 15 pairs, and the guard tripped).
+  - [e2e-fib-merged.csv](../results/068/e2e-fib-merged.csv) is the Fibonacci data used for the tables: sizes 2¹⁶ and 2¹⁸ from the first run, 2²⁰ from the second.
+  - Order effects (the median change of pairs where the baseline ran first, minus where it ran second) are below 1 percentage point in all 2¹⁸ and 2²⁰ `ext` cells for C. They reach 3 points in some small and VM cells and in 2²⁰ `extmp` (−2.8), which have 7 to 8 pairs on each side.
+
+### C: one-shot leaf encoding for up to 16 limbs
+
+Component (12 paired runs at 2²² leaves, [analysis-component.txt](../results/068/analysis-component.txt)): `Tree::new` with 4 limbs drops from 1,232 to 996 ms, **−19.0% [−20.4, −17.9]**. With 2 limbs it is unchanged, −0.2% [−0.7, +2.0], as it should be (they already took the one-shot path). The streaming hasher cost about 41 ns more per leaf than the one-shot call (172 ms over 4.2 million leaves).
+
+End to end, median paired change in proving time with the 95% bootstrap interval of the median ([analysis-e2e-fib.txt](../results/068/analysis-e2e-fib.txt), [analysis-e2e-vm.txt](../results/068/analysis-e2e-vm.txt)):
+
+| Statement | Mode | Baseline | C | Change | Pairs |
+|---|---|---:|---:|---:|---:|
+| Fibonacci 2¹⁶ | ext | 279.2 ms | 249.2 ms | −9.90% [−11.41, −8.49] | 16 |
+| Fibonacci 2¹⁸ | ext | 1,114.7 ms | 1,019.3 ms | −8.70% [−8.97, −8.25] | 16 |
+| **Fibonacci 2²⁰** | **ext** | **4,364.2 ms** | **3,974.6 ms** | **−8.89% [−9.24, −8.80]** | **16** |
+| Fibonacci 2²⁰ | extmp (flagged) | 4,414.6 ms | 4,040.6 ms | −8.42% [−9.70, −7.29] | 14 |
+| VM n = 16,384 | ext | 278.0 ms | 265.4 ms | −4.85% [−6.62, −3.01] | 16 |
+| VM n = 65,536 | ext | 1,158.0 ms | 1,112.8 ms | −2.86% [−7.00, −2.55] | 16 |
+
+`extmp` rows for the other sizes are within 1 point of `ext` (see the analysis files). The commit stage alone drops 11.45% [−11.65, −11.30] at 2²⁰. The saving matches what the component pass predicts: 2 × 235 ms ≈ 470 ms predicted, 390 ms measured. P95 of C at 2²⁰ is 4,091 ms against 4,364 ms median baseline, so even its tail is below the baseline median. **Criterion 4 is met for C** on Fibonacci: a component change above 5% and an end-to-end change below −1% with an interval excluding 0 at 2²⁰, and no size where C is slower. For the VM the gain is smaller (3% to 5%): its trace tree has 16 limbs per leaf and a smaller share of commit.
+
+### B: streaming frontier
+
+Component: the frontier takes 0.07 ms in the baseline and 0.025 ms with B, **−65% [−69, −63]** at 2 limbs, −68% at 4 limbs. That is a saving of 45 microseconds in a proof that takes seconds. End to end, B shows **+1.4% [+1.2, +1.7] (2²⁰), +1.2% [+1.0, +1.6] (2¹⁸)**, slower, and the commit stage of the B binary is +1.8% [+1.5, +2.2] slower, although commit does not call the frontier. The same build with C added (D) shows no such slowdown, and an A/A control, two copies of the baseline binary, gives +0.2% [−0.2, +1.2] at 2¹⁸. So the slowdown is a property of that binary (code placement or inlining in the hash loop after the new function was added), not of the algorithm, but I did not isolate the cause. **B fails the preregistered no-regression condition and the Amdahl gate: it is rejected.**
+
+### D: both
+
+D is statistically indistinguishable from C in every cell (for example −8.85% [−8.97, −8.45] against −8.89% at 2²⁰ `ext`), so there is no case for D over C.
+
+### Peak memory
+
+No variant changes it. At 2²⁰ `ext` the paired change in peak resident size is +0.03% [−0.05, +0.11] for C and −0.00% [−0.07, +0.05] for B, against a baseline interquartile range of 0.23 MiB of 967 MiB. A stored tree keeps 64 bytes of digests per leaf (every level) and 16 bytes per four-limb row. For the three trees at 2²² leaves that is 768 MiB of digests of 967 MiB, 79%, which no proof-generation change touches. Informational, outside the preregistered criteria: the existing `low-memory` feature (checkpoint blocks of 256 leaves) measured 908 MiB against 328 MiB, −64%, at +1.4% [+0.2, +3.4] proving time, in 4 pairs ([analysis-lowmemory.txt](../results/068/analysis-lowmemory.txt)). Four pairs establish the size of the memory effect, not the time cost.
+
+### Successful and unsuccessful
+
+| Candidate | Outcome |
+|---|---|
+| C, one-shot leaves up to 16 limbs | Succeeds. −8.4% to −9.9% in Fibonacci proving, −3% to −5% in the VM, same bytes, no memory change. |
+| B, streaming frontier | Fails. Saves 45 µs; the binary is 1% to 2% slower for a reason that is not the algorithm. |
+| D, both | No better than C. |
+| Buffer reuse beyond leaf encoding | Not built. The only reusable buffers are the row copies per FRI layer, which the layer needs to keep. No measured allocation cost justified more. |
+
+### What this does not show
+
+- No parallel (`parallel`) or Metal build was measured, and a parallel build changes the balance between hashing and the rest.
+- One machine, a loaded one (memory pressure); the 2²⁰ extmp block is incomplete. Verification time was not a target: it is 2.6 to 3.5 ms and the leaf change affects it only through the same leaf function.
+- Candidate benchmark binaries were built before a clippy-only rewrite of two loops (`as_chunks_mut`); the final source was rebuilt and re-checked for byte equality and tests, but not re-timed.
+- Whether C should become the default is not decided: it is a feature, off by default.
+- The cause of B's binary-level slowdown is unknown.
+
+### Reproduction
+
+```sh
+scripts/068_build.sh /tmp/bin068                      # base, c, b, d binaries
+for v in base c b d; do scripts/068_bytes.sh /tmp/bin068/$v; done | sort | uniq -c   # same hashes
+python3 scripts/068_pairs.py comp /tmp/bin068 22 2,4 base,c,b,d 12 > comp.csv
+python3 scripts/068_pairs.py e2e /tmp/bin068 fib 16,18,20 ext,extmp base,c,b,d 16 1 > fib.csv
+python3 scripts/068_pairs.py e2e /tmp/bin068 vm 14,16 ext,extmp base,c,b,d 16 1 > vm.csv
+python3 scripts/068_analyze.py comp comp.csv; python3 scripts/068_analyze.py e2e fib.csv
+python3 scripts/068_summarize.py profile.csv; python3 scripts/068_chart.py > stages.svg
+cargo test --workspace --release; cargo test --release --features merkle-oneshot,merkle-stream
+```
+
+The chart is [stages.svg](../results/068/stages.svg).
+
+## Critic review
+
+(pending)
+
+## Claims added/changed
+
+New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profiling-068): the profile, the one-shot leaf result, the rejected streaming frontier and the memory result.

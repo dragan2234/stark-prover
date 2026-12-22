@@ -114,3 +114,11 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
   - T1, T2, T4, T5 and T6 are corrected.
 
   Recorded at `b6200cc`. The validation suite and the Lean gates passed after the fixes. Dragan answered the three check questions correctly with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 061 is complete.
+
+## Experiment 068 · Merkle profiling and streaming multiproofs (2026-12-22)
+
+- Preregistered on `research/068-merkle-profiling` before any measurement: hypotheses H1 to H3, an Amdahl gate for the streaming frontier, byte equality as a hard criterion, and the improvement thresholds.
+- Baseline profile at 2²⁰ Fibonacci rows: Merkle commit is 77% of proving, proof encoding 0.03%. Four-limb leaves took the slow streaming-hasher path.
+- `merkle-oneshot` (one-shot leaf encoding up to 16 limbs, off by default) keeps all proof bytes and cuts Fibonacci proving by 8.4% to 9.9% and VM proving by 3% to 5% (claim K2). `merkle-stream` saves 45 µs and is rejected (K3). Peak memory is unchanged by both (K4).
+- The 2²⁰ runs were taken on a machine with about 9 GB of swap in use. Two blocks stopped at the preregistered swap guard. Rerun on a quiet machine before relying on the 2²⁰ numbers.
+- Status: awaiting critic review and Dragan's check questions. Nothing pushed.

@@ -42,7 +42,7 @@ fn pass<const W: usize>(n: usize, rep: usize, positions: &[usize]) {
         let mut buf = vec![0u8; n * size];
         for (i, (row, dst)) in data.iter().zip(buf.chunks_exact_mut(size)).enumerate() {
             dst[1..5].copy_from_slice(&(i as u32).to_le_bytes());
-            for (x, d) in row.iter().zip(dst[5..].chunks_exact_mut(4)) {
+            for (x, d) in row.iter().zip(dst[5..].as_chunks_mut::<4>().0) {
                 d.copy_from_slice(&x.to_bytes());
             }
         }
@@ -74,7 +74,12 @@ fn pass<const W: usize>(n: usize, rep: usize, positions: &[usize]) {
     let root = time(&mut t, "node_hash", || {
         let mut level = leaves_oneshot.clone();
         while level.len() > 1 {
-            level = level.chunks_exact(2).map(|p| node(p[0], p[1])).collect();
+            level = level
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|p| node(p[0], p[1]))
+                .collect();
         }
         level[0]
     });

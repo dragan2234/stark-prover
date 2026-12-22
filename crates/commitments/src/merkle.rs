@@ -24,7 +24,7 @@ fn encode(index: usize, row: &[F], buf: &mut [u8; 17]) -> usize {
 fn leaf_oneshot(index: usize, row: &[F]) -> Digest {
     let mut buf = [0; 5 + 4 * 16];
     buf[1..5].copy_from_slice(&(index as u32).to_le_bytes());
-    for (x, dst) in row.iter().zip(buf[5..].chunks_exact_mut(4)) {
+    for (x, dst) in row.iter().zip(buf[5..].as_chunks_mut::<4>().0) {
         dst.copy_from_slice(&x.to_bytes());
     }
     *blake3::hash(&buf[..5 + 4 * row.len()]).as_bytes()

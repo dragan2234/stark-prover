@@ -1,0 +1,51 @@
+# 068 · Profilisanje Merkle komitmenata (objašnjenje na srpskom)
+
+Ovo je obrazovna beleška uz [eksperiment 068](../experiments/068-merkle-profiling.md). Čitaocu je poznato: trace → polinom, nizak stepen, osnovni FRI, Merkle stabla i Fiat–Shamir. Ostalo je objašnjeno ovde.
+
+## Šta smo pitali
+
+Prover svaki put komituje nekoliko Merkle stabala: stablo trace-a, stablo kompozicije i po jedno stablo za svaki FRI sloj. Pitali smo tri stvari:
+
+1. Koliko vremena i memorije odlazi na Merkle korake, odvojeno od FRI savijanja?
+2. Može li "streaming" generisanje multiproof-a (zajedničkih autentifikacionih putanja) da smanji memoriju ili latenciju?
+3. Može li se kodiranje listova ubrzati, a da dokaz ostane **bajt-po-bajt isti**?
+
+## Šta znači "četiri limba"
+
+Vrednosti u kvartičnom proširenju polja imaju četiri koordinate ("limba") u BabyBear polju. List stabla kompozicije i svakog FRI sloja je zato red od četiri elementa. List stabla trace-a za Fibonacci ima dva elementa.
+
+List se heširaju kao bajtovi `[0, indeks, limbovi...]`. Za 21 bajt (četiri limba) BLAKE3 treba jedan poziv. Kod je do sada za redove duže od tri limba koristio "streaming" heš (`Hasher` sa više `update` poziva), a samo kraće redove jednim pozivom `blake3::hash`. Zato su četvorolimbna stabla, kojih ima više od polovine svih listova, išla sporijim putem.
+
+## Šta smo izmerili
+
+Na 2²⁰ redova Fibonaccija (`ext`):
+
+| Korak | Udeo vremena dokazivanja |
+|---|---:|
+| Merkle komitmenti | **76,8%** (3.357 od 4.370 ms) |
+| Kompozicija | 14,3% |
+| FRI savijanje | 4,3% |
+| LDE trace-a | 3,3% |
+| Kodiranje dokaza (putanje, frontier) | **0,03%** |
+
+Dakle, skoro sve je heširanje. Unutrašnji čvorovi koštaju najviše: ulaz je 65 bajtova, što su **dva** BLAKE3 bloka od po 64 bajta, pa je to oko 150 ns po čvoru. Listovi su sledeći.
+
+Kodiranje putanja i frontier-a traje oko 0,1 ms. Zato se tu ništa ne može dobiti, bez obzira na to kako je napisano.
+
+## Šta je uspelo, a šta nije
+
+**C (uspelo): list jednim pozivom.** Za redove do 16 limbova bajtovi se upisuju u jedan bafer na steku i heširaju jednim pozivom. Heš je isti jer su bajtovi isti. Stablo sa četiri limba je 19% brže, a dokazivanje Fibonaccija 8,4% do 9,9% brže. VM dobija 3% do 5%, jer je njegov udeo komitmenta manji.
+
+**B (nije uspelo): streaming frontier.** Frontier se računa direktno iz sačuvanih heševa, bez putanje po ključu i bez mape po nivou. Komponenta je 65% brža, ali to je 45 mikrosekundi u dokazu od 4,4 sekunde. Izmerena je čak i sporija binarna datoteka (+1% do +2%), a njen komitment korak, koji ne zove frontier, takođe. Zaključak: to je efekat rasporeda koda u toj binarnoj datoteci, ne algoritma. Zato B odbacujemo.
+
+**Memorija.** Nijedan kandidat je ne menja. Stablo čuva 64 bajta heševa po listu (svi nivoi), što je oko 79% vrha memorije. To nisu putanje, nego digesti. Postojeća opcija `low-memory` (blokovi od 256 listova) spušta vrh sa 908 na 328 MiB uz oko +1,4% vremena, ali to je informativno merenje na četiri para.
+
+## Kako čitati statistiku
+
+Svako merenje je **par**: baseline i kandidat, svaki u svežem procesu, naizmeničnim redosledom (da toplota i keš ne favorizuju stalno istog). Za svaki par računamo promenu 100·(kandidat/baseline − 1). Prikazujemo **medijanu** promena i 95% bootstrap interval za medijanu. "Interval ne sadrži nulu" znači da efekat nije šum, ne da je veliki. A/A kontrola (dve kopije iste binarne datoteke) pokazuje pod šumom: +0,2% [−0,2; +1,2].
+
+## Ograničenja koja treba znati
+
+- Mašina je bila pod pritiskom memorije (oko 9 GB swapa). Zaštita od swapa zaustavila je dva bloka, pa je 2²⁰ `extmp` nepotpun (14 umesto 16 parova). Treba ponoviti na čistoj mašini.
+- Nije merena `parallel` ni Metal varijanta.
+- Ništa se ne menja u protokolu, transkriptu, formatu dokaza ni pravilima verifikacije. C je cargo opcija i podrazumevano je isključena. Da li postaje podrazumevana, odlučuje Dragan.
