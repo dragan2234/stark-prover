@@ -1,6 +1,6 @@
 # STARK research history
 
-[Experiment index](README.md#experiment-index) · [Phase 1 findings](docs/research-findings.md) · [Phase 2 findings](docs/phase-2-research-findings.md) · [Reproduction](docs/phase-2-reproduction.md)
+[Experiment index](docs/experiments/README.md) · [Phase 1 findings](docs/research-findings.md) · [Phase 2 findings](docs/phase-2-research-findings.md) · [Reproduction](docs/phase-2-reproduction.md)
 
 ## Phase 2 · Experiments 015–025
 
@@ -42,7 +42,7 @@ Simultaneous unified-memory peaks, occupancy counters, independent hardware repl
 
 ## Phase 1 · Experiments 001–014
 
-The [experiment index](README.md#experiment-index) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
+The [experiment index](docs/experiments/README.md) covers studies 001–014. Commit `94d245f` contains the published reference through 003. The subsequent 28 research commits preserve the comparison programs, interim variants and measurement data. See the [technical report](docs/research-findings.md), [performance ledger](docs/performance-summary.md) and [reproduction guide](docs/reproduction.md).
 
 ### Decisions
 
