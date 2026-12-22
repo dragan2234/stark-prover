@@ -15,6 +15,12 @@ import os, subprocess, sys
 def swapouts():
     return int(subprocess.check_output(["vm_stat"], text=True).split("Swapouts:")[1].split(".")[0])
 
+def memory():
+    """Free pages and swap usage, for the record before every block."""
+    pages = int(subprocess.check_output(["vm_stat"], text=True).split("Pages free:")[1].split(".")[0])
+    swap = subprocess.check_output(["sysctl", "-n", "vm.swapusage"], text=True).strip()
+    return f"free_pages={pages} {swap}", float(swap.split("used = ")[1].split("M")[0])
+
 def thermal():
     return " ".join(subprocess.check_output(["pmset", "-g", "therm"], text=True).split())
 
@@ -34,7 +40,13 @@ if mode == "e2e":
     for power in sizes.split(","):
         n = 1 << int(power)
         for m in modes.split(","):
+            text, used = memory()
+            print(f"# memory before {kind} {power} {m}: {text}", file=sys.stderr)
             print(f"# thermal before {kind} {power} {m}: {thermal()}", file=sys.stderr)
+            limit = os.environ.get("P068_MAX_SWAP_MB")
+            if limit and int(power) >= 20 and used > float(limit):
+                print(f"# SKIPPED {kind} {power} {m}: swap used {used} MB > {limit} MB at block start", file=sys.stderr)
+                continue
             start = swapouts()
             for v in variants:
                 run([f"{bindir}/{v}/phase4", kind, str(n), m, "1"])
@@ -46,6 +58,7 @@ if mode == "e2e":
                         print(i, pos, v, r, rss, sep=",", flush=True)
                 if swapouts() - start > 4096:
                     sys.exit("swap guard")
+            print(f"# memory after {kind} {power} {m}: {memory()[0]}", file=sys.stderr)
             print(f"# thermal after {kind} {power} {m}: {thermal()}", file=sys.stderr)
 else:
     log, widths, variants, pairs = sys.argv[3:7]
