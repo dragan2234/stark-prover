@@ -71,7 +71,7 @@ Nothing is pushed, published or merged. Memory pressure: one run at a time, 2²�
 
 Serial release builds, Apple M1 Pro, one machine, fresh process per measurement, alternating variant order. Raw data and the analysis outputs are in [docs/results/068/](../results/068/). Reproduction is at the end of this section.
 
-**Environment caveat.** During the runs the machine was under memory pressure from other applications (about 9.2 of 10 GB of swap in use, `pmset` reported no thermal or performance warning). The preregistered swap guard stopped two blocks, listed under Exclusions. Every number below carries this caveat. The 2²⁰ results should be rerun with the other applications closed before they are treated as final.
+**Environment caveat.** During the runs the machine was under memory pressure from other applications (about 9.2 of 10 GB of swap in use, `pmset` reported no thermal or performance warning). The preregistered swap guard stopped two blocks, listed under Exclusions. The swap figure was observed once after the first guard stop ([swap-observed.txt](../results/068/swap-observed.txt)) and was not logged per run. The pairs alternate in adjacent processes, and the headline effect (−8.9%) is about 25 times the baseline spread (interquartile range 16 ms of 4,364 ms) in the same block, so the pressure is unlikely to explain it, but it can inflate the absolute times and the spread. The 2²⁰ results should be rerun with the other applications closed before they are treated as final.
 
 ### Phase 2 · Baseline profile
 
@@ -102,7 +102,7 @@ At 2²⁰ Fibonacci rows in `ext` (median of 6 fresh processes, first proof; [an
 | Frontier (includes its paths) | 0.06 ms | 0.06 ms |
 | Frontier serialization | < 0.01 ms | < 0.01 ms |
 
-The replicas agree with the real tree (the root is asserted equal) and the sum of the passes matches `Tree::new` to within 6% (1,115 against 1,178 ms for 4 limbs, 950 against 951 ms for 2). The three trees of a Fibonacci proof (trace with 2 limbs; composition and all FRI layers with 4 limbs, together about the size of the trace tree again) account for 0.95 + 1.18 + 1.18 ≈ 3.3 s, the measured 3.36 s of commit.
+The 2-limb "streaming" replica pass in the CSV (420 ms) is not what the code does for 2 limbs and is not used; the table shows the one-call figure. The unpaired baseline here (`Tree::new` 1,178 ms at 4 limbs) and the paired baseline in the next section (1,232 ms) come from different runs of the same binary, 4.5% apart. The replicas agree with the real tree (the root is asserted equal) and the sum of the passes matches `Tree::new` to within 6% (1,115 against 1,178 ms for 4 limbs, 950 against 951 ms for 2). The three trees of a Fibonacci proof (trace with 2 limbs; composition and all FRI layers with 4 limbs, together about the size of the trace tree again) account for 0.95 + 1.18 + 1.18 ≈ 3.3 s, the measured 3.36 s of commit.
 
 ### Stop criteria
 
@@ -128,15 +128,17 @@ End to end, median paired change in proving time with the 95% bootstrap interval
 | Fibonacci 2¹⁶ | ext | 279.2 ms | 249.2 ms | −9.90% [−11.41, −8.49] | 16 |
 | Fibonacci 2¹⁸ | ext | 1,114.7 ms | 1,019.3 ms | −8.70% [−8.97, −8.25] | 16 |
 | **Fibonacci 2²⁰** | **ext** | **4,364.2 ms** | **3,974.6 ms** | **−8.89% [−9.24, −8.80]** | **16** |
-| Fibonacci 2²⁰ | extmp (flagged) | 4,414.6 ms | 4,040.6 ms | −8.42% [−9.70, −7.29] | 14 |
-| VM n = 16,384 | ext | 278.0 ms | 265.4 ms | −4.85% [−6.62, −3.01] | 16 |
-| VM n = 65,536 | ext | 1,158.0 ms | 1,112.8 ms | −2.86% [−7.00, −2.55] | 16 |
+| Fibonacci 2²⁰ | extmp (flagged: 14 pairs, order effect −2.8) | 4,414.6 ms | 4,040.6 ms | −8.42% [−9.70, −7.29] | 14 |
+| VM n = 16,384 | ext (uncertain: order effect +1.7) | 278.0 ms | 265.4 ms | −4.85% [−6.62, −3.01] | 16 |
+| VM n = 65,536 | ext (uncertain: order effect +3.0) | 1,158.0 ms | 1,112.8 ms | −2.86% [−7.00, −2.55] | 16 |
 
-`extmp` rows for the other sizes are within 1 point of `ext` (see the analysis files). The commit stage alone drops 11.45% [−11.65, −11.30] at 2²⁰. The saving matches what the component pass predicts: 2 × 235 ms ≈ 470 ms predicted, 390 ms measured. P95 of C at 2²⁰ is 4,091 ms against 4,364 ms median baseline, so even its tail is below the baseline median. **Criterion 4 is met for C** on Fibonacci: a component change above 5% and an end-to-end change below −1% with an interval excluding 0 at 2²⁰, and no size where C is slower. For the VM the gain is smaller (3% to 5%): its trace tree has 16 limbs per leaf and a smaller share of commit.
+`extmp` rows for the other sizes are within 1 point of `ext` (see the analysis files). The commit stage alone drops 11.45% [−11.65, −11.30] at 2²⁰. The saving matches what the component pass predicts: 2 × 235 ms ≈ 470 ms predicted, 390 ms measured. P95 of C at 2²⁰ is 4,091 ms against 4,364 ms median baseline, so even its tail is below the baseline median. **Criterion 4 is met for C** on Fibonacci: a component change above 5% and an end-to-end change below −1% with an interval excluding 0 at 2²⁰, and no size where C is slower. For the VM the gain is smaller, −2.9% to −5.2% in the four `ext` and `extmp` cells, and **uncertain under criterion 6**: three of the four cells have an order effect above 1 point (+1.7, +3.0 and −1.3), and the 2²⁰ `extmp` Fibonacci cell (−2.8) is flagged for the same reason. The sign is the same in every pair-order subset, but the size of the VM gain is not established. Its trace tree has 16 limbs per leaf and a smaller share of commit.
+
+C is a small extension, not a new technique: [005](005-merkle-optimization.md) already moved short leaves to one-shot hashing, and the fallback to the streaming hasher above 3 limbs is a leftover that this removes. No priority claim is made.
 
 ### B: streaming frontier
 
-Component: the frontier takes 0.07 ms in the baseline and 0.025 ms with B, **−65% [−69, −63]** at 2 limbs, −68% at 4 limbs. That is a saving of 45 microseconds in a proof that takes seconds. End to end, B shows **+1.4% [+1.2, +1.7] (2²⁰), +1.2% [+1.0, +1.6] (2¹⁸)**, slower, and the commit stage of the B binary is +1.8% [+1.5, +2.2] slower, although commit does not call the frontier. The same build with C added (D) shows no such slowdown, and an A/A control, two copies of the baseline binary, gives +0.2% [−0.2, +1.2] at 2¹⁸. So the slowdown is a property of that binary (code placement or inlining in the hash loop after the new function was added), not of the algorithm, but I did not isolate the cause. **B fails the preregistered no-regression condition and the Amdahl gate: it is rejected.**
+Component: the frontier takes 0.07 ms in the baseline and 0.025 ms with B, **−65% [−69, −63]** at 2 limbs, −68% at 4 limbs. That is a saving of 45 microseconds in a proof that takes seconds. End to end, B shows **+1.4% [+1.2, +1.7] (2²⁰), +1.2% [+1.0, +1.6] (2¹⁸)**, slower, and the commit stage of the B binary is +1.8% [+1.5, +2.2] slower, although commit does not call the frontier. The same build with C added (D) shows no such slowdown, and an A/A control, two copies of the baseline binary, gives +0.2% [−0.2, +1.2] at 2¹⁸. The streaming frontier does not run in the commit stage, so the algorithm cannot account for the commit slowdown, but I do not know what does. Code placement or inlining in the hash loop is a guess. The A/A control is one cell (2¹⁸ `ext`, 16 pairs) and its interval [−0.2, +1.2] includes B's +1.2%, so it rules out neither process noise nor layout effects. The slowdown is also not uniform: in the VM cells B's interval spans 0 (+0.4%, +0.0%, +0.4%, +2.1% in the `ext` and `extmp` cells, all spanning 0) and so does Fibonacci 2¹⁶. **B is rejected under criterion 2**: its ceiling is 45 µs, 0.001% of proving time, and no end-to-end claim is made for it. The 1% to 2% slowdown is an unexplained observation about that binary, and it is not evidence about the algorithm. I did not isolate the cause and attribute it to nothing.
 
 ### D: both
 
@@ -144,16 +146,23 @@ D is statistically indistinguishable from C in every cell (for example −8.85% 
 
 ### Peak memory
 
-No variant changes it. At 2²⁰ `ext` the paired change in peak resident size is +0.03% [−0.05, +0.11] for C and −0.00% [−0.07, +0.05] for B, against a baseline interquartile range of 0.23 MiB of 967 MiB. A stored tree keeps 64 bytes of digests per leaf (every level) and 16 bytes per four-limb row. For the three trees at 2²² leaves that is 768 MiB of digests of 967 MiB, 79%, which no proof-generation change touches. Informational, outside the preregistered criteria: the existing `low-memory` feature (checkpoint blocks of 256 leaves) measured 908 MiB against 328 MiB, −64%, at +1.4% [+0.2, +3.4] proving time, in 4 pairs ([analysis-lowmemory.txt](../results/068/analysis-lowmemory.txt)). Four pairs establish the size of the memory effect, not the time cost.
+No variant changes it. At 2²⁰ `ext` the paired change in peak resident size is +0.03% [−0.05, +0.11] for C and −0.00% [−0.07, +0.05] for B, against a baseline interquartile range of 0.23 MiB of 967 MiB. A stored tree keeps 64 bytes of digests per leaf (every level) and 16 bytes per four-limb row. For the three trees at 2²² leaves that is 768 MiB of digests of 967 MiB, 79%, which neither candidate touches (the `low-memory` feature below does). Informational, outside the preregistered criteria: the existing `low-memory` feature (checkpoint blocks of 256 leaves) measured 908 MiB against 328 MiB, −64%, at +1.4% [+0.2, +3.4] proving time, in 4 pairs ([analysis-lowmemory.txt](../results/068/analysis-lowmemory.txt)). Four pairs establish the size of the memory effect, not the time cost.
 
 ### Successful and unsuccessful
 
 | Candidate | Outcome |
 |---|---|
-| C, one-shot leaves up to 16 limbs | Succeeds. −8.4% to −9.9% in Fibonacci proving, −3% to −5% in the VM, same bytes, no memory change. |
+| C, one-shot leaves up to 16 limbs | Succeeds for Fibonacci: −8.7% to −9.9% in `ext` (−8.4% in the flagged `extmp` cell), same bytes, no memory change. VM: −2.9% to −5.2%, uncertain. |
 | B, streaming frontier | Fails. Saves 45 µs; the binary is 1% to 2% slower for a reason that is not the algorithm. |
 | D, both | No better than C. |
 | Buffer reuse beyond leaf encoding | Not built. The only reusable buffers are the row copies per FRI layer, which the layer needs to keep. No measured allocation cost justified more. |
+
+### Deviations from the plan
+
+- The VM was run at n = 16,384 and 65,536 only (the plan said 2¹⁴ to 2¹⁶ steps, so 2¹⁵ is missing).
+- The 2²⁰ `extmp` block has 14 pairs, below the 15 required, and the swap guard stopped it.
+- The first 2²⁰ `ext` attempt was excluded (2 pairs) and the block rerun.
+- The A/A control and the `low-memory` comparison were added after the data showed B's slowdown and the memory split. They are not preregistered.
 
 ### What this does not show
 

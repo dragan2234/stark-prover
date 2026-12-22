@@ -14,7 +14,7 @@ Prover svaki put komituje nekoliko Merkle stabala: stablo trace-a, stablo kompoz
 
 Vrednosti u kvartičnom proširenju polja imaju četiri koordinate ("limba") u BabyBear polju. List stabla kompozicije i svakog FRI sloja je zato red od četiri elementa. List stabla trace-a za Fibonacci ima dva elementa.
 
-List se heširaju kao bajtovi `[0, indeks, limbovi...]`. Za 21 bajt (četiri limba) BLAKE3 treba jedan poziv. Kod je do sada za redove duže od tri limba koristio "streaming" heš (`Hasher` sa više `update` poziva), a samo kraće redove jednim pozivom `blake3::hash`. Zato su četvorolimbna stabla, kojih ima više od polovine svih listova, išla sporijim putem.
+Listovi se heširaju kao bajtovi `[0, indeks, limbovi...]`. Za 21 bajt (četiri limba) BLAKE3 treba jedan poziv. Kod je do sada za redove duže od tri limba koristio "streaming" heš (`Hasher` sa više `update` poziva), a samo kraće redove jednim pozivom `blake3::hash`. Zato su četvorolimbna stabla, kojih ima više od polovine svih listova, išla sporijim putem.
 
 ## Šta smo izmerili
 
@@ -34,11 +34,11 @@ Kodiranje putanja i frontier-a traje oko 0,1 ms. Zato se tu ništa ne može dobi
 
 ## Šta je uspelo, a šta nije
 
-**C (uspelo): list jednim pozivom.** Za redove do 16 limbova bajtovi se upisuju u jedan bafer na steku i heširaju jednim pozivom. Heš je isti jer su bajtovi isti. Stablo sa četiri limba je 19% brže, a dokazivanje Fibonaccija 8,4% do 9,9% brže. VM dobija 3% do 5%, jer je njegov udeo komitmenta manji.
+**C (uspelo): list jednim pozivom.** Za redove do 16 limbova bajtovi se upisuju u jedan bafer na steku i heširaju jednim pozivom. Heš je isti jer su bajtovi isti. Stablo sa četiri limba je 19% brže, a dokazivanje Fibonaccija 8,4% do 9,9% brže. VM dobija −2,9% do −5,2%, ali je ta procena nesigurna (u tri od četiri ćelije redosled merenja menja rezultat za više od 1 procentnog poena).
 
-**B (nije uspelo): streaming frontier.** Frontier se računa direktno iz sačuvanih heševa, bez putanje po ključu i bez mape po nivou. Komponenta je 65% brža, ali to je 45 mikrosekundi u dokazu od 4,4 sekunde. Izmerena je čak i sporija binarna datoteka (+1% do +2%), a njen komitment korak, koji ne zove frontier, takođe. Zaključak: to je efekat rasporeda koda u toj binarnoj datoteci, ne algoritma. Zato B odbacujemo.
+**B (nije uspelo): streaming frontier.** Frontier se računa direktno iz sačuvanih heševa, bez putanje po ključu i bez mape po nivou. Komponenta je 65% brža, ali to je 45 mikrosekundi u dokazu od 4,4 sekunde. U Fibonacciju je ta binarna datoteka bila i 1% do 2% sporija, a sporiji je bio i njen korak komitmenta, koji frontier ni ne poziva. Uzrok nije utvrđen i ne pripisujemo ga ničemu (A/A kontrola je samo jedna ćelija i ne isključuje taj efekat). B odbacujemo samo zato što je njegov plafon 45 mikrosekundi.
 
-**Memorija.** Nijedan kandidat je ne menja. Stablo čuva 64 bajta heševa po listu (svi nivoi), što je oko 79% vrha memorije. To nisu putanje, nego digesti. Postojeća opcija `low-memory` (blokovi od 256 listova) spušta vrh sa 908 na 328 MiB uz oko +1,4% vremena, ali to je informativno merenje na četiri para.
+**Memorija.** Nijedan kandidat je ne menja. Stablo čuva 64 bajta heševa po listu (svi nivoi), što je oko 79% vrha memorije. To nisu putanje, nego digesti, i nijedan kandidat ih ne dira. Postojeća opcija `low-memory` (blokovi od 256 listova) spušta vrh sa 908 na 328 MiB uz oko +1,4% vremena, ali to je informativno merenje na četiri para.
 
 ## Kako čitati statistiku
 
