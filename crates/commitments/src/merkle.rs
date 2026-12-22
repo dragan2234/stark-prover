@@ -17,8 +17,23 @@ fn encode(index: usize, row: &[F], buf: &mut [u8; 17]) -> usize {
     }
     5 + 4 * row.len()
 }
+/// Experiment 068 (feature `merkle-oneshot`): rows of up to 16 limbs are
+/// encoded into one stack buffer and hashed in one call. The bytes are those
+/// `reference_leaf` feeds to the streaming hasher, so the digest is the same.
+#[inline]
+fn leaf_oneshot(index: usize, row: &[F]) -> Digest {
+    let mut buf = [0; 5 + 4 * 16];
+    buf[1..5].copy_from_slice(&(index as u32).to_le_bytes());
+    for (x, dst) in row.iter().zip(buf[5..].chunks_exact_mut(4)) {
+        dst.copy_from_slice(&x.to_bytes());
+    }
+    *blake3::hash(&buf[..5 + 4 * row.len()]).as_bytes()
+}
 #[inline]
 fn leaf(index: usize, row: &[F]) -> Digest {
+    if cfg!(feature = "merkle-oneshot") && row.len() > 3 && row.len() <= 16 {
+        return leaf_oneshot(index, row);
+    }
     if row.len() > 3 {
         return reference_leaf(index, row);
     }
@@ -248,6 +263,15 @@ impl<const W: usize> Tree<W> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn oneshot_leaf_equals_reference() {
+        let row: Vec<F> = (0..16).map(|i| F::new(u32::MAX - i * 7)).collect();
+        for w in 1..=16 {
+            for i in [0, 1, 255, 1234567, u32::MAX as usize] {
+                assert_eq!(leaf_oneshot(i, &row[..w]), reference_leaf(i, &row[..w]));
+            }
+        }
+    }
     #[test]
     fn canonical_leaf() {
         let row = [F::new(u32::MAX), F::ZERO, F::ONE, F::new(42)];
