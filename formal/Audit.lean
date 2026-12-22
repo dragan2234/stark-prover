@@ -126,7 +126,13 @@ run_cmd do
     ``Stark.fibonacciAirFits,
     ``Stark.fibonacciAirSatisfied,
     ``Stark.cpuAirIndexCard,
-    ``Stark.cpuAirFits]
+    ``Stark.cpuAirFits,
+    ``Stark.oodQuotientDegree,
+    ``Stark.oodCombinationDegree,
+    ``Stark.oodCompositionDegree,
+    ``Stark.oodHonestCombinationDegree,
+    ``Stark.oodIdentityAtZ,
+    ``Stark.oodHonestWithinFriBudget]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in required do
     let some (.thmInfo _) := (← getEnv).find? name
