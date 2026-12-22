@@ -1,8 +1,8 @@
 # 069 · Formal specification and degree bounds for the `ood` DEEP-ALI construction
 
-**Status:** in progress (preregistration) · **Started:** 2026-12-22 · **Branch:** research/069-deep-ali-formalization (local, from main after #17 merged, not pushed) · **Agent:** Claude Code
+**Status:** done (check questions passed 2026-12-22) · **Started:** 2026-12-22 · **Branch:** research/069-deep-ali-formalization (local, from main after #17 merged, not pushed) · **Agent:** Claude Code
 
-Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any Lean result. This file is the preregistration; Results, Critic review, Claims, Explained and Check questions are pending.
+Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections were committed before any Lean result.
 
 Background reading: [069 literature review (Serbian)](../learning/069-deep-ali-sr.md), [066 `ood`](066-ood-air-check.md), [phase4/deep-fri.md](../phase4/deep-fri.md), [phase5/deep-formalization.md](../phase5/deep-formalization.md).
 
@@ -170,6 +170,14 @@ To confirm understanding before marking 069 done (please answer in your own word
 1. `airNumeratorDegree` gives degree **< 2n**, yet the committed composition has degree **< n**. Which object is which, and what single algebraic step turns the 2n bound into the n bound?
 2. Why does the *same* theorem (`oodQuotientDegree`) cover both the `z` quotient and the `ωz` quotient — what exactly is "shifted", and what is not?
 3. `airClearCheck` already exists. Why could we not just reuse it for `oodIdentityAtZ`, and what has to hold at `z` for the direction we actually needed to go through?
+
+**Answers (Dragan, in his own words, 2026-12-22 — passed):**
+
+1. `airNumeratorDegree` is about the numerator `N`; the composition is the quotient `C = N / Z_H`. Since `deg Z_H = n`, exact division drops the degree by `n`, so `deg N < 2n` gives `deg C < n`. ✓
+2. The theorem is generic for an arbitrary point `w` in `Q(X) = (T(X) − T(w))/(X − w)`; only the evaluation point `w` changes, while `T` and the variable `X` stay the same, so the same degree bound holds at both `z` and `ωz`. ✓
+3. `airClearCheck` proves the opposite implication (successful check ⟹ cleared identity); `oodIdentityAtZ` derives the check *from* that identity. `z` must lie outside `H` and every scope must be a subset of `H` so the denominators are nonzero and the division is allowed. ✓
+
+Recorded per L6/M10: these are Dragan's own answers in this session; no external review.
 
 **Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
 
