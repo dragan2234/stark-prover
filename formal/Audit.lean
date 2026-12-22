@@ -130,6 +130,7 @@ run_cmd do
     ``Stark.oodQuotientDegree,
     ``Stark.oodCombinationDegree,
     ``Stark.oodCompositionDegree,
+    ``Stark.oodHonestCombinationDegree,
     ``Stark.oodIdentityAtZ,
     ``Stark.oodHonestWithinFriBudget]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]

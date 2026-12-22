@@ -44,7 +44,7 @@ Fixed before any Lean is written. Not moved afterwards.
 No Rust changes. New Lean only, plus docs.
 
 1. **Inventory (done in this file, "Lean inventory" below).** List the reusable lemmas and the exact gap 069 fills, so nothing is reproved.
-2. **New module `formal/Stark/Ood.lean`**, importing `Stark.Deep` and `Stark.AirIdentity`. Section variables matching those modules (field E, index types). Prove the honest-degree chain: trace column < n ⇒ one-point DEEP quotient ≤ n − 2 (reuse `quotientDegree`); honest composition < n (wrap `airNumeratorDegree`/`airCompositionDegree`); fixed combination of quotients ≤ n − 2 (new small lemma from Mathlib `degree_sum_le`/`degree_C_mul`, in the spirit of `mixDegree`); hence combination degree < n (the FRI budget), with the slack ≤ n − 2 < n − 1 stated explicitly as a `theorem`, not a claim about soundness.
+2. **New module `formal/Stark/Ood.lean`**, importing `Stark.Deep` and `Stark.AirIdentity`. Section variables matching those modules (field E, index types). Prove the honest-degree chain: trace column < n ⇒ one-point DEEP quotient ≤ n − 2 (polynomial `(X − C w)` analogue of `quotientDegree`, proved directly — see Results); honest composition < n (wrap `airNumeratorDegree`/`airCompositionDegree`); fixed combination of quotients ≤ n − 2 (new small lemma from Mathlib `degree_sum_le`/`degree_C_mul`, in the spirit of `mixDegree`); hence combination degree < n (the FRI budget), with the slack ≤ n − 2 < n − 1 stated explicitly as a `theorem`, not a claim about soundness.
 3. **State, do not prove, the outstanding obligation.** Add a documented note (a comment and an experiment-file entry), with no `sorry` and no theorem asserting it, naming the open soundness obligation: that a word FRI accepts at degree < n but not of the honest ≤ n − 2 form need not come from a trace of degree ≥ n. This is roadmap items 6/7, out of scope.
 4. **Wire into the build:** add `import Stark.Ood` where the aggregate module expects it ([Stark.lean](../../formal/Stark.lean)); keep `Audit.lean`/`verify.sh` green.
 5. **Register claims** in [docs/claims.md](../claims.md) in the same commit as the results: new entries for the honest-degree facts (status **proven** in the Lean model, scope "honest prover, degree only, no soundness"), plus an explicit **limitation** entry restating the slack obligation. No README claim without a register entry.
@@ -127,25 +127,34 @@ The slack is the pair in statement 5: honest degree ≤ n − 2, FRI budget < n.
 
 ## Results
 
-New Lean module [`formal/Stark/Ood.lean`](../../formal/Stark/Ood.lean), five theorems, all kernel-checked. Final signatures (as compiled):
+New Lean module [`formal/Stark/Ood.lean`](../../formal/Stark/Ood.lean), **six** theorems, all kernel-checked. Final signatures (as compiled, after the critic pass below):
 
-- **`oodQuotientDegree`** — for any off-domain `w` and `T` with `T.degree < n`: there is a cofactor `Q` with `(X − C w) · Q = T − C (T.eval w)` and `Q = 0 ∨ (2 ≤ n ∧ Q.natDegree ≤ n − 2)`. Proved directly (`w` is a root ⇒ `dvd_iff_isRoot`, then `natDegree_mul` / `natDegree_X_sub_C` and `natDegree_sub_C`). This is the polynomial, `(X − C w)` analogue of the word-model `quotientDegree` (`R = X·H`), which does not apply verbatim; the shift to `ωz` is only the evaluation point, so one statement covers `z`, `ωz` and the composition quotient.
-- **`oodCombinationDegree`** — `∀ i, (Q i).degree ≤ d ⟹ (∑ i, C (lam i) · Q i).degree ≤ d` (`degree_sum_le`, `degree_mul_le`, `degree_C_le`). Generic `d`.
-- **`oodCompositionDegree`** — `comp · airVanishing H = N`, `N.degree < 2|H|`, `1 ≤ |H| ⟹ comp.degree < |H|`. The committed composition is the **quotient** `N / Z_H`; since `deg Z_H = |H|`, the division drops the `airNumeratorDegree` bound 2n to n. Distinct from the numerator.
-- **`oodIdentityAtZ`** — under `z ∉ H`, `∀ i, (A i).fits H`, and the honest `comp · Z_H = airNumerator`, the honest rows/composition satisfy `airCheck … z`. Proved as the **converse** of `airClearCheck` (which is check ⟹ identity): multiply through by `Z_H(z) ≠ 0` and clear each scope with `airClearAt`.
-- **`oodHonestWithinFriBudget`** — honest combination degree `≤ n − 2 ∧ < n`. The explicit slack.
+- **`oodQuotientDegree`** — for **any** point `w` (no `w ∉ H` needed; in particular `z` and `ωz`) and `T` with `T.degree < n`: there is a cofactor `Q` with `(X − C w) · Q = T − C (T.eval w)` and `Q = 0 ∨ (2 ≤ n ∧ Q.natDegree ≤ n − 2)`. Proved directly (`w` is a root ⇒ `dvd_iff_isRoot`, then `natDegree_mul` / `natDegree_X_sub_C` and `natDegree_sub_C`). Polynomial-model lemma — the `(X − C w)` analogue of the word-model `quotientDegree` (`R = X·H`), which does not apply verbatim. The shift to `ωz` is only the evaluation point, so one statement covers `z` and `ωz`.
+- **`oodCombinationDegree`** — generic: `∀ i, (Q i).degree ≤ d ⟹ (∑ i, C (lam i) · Q i).degree ≤ d` (`degree_sum_le`, `degree_mul_le`, `degree_C_le`). Nothing `ood`-specific.
+- **`oodCompositionDegree`** — `comp · airVanishing H = N`, `N.degree < 2|H|`, `1 ≤ |H| ⟹ comp.degree < |H|`. The committed composition is the **quotient** `N / Z_H`; since `deg Z_H = |H|`, the division drops the `airNumeratorDegree` bound 2n to n. Distinct from the numerator. `hid` (the defining equation) is a hypothesis; existence of `comp` for an AIR-satisfying trace is not proved here (open under L4).
+- **`oodHonestCombinationDegree`** (added after the critic pass) — the **assembled chain**: if each `Q i` is literally the DEEP quotient of a trace column `T i` of degree `< n` at its own point `w i` (equation hypothesis, not a degree assumption), then `(∑ i, C (lam i) · Q i).degree ≤ n − 2`. This derives the per-column `≤ n − 2` bound from `T i`'s degree and feeds `oodCombinationDegree`, so the honest `≤ n − 2` is proved for actual DEEP quotients, not supplied.
+- **`oodIdentityAtZ`** — under `z ∉ H`, `∀ i, (A i).scope ⊆ H`, and the honest **pointwise** identity `(comp · Z_H).eval z = (airNumerator …).eval z`, the honest rows/composition satisfy `airCheck … z`. The exact **converse** of the pointwise `airClearCheck` (check ⟹ identity): multiply by `Z_H(z) ≠ 0` and clear each scope with `airClearAt`. No trace-degree hypothesis; `hid` is the honest construction's identity, not an existence claim.
+- **`oodHonestWithinFriBudget`** — honest combination degree `≤ n − 2 ∧ < n`. The explicit slack (arithmetic plus `oodCombinationDegree`).
 
-Gate (`cd formal && lake build && bash verify.sh`): **exit 0**. The compiled audit reports every `ood` theorem on exactly `[propext, Quot.sound, Classical.choice]` — no `sorry`, no `admit`, no new axioms. Theorem count in `Audit.lean` rose from 121 to 126. No Rust files were changed (so `cargo` stays green by construction; stop criterion 4 holds).
+Gate (`cd formal && lake build && bash verify.sh`): **exit 0**. The compiled audit reports every `ood` theorem on exactly `[propext, Quot.sound, Classical.choice]` — no `sorry`, no `admit`, no new axioms. Theorem count in `Audit.lean` rose from 121 to 127. No Rust files were changed (so `cargo` stays green by construction; stop criterion 4 holds).
 
 Stop criteria outcome: none of 1–3 triggered (all honest-degree bounds hold in the model, no mask was needed, no in-tree/ArkLib lemma was the exact honest-`ood` chain); 4 holds; 5 respected (every statement reads as an honest-prover algebraic/degree/functional-correctness fact).
 
 ## Critic review
 
-Pending (fresh Sonnet context, after results).
+An independent critic (fresh context, Sonnet, read-only) reviewed the committed module and claims. It confirmed the Lean is correct and non-vacuous — in particular that `oodQuotientDegree` genuinely covers `ωz` (because `w` is arbitrary), that `oodCompositionDegree` really is about the quotient `N / Z_H` (not the numerator), and that L9/F20 are honestly scoped (no proximity or soundness claim). It raised, and I acted on, these points:
+
+- **The honest chain was not assembled (MAJOR).** `oodHonestWithinFriBudget` took the per-column `≤ n − 2` bound as an opaque hypothesis, so F20's "honest combination lands at ≤ n − 2" was not proved for actual DEEP quotients. **Fixed** by adding `oodHonestCombinationDegree`, which derives the per-column bound from each trace column's degree (equation hypothesis) and feeds `oodCombinationDegree`.
+- **`oodIdentityAtZ` used the full polynomial identity when the pointwise one suffices, and was not a true converse of the pointwise `airClearCheck` (MAJOR).** **Fixed** by weakening `hid` to the pointwise `(comp · Z_H).eval z = (airNumerator …).eval z`; now it is the exact converse.
+- **"off-domain point w" over-attributed (MAJOR).** `oodQuotientDegree` has no `w ∉ H` hypothesis. **Fixed** the docstring and F20 to say "any `w`" and to mark the lemma polynomial-model only.
+- **`(A i).fits H` over-hypothesised (MINOR).** Only `scope ⊆ H` was used. **Fixed** to take `∀ i, (A i).scope ⊆ H`, showing the identity is independent of the degree budget.
+- **"honest" is only a hypothesis (MAJOR); `oodCombinationDegree` is generic; plan said "reuse `quotientDegree`" (MINOR).** Not code bugs — **addressed in wording**: F20 and the docstrings now state that `oodCompositionDegree`/`oodIdentityAtZ` take the honest defining identity as a hypothesis (existence is open under L4), that `oodCombinationDegree` is generic, and that `oodQuotientDegree` is proved directly, not reused.
+
+After the fixes the gate still passes (exit 0, six theorems, allowed axioms only).
 
 ## Claims added/changed
 
-- **F20** (new, **proven**, compiled audit): the five honest-prover degree/functional-correctness facts above, scope explicitly honest prover + polynomial degree + one algebraic identity, not soundness.
+- **F20** (new, **proven**, compiled audit): the six honest-prover degree/functional-correctness facts above, scope explicitly honest prover + polynomial degree + one algebraic identity, not soundness.
 - **L9** (new, **limitation**): the honest ≤ n − 2 vs FRI < n gap is a completeness statement only; it does not prove the gap empty of cheating words, and `ood` still has no soundness proof or security estimate (cross-refs L2, L5, T7).
 
 Registered in [docs/claims.md](../claims.md). No README claim added (RESEARCH_PROTOCOL rule 4).
