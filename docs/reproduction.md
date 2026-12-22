@@ -59,7 +59,7 @@ git worktree add --detach target/replay-013 6f94a5d
 (cd target/replay-013 && sh benches/final.sh)
 ```
 
-For Experiments 001–003, use 94d245f with the commands in each [experiment report](../README.md#experiment-index). For the other rows, substitute the indicated revision and follow the commands in the corresponding report from the new directory. Create target and docs/results first. The release revision sometimes predates the reporting scripts. Run analyses from the finished branch against the recorded CSVs or use a copy of its reporting scripts with the new observations. Do not run historical field or SIMD scripts against a source tree with the experimental features removed.
+For Experiments 001–003, use 94d245f with the commands in each [experiment report](experiments/README.md). For the other rows, substitute the indicated revision and follow the commands in the corresponding report from the new directory. Create target and docs/results first. The release revision sometimes predates the reporting scripts. Run analyses from the finished branch against the recorded CSVs or use a copy of its reporting scripts with the new observations. Do not run historical field or SIMD scripts against a source tree with the experimental features removed.
 
 | Study | Source commit | Entry point |
 |---|---|---|

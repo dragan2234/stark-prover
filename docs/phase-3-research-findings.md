@@ -1,6 +1,6 @@
 # From STARK Prover to Provable Virtual Machine: Architecture, Algebraic Constraints and Performance
 
-**Phase 3 · Experiments 026–038** · [Index](../README.md#experiment-index) · [Implementation](../crates/vm/src/) · [Raw data](vm/038.csv)
+**Phase 3 · Experiments 026–038** · [Index](experiments/README.md) · [Implementation](../crates/vm/src/) · [Raw data](vm/038.csv)
 
 ## Abstract
 
