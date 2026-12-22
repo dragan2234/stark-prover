@@ -23,7 +23,7 @@ Searched on 2026-12-22, with web search and the two primary sources read in the 
 | Source | What it shows | How our question differs |
 |---|---|---|
 | DEEP-FRI / DEEP-ALI, BGKS19 ([arXiv 1903.12243](https://arxiv.org/abs/1903.12243), [ePrint 2019/336](https://eprint.iacr.org/2019/336)) | The DEEP method and the DEEP-ALI protocol. Raises the **proximity parameter** the ALI linking step can certify from a constant < 1/8 of the code distance to one near the full distance (a reduction/code-distance guarantee, not end-to-end soundness). Paper not re-read in full here; constants taken from the abstract via search. | We do not reprove DEEP-FRI. We formalize the honest degree bookkeeping of one concrete DEEP-ALI instance (`ood`). |
-| **Atapoor, Delpech de Saint Guilhem, Al Kindi, "STARK-based Signatures from the RPO Permutation"**, IACR CiC vol. 3 no. 2 (2026), = [ePrint 2024/1553](https://eprint.iacr.org/2024/1553), [CiC PDF](https://cic.iacr.org/p/3/2/38/pdf), DOI 10.62056/absgbn-3y. Read Section 4 (pp. 14–16) in the browser. | A full DEEP-ALI-over-AIR construction (Goldilocks field G) with explicit degree accounting and a soundness theorem. **Quotient degree (Eq. 2):** d_q = max_i { d_i·(β\|H\| − 1) − \|H_i\| }, β the ZK blow-up. **Segmentation (Eq. 3, §4.2.3):** q splits into f segments q_j of degree < ℓ, each padded by a randomizer t_i so that every q̂_j has degree < β\|H\| — the same bound as the witness ŵ_i, so FRI tests one uniform degree **with no slack**. **DEEP step (§4.3):** out-of-domain claims ŵ_i(z), ŵ_i(g·z), q̂_j(z), plus a mask R(X) of degree < β\|H\|−1. **Theorem 3** (RbR soundness, unique decoding): round-by-round error ε = max{ε₁,…,ε_k} for their Protocol 1, with ε_k = ((1+ρ⁺)/2)^{n_FRI}, rate ρ⁺ = (β\|H\|+2)/\|D\|; proof in App. B.2. Theorem 2: perfect HVZK. | Their construction removes the slack by segmenting and padding to fill β\|H\| exactly, under ZK blow-up β, a mask, Goldilocks, and the unique-decoding regime. **Our `ood` differs:** one composition of degree < n, one DEEP quotient of degree ≤ n − 2, FRI at degree < n, blowup 4, **no** blow-up, **no** segmentation, **no** mask. Their Theorem 3 therefore does **not** transfer to `ood` without establishing those premises; it tells us the principled fix for item 6 (fill the FRI budget exactly), which `ood` does not do. |
+| **Atapoor, Delpech de Saint Guilhem, Al Kindi, "STARK-based Signatures from the RPO Permutation"**, IACR CiC vol. 3 no. 2 (2026), = [ePrint 2024/1553](https://eprint.iacr.org/2024/1553), [CiC PDF](https://cic.iacr.org/p/3/2/38/pdf), DOI 10.62056/absgbn-3y. Read Section 4 (pp. 14–16) in the browser. | A full DEEP-ALI-over-AIR construction (Goldilocks field G) with explicit degree accounting and a soundness theorem. **Quotient degree (Eq. 2):** d_q = max_i { d_i·(β\|H\| − 1) − \|H_i\| }, β the ZK blow-up. **Segmentation (Eq. 3, §4.2.3):** q splits into f segments q_j of degree < ℓ, each padded by a randomizer t_i so that (per §4.2.3, read verbatim) every q̂_j has degree < β\|H\|, the same bound FRI tests. **DEEP step (§4.3):** out-of-domain claims ŵ_i(z), ŵ_i(g·z), q̂_j(z), plus a mask R(X) of degree < β\|H\|−1. **Output (§4, p.14):** the verifier accepts iff batched-FRI at degree bound d = β\|H\| accepts **and** the OOD claims satisfy Eq. (2) at the query point r (reconstructing q(r) via Eq. (4)) — the analogue of our `expected_composition(z) == C(z)`. **Theorem 2** (RbR soundness, **list-decoding** regime; proof App. B.1) and **Theorem 3** (RbR soundness, **unique-decoding** regime; proof App. B.2): round-by-round error ε = max{ε₁,…,ε_k} for Protocol 1 (Thm 3's ε_k = ((1+ρ⁺)/2)^{n_FRI}, ρ⁺ = (β\|H\|+2)/\|D\|). Both are soundness, not ZK (perfect HVZK is a separate §4 result). I did **not** locate a displayed Eq. (6), and do **not** assert that segmentation by itself eliminates degree slack — that is governed by the ε_2 term of Thm 2/3, not reproduced here. | Their construction removes the slack by segmenting and padding to fill β\|H\| exactly, under ZK blow-up β, a mask, Goldilocks, and the unique-decoding regime. **Our `ood` differs:** one composition of degree < n, one DEEP quotient of degree ≤ n − 2, FRI at degree < n, blowup 4, **no** blow-up, **no** segmentation, **no** mask. Their Theorem 3 therefore does **not** transfer to `ood` without establishing those premises; it tells us the principled fix for item 6 (fill the FRI budget exactly), which `ood` does not do. |
 | ArkLib (Lean 4) ([repo](https://github.com/Verified-zkEVM/ArkLib), [blueprint](https://verified-zkevm.github.io/ArkLib/blueprint), [ROADMAP](https://github.com/Verified-zkEVM/ArkLib/blob/main/ROADMAP.md)) | Formalizes FRI and Batched FRI ("Complete", standard axioms only), a proximity gap, Reed–Solomon coding (incl. list decoding to the Johnson bound `ReedSolomon.listDecodable_reedSolomon`), Schwartz–Zippel, and a vanishing-polynomial "Quotient Zero Test" (q of degree ≤ d − \|H\|). ROADMAP lists "out-of-domain sampling, quotienting and combination" as formalized STIR components, no visible theorem names; the STIR protocol's round-by-round soundness is not yet formalized. | **No** DEEP-ALI, DEEP-FRI, or (f(x)−f(z))/(x−z) construction found, and no degree-slack theorem for our setup. ArkLib is a separate Lean project (not imported here). We do not duplicate its generic FRI/proximity work; we state honest-degree facts for `ood` in our own in-tree model, reusing our own lemmas. |
 | This repository: [Deep.lean](../../formal/Stark/Deep.lean), [AirIdentity.lean](../../formal/Stark/AirIdentity.lean), [AirScope.lean](../../formal/Stark/AirScope.lean), [Folding.lean](../../formal/Stark/Folding.lean), [Agreement.lean](../../formal/Stark/Agreement.lean) | One-point DEEP quotient identity and degree (`quotientIdentity`, `quotientDegree` giving the n − 2 bound, `recoverOriginal`), AIR composition degree machinery (`airNumeratorDegree`, `airCompositionDegree`, `airTermDegree`, `airExprDegree`, `airTraceDegree`, `airShiftDegree`), vanishing/clear-at-point (`airVanishingDegree`, `airClearAt`), fold degree (`foldDegree`, `reconstructionDegree`), mixture degree (`mixDegree`). | These are the reusable pieces. 069 assembles them into one honest-`ood` degree statement and adds only the small combination-degree lemma and the wrappers; it does not reprove the one-point quotient or the AIR degree lemmas. |
 
@@ -60,7 +60,7 @@ Separating **proven** (already in-tree, reuse as-is), **conditional** (reuse und
 - [`Deep.quotientIdentity`](../../formal/Stark/Deep.lean) — R = X·H from joint agreement on enough points.
 - [`Deep.quotientDegree`](../../formal/Stark/Deep.lean) — H = 0 ∨ (2 ≤ n ∧ H.natDegree ≤ n − 2). **This is the n − 2 bound.**
 - [`Deep.recoverOriginal`](../../formal/Stark/Deep.lean), `rebuildDegree`, `atClaim` — rebuilt polynomial has degree < n, value v at z.
-- [`AirIdentity.airNumeratorDegree`, `airCompositionDegree`, `airTermDegree`, `airExprDegree`, `airTraceDegree`, `airShiftDegree`](../../formal/Stark/AirIdentity.lean) — AIR composition degree bookkeeping.
+- [`AirIdentity.airNumeratorDegree`](../../formal/Stark/AirIdentity.lean) — the AIR **numerator** `airNumerator` (constraints × complement-vanishing) has degree **< 2·\|H\|**, *not* < \|H\|. The composition we commit is the quotient `C = numerator / Z_H`; its degree < \|H\| is a separate fact (statement 3b), from `C · Z_H = numerator` and `deg Z_H = \|H\|`. `airTermDegree`, `airExprDegree`, `airTraceDegree`, `airShiftDegree` bound the numerator and its pieces. [`airClearCheck`](../../formal/Stark/AirIdentity.lean) runs **check ⟹ cleared identity** (the soundness direction); honest completeness needs its converse under the same off-domain hypotheses.
 - [`AirScope.airVanishingDegree`, `airClearAt`](../../formal/Stark/AirScope.lean) — vanishing-polynomial degree, clearing a scope at an off-domain point.
 - Mathlib: `Polynomial.degree_sum_le`, `degree_C_mul`/`degree_smul_le`, `degree_add_le`, the (X − C z)-divides-(p − C (p.eval z)) lemma, `Lagrange`.
 
@@ -79,38 +79,51 @@ Separating **proven** (already in-tree, reuse as-is), **conditional** (reuse und
 Section variables as in `Deep.lean`/`AirIdentity.lean` (field `E`, `[Field E]`, polynomial ring `E[X]`, index types `ι`, `ρ`). These are drafts; exact hypotheses may tighten when matched to the existing lemma signatures.
 
 ```lean
--- 1. Honest one-point DEEP quotient of a trace column: degree ≤ n - 2.
---    Reuses Deep.quotientDegree; no new proximity content.
-theorem oodTraceQuotientDegree (n : ℕ) (T : E[X]) (z : E) (hT : T.degree < n) :
-    ∃ Q : E[X], (X - C z) * Q = T - C (T.eval z) ∧
+-- 1. Honest one-point DEEP quotient at ANY off-domain point w (covers z and ωz):
+--    degree ≤ n - 2. This is the POLYNOMIAL, affine-denominator (X - C w) analogue of
+--    Deep.quotientDegree, which is the WORD model with R = X * H (plain X, not X - C w);
+--    that lemma does not apply verbatim to the (X - C w) quotient, so this is proved
+--    directly from Mathlib (w a root of T - C (T.eval w), then natDegree of the cofactor).
+--    The "shift" to ωz is only in the evaluation point, not a polynomial shift, so the
+--    same statement covers both the z and the ωz quotients and the composition quotient.
+theorem oodQuotientDegree (n : ℕ) (T : E[X]) (w : E) (hT : T.degree < n) :
+    ∃ Q : E[X], (X - C w) * Q = T - C (T.eval w) ∧
       (Q = 0 ∨ (2 ≤ n ∧ Q.natDegree ≤ n - 2))
 
--- 2. Any fixed linear combination of quotients keeps the ≤ n - 2 bound.
---    New, but immediate from Mathlib degree lemmas (cf. Agreement.mixDegree).
-theorem oodCombinationDegree (n : ℕ) {κ : Type*} [Fintype κ]
-    (lam : κ → E) (Q : κ → E[X]) (hn : 2 ≤ n)
-    (hQ : ∀ i, (Q i).degree ≤ (n - 2 : ℕ)) :
-    (∑ i, C (lam i) * Q i).degree ≤ (n - 2 : ℕ)
+-- 2. Any fixed linear combination of quotients keeps the degree bound (generic d).
+--    New, immediate from Mathlib degree_sum_le / degree_C_mul_le (cf. Agreement.mixDegree).
+theorem oodCombinationDegree {κ : Type*} [Fintype κ] (lam : κ → E) (Q : κ → E[X])
+    (d : ℕ) (hQ : ∀ i, (Q i).degree ≤ (d : ℕ)) :
+    (∑ i, C (lam i) * Q i).degree ≤ (d : ℕ)
 
--- 3. Honest composition stays below n (wrapper over AirIdentity).
---    Signature to be matched to airNumeratorDegree / airCompositionDegree.
-theorem oodCompositionDegree
-    (H : Finset E) (ω : E) (A : ρ → AirRule E ι) (T : ι → E[X]) (n : ℕ)
-    (hT : ∀ j, (T j).degree < n) (hpos : 1 ≤ H.card) :
-    (airNumerator H ω A T).degree < n   -- exact LHS per the existing lemma
+-- 3a. The AIR NUMERATOR has degree < 2*|H|  (reuse airNumeratorDegree directly; NOT the
+--     composition). Distinguishing numerator (< 2n) from composition (< n) is the point.
+-- 3b. The composition QUOTIENT: if C * Z_H = numerator with deg(numerator) < 2|H| and
+--     1 ≤ |H|, then deg C < |H|. Z_H = airVanishing H has degree exactly |H|, so the
+--     division drops 2n to n. (Honest prover builds C by this exact division.)
+theorem oodCompositionDegree {H : Finset E} (C N : E[X]) (pos : 1 ≤ H.card)
+    (hid : C * airVanishing H = N) (hN : N.degree < (2 * H.card : ℕ)) :
+    C.degree < (H.card : ℕ)
 
--- 4. Honest claims satisfy the verifier's identity at z (completeness of the check).
---    Wrapper over AirIdentity.airCheck / airClearCheck for the honest rows at z, ωz.
-theorem oodIdentityAtZ /- honest rows at z, ωz -/ :
-    expectedComposition = claimedComposition   -- shape to match airCheck
+-- 4. Honest rows and composition satisfy the verifier's point check at the OOD point z.
+--    All assumptions explicit: z ∉ H, every rule fits H (so each scope ⊆ H and Z_scope(z) ≠ 0),
+--    and the honest division identity C * Z_H = airNumerator. This is the CONVERSE direction
+--    of airClearCheck (which is check ⟹ identity); proved by dividing the identity by
+--    Z_H(z) ≠ 0 via airClearAt. [Fintype ρ] [DecidableEq E] as in AirIdentity.
+theorem oodIdentityAtZ {H : Finset E} {ω z : E} {A : ρ → AirRule E ι}
+    {a : AirDraw E ρ} {C : E[X]} {T : ι → E[X]}
+    (off : z ∉ H) (fits : ∀ i, (A i).fits H)
+    (hid : C * airVanishing H = airNumerator H ω A T a) :
+    airCheck ω A a (fun x => C.eval x) (fun j x => (T j).eval x) z
 
--- 5. Honest combination lands strictly inside the FRI low-degree budget.
---    This makes the slack explicit: ≤ n - 2 < n, with no soundness claim.
-theorem oodHonestWithinFriBudget (n : ℕ) (hn : 2 ≤ n) /- honest combination C_comb -/ :
-    C_comb.degree ≤ (n - 2 : ℕ) ∧ C_comb.degree < n
+-- 5. Corollary: the honest DEEP combination lands strictly inside the FRI budget.
+--    Makes the slack explicit: ≤ n - 2 and < n, with NO soundness claim.
+theorem oodHonestWithinFriBudget {κ : Type*} [Fintype κ] (n : ℕ) (hn : 2 ≤ n)
+    (lam : κ → E) (Q : κ → E[X]) (hQ : ∀ i, (Q i).degree ≤ (n - 2 : ℕ)) :
+    (∑ i, C (lam i) * Q i).degree ≤ (n - 2 : ℕ) ∧ (∑ i, C (lam i) * Q i).degree < (n : ℕ)
 ```
 
-The slack is the pair in statement 5: honest degree ≤ n − 2, FRI budget < n. 069 proves the left side; it does **not** prove that the gap (n − 2, n) is empty of cheating words — that is the open obligation.
+The slack is the pair in statement 5: honest degree ≤ n − 2, FRI budget < n. 069 proves the left side; it does **not** prove that the gap (n − 2, n) is empty of cheating words — that is the open obligation. Statements 1 and 3b together distinguish the three objects the user's review flagged: the trace/composition **quotient** (≤ n − 2), the AIR **numerator** (< 2n), and the committed **composition** (< n).
 
 ## Results
 
