@@ -146,13 +146,15 @@ D is statistically indistinguishable from C in every cell (for example −8.85% 
 
 ### Peak memory
 
+**Superseded in part:** the clean 2²⁰ rerun found differences above the baseline interquartile range, which falsifies the original K4. They are at most 0.05% ([details](#rerun-without-swap-at-220-2026-12-22)). The first-run text follows.
+
 No variant changes it. At 2²⁰ `ext` the paired change in peak resident size is +0.03% [−0.05, +0.11] for C and −0.00% [−0.07, +0.05] for B, against a baseline interquartile range of 0.23 MiB of 967 MiB. A stored tree keeps 64 bytes of digests per leaf (every level) and 16 bytes per four-limb row. For the three trees at 2²² leaves that is 768 MiB of digests of 967 MiB, 79%, which neither candidate touches (the `low-memory` feature below does). Informational, outside the preregistered criteria: the existing `low-memory` feature (checkpoint blocks of 256 leaves) measured 908 MiB against 328 MiB, −64%, at +1.4% [+0.2, +3.4] proving time, in 4 pairs ([analysis-lowmemory.txt](../results/068/analysis-lowmemory.txt)). Four pairs establish the size of the memory effect, not the time cost.
 
 ### Successful and unsuccessful
 
 | Candidate | Outcome |
 |---|---|
-| C, one-shot leaves up to 16 limbs | Succeeds for Fibonacci: −8.7% to −9.9% in `ext` (−8.4% in the flagged `extmp` cell), same bytes, no memory change. VM: −2.9% to −5.2%, uncertain. |
+| C, one-shot leaves up to 16 limbs | Succeeds for Fibonacci: −8.7% to −9.9% in `ext` (−8.4% in the flagged `extmp` cell), same bytes, memory change at most 0.05% at 2²⁰ (clean rerun). VM: −2.9% to −5.2%, uncertain. |
 | B, streaming frontier | Fails. Saves 45 µs per tree, about 0.43 ms per `extmp` proof (0.01%); the binary is about 1% slower for an unknown reason. |
 | D, both | No better than C. |
 | Buffer reuse beyond leaf encoding | Not built. The only reusable buffers are the row copies per FRI layer, which the layer needs to keep. No measured allocation cost justified more. |
@@ -223,7 +225,16 @@ This completes the block skipped above, with the preregistered thresholds unchan
 - **C: criterion 4 is met in both modes.** Each has 16 pairs, an interval below −1% and an order effect below 1 point. The first-run `extmp` cell, flagged for 14 pairs and an order effect of −2.8, is replaced by a valid one. The commit stage drops 12.6% in both modes.
 - **Stage shares of the baseline** (`ext`, median of 16): commit 76.6% (3,307 ms), composition 14.4%, FRI fold 4.2%, trace LDE 3.2%, encoding 0.01%. This agrees with the first profile.
 - **B: still rejected, with a corrected figure.** It shortens the encoding stage of `extmp` from 1.00 to 0.59 ms (median paired saving 0.43 ms), 0.01% of proving time. In every baseline run the whole stage is below 0.04% of proving, against the 0.5% gate. The B binary is again slightly slower overall, cause unknown.
-- **Memory: a narrower statement.** The baseline interquartile range is now only 0.02 to 0.04 MiB of 967 MiB, so differences the first run could not resolve become visible: B and D are about 0.4 MiB (0.04%) lower in `extmp`, and C is about 0.1 MiB (0.01%) higher. These exceed the interquartile range, so "within the baseline spread" no longer holds. They are too small to matter in practice, and no memory improvement is claimed.
+- **Memory: the original K4 is falsified.** K4 said that neither candidate changes peak memory, and named as its falsifier a paired rerun where a candidate moves the peak by more than the baseline interquartile range. This rerun does that in all six comparisons:
+
+| Mode | Baseline interquartile range | C | B | D |
+|---|---:|---:|---:|---:|
+| ext | 0.020 MiB | +0.03 MiB (+0.003%) | −0.09 MiB (−0.010%) | −0.13 MiB (−0.013%) |
+| extmp | 0.035 MiB | +0.09 MiB (+0.009%) | −0.43 MiB (−0.044%) | −0.43 MiB (−0.044%) |
+
+  These are median paired differences, and in every cell at least 12 of 16 pairs have the sign of the median. The first run could not resolve them because its spread was larger. They remain practically negligible, at most 0.05% of 967 MiB, and within the 0.1% that H2 predicted for B. No useful memory improvement is claimed.
+
+  *Post-hoc interpretation, not a preregistered acceptance criterion:* we read a change below 1% as having no practical significance. This threshold was chosen after seeing these data. An earlier commit (1a84f91) wrongly put it in K4 as the falsifier; the original criterion is restored.
 - **Conditions.** Chrome, Xcode and the Claude app were open but mostly idle. The machine had booted minutes earlier; the timing started once the Spotlight indexing load had dropped. The `ext` block ran on battery and the charger was connected around its end, before the first `extmp` pair was recorded ([environment.txt](../results/068/rerun20/environment.txt)). Pairs are compared only within a block, so this does not bias the changes, but absolute times should not be compared between the two modes.
 
 ## Critic review

@@ -38,7 +38,7 @@ Kodiranje putanja i frontier-a traje oko 0,1 ms po stablu, a cela faza kodiranja
 
 **B (nije uspelo): streaming frontier.** Frontier se računa direktno iz sačuvanih heševa, bez putanje po ključu i bez mape po nivou. Komponenta je 65% brža, ali to je 45 mikrosekundi po stablu, odnosno oko 0,43 ms po `extmp` dokazu koji traje 4,3 sekunde (0,01%). U Fibonacciju je ta binarna datoteka bila i 1% do 2% sporija, a sporiji je bio i njen korak komitmenta, koji frontier ni ne poziva. Uzrok nije utvrđen i ne pripisujemo ga ničemu (A/A kontrola je samo jedna ćelija i ne isključuje taj efekat). B odbacujemo samo zato što je cela faza kodiranja ispod 0,04% vremena dokazivanja.
 
-**Memorija.** Nijedan kandidat je ne menja primetno (razlike su do 0,05%). Stablo čuva 64 bajta heševa po listu (svi nivoi), što je oko 79% vrha memorije. To nisu putanje, nego digesti, i nijedan kandidat ih ne dira. Postojeća opcija `low-memory` (blokovi od 256 listova) spušta vrh sa 908 na 328 MiB uz oko +1,4% vremena, ali to je informativno merenje na četiri para.
+**Memorija.** Prvobitna tvrdnja K4, da je nijedan kandidat ne menja, **oborena je** ponovljenim merenjem bez swapa: razlike su veće od interkvartilnog raspona baseline-a (0,02 do 0,04 MiB), što je bio unapred zapisan uslov za obaranje. Praktično su zanemarljive, najviše 0,05%. Granicu od 1% za praktični značaj izabrali smo tek posle merenja, pa je to samo tumačenje, a ne preregistrovan kriterijum. Stablo čuva 64 bajta heševa po listu (svi nivoi), što je oko 79% vrha memorije. To nisu putanje, nego digesti, i nijedan kandidat ih ne dira. Postojeća opcija `low-memory` (blokovi od 256 listova) spušta vrh sa 908 na 328 MiB uz oko +1,4% vremena, ali to je informativno merenje na četiri para.
 
 ## Kako čitati statistiku
 
