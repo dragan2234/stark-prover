@@ -12,7 +12,7 @@ Ovo je pripremni, obrazovni dokument. Ne menja Rust implementaciju i ne tvrdi ni
 
 Zamisli da prover tvrdi: „imam tabelu brojeva (trag izvršavanja), i ona je zapravo vrednosti nekog polinoma niskog stepena." Verifikator ne vidi ceo polinom, nego samo nekoliko otvorenih tačaka. Problem: lažov može da pošalje tabelu koja **skoro** liči na polinom niskog stepena, a da zapravo to nije. FRI test proverava baš to — koliko je tabela blizu pravog polinoma niskog stepena.
 
-Obična **ALI** provera (algebarsko povezivanje, iz prvih STARK radova) proverava da li trag zadovoljava pravila (AIR) **na tačkama same tabele**. Tu je slabost: provera se radi na istom domenu na kom prover bira vrednosti, pa lažov ima previše prostora. U prvom STARK radu to je davalo pouzdanost (soundness) manju od konstante 1/8 — drugim rečima, lažov je prolazio prečesto da bi to bilo korisno bez mnogo ponavljanja.
+Obična **ALI** provera (algebarsko povezivanje, iz prvih STARK radova) proverava da li trag zadovoljava pravila (AIR) **na tačkama same tabele**. Tu je slabost: provera se radi na istom domenu na kom prover bira vrednosti, pa lažov ima previše prostora. U prvom STARK radu korak povezivanja je bio siguran samo za male udaljenosti od koda — za parametar blizine manji od otprilike 1/8 rastojanja koda. DEEP taj parametar podiže skoro do punog rastojanja koda. **Pažnja:** to nije verovatnoća greške niti pouzdanost celog protokola; vidi okvir u poglavlju 2.
 
 **DEEP** je trik: verifikator izabere jednu tačku **z izvan** domena (izvan cele tabele, čak izvan osnovnog polja) i pita provera: „koliko tvoj polinom vredi u z?". Pošto z nije u tabeli, lažov ne može unapred da ga „namesti". Skraćenica DEEP znači *Domain Extending for Eliminating Pretenders* — proširivanje domena da bi se izbacili lažovi (oni koji se „prave" da imaju polinom niskog stepena) ([BGKS19](https://eprint.iacr.org/2019/336)).
 
@@ -27,11 +27,21 @@ Analogija: ako hoćeš da proveriš da li neko zaista zna pravu liniju kroz neke
 | Gde se proverava AIR identitet | na tačkama domena (tamo gde je i tabela) | jednom, u slučajnoj tački **z izvan** domena |
 | Šta prover šalje dodatno | ništa posebno | vrednosti traga T(z), T(ωz) i kompozicije C(z) u z |
 | Kako se te vrednosti vezuju za tabelu | — | preko **DEEP količnika** (X − z u imeniocu), koji ulazi u FRI |
-| Pouzdanost koraka povezivanja | konstanta < 1/8 | konstanta proizvoljno blizu 1 |
+| Parametar blizine koji korak povezivanja podnosi | < ~1/8 rastojanja koda | skoro puno rastojanje koda |
 
 Ključna ideja DEEP-ALI: umesto da proveri pravilo na mnogo tačaka, verifikator ga proveri **jednom u z**, a zatim pomoću FRI-ja proveri da su vrednosti u z zaista dosledne sa onim što je prover ranije „zaključao" (komitovao). Tako se jedna algebarska provera (identitet u z) i jedan test blizine (FRI) spajaju.
 
 Baš to radi naš `ood` režim iz eksperimenta [066](../experiments/066-ood-air-check.md): verifikator izvuče z iz transkripta posle oba korena, prover pošalje T(z), T(ωz), C(z), a verifikator proveri da kompozicija koju AIR zahteva u z odgovara C(z). Zatim FRI radi na kombinaciji DEEP količnika. **Ovo je poznata tehnika** (ethSTARK, Plonky3 `uni-stark`, Stone, Stwo je svi koriste); 066 je samo primenio i izmerio, bez dokaza pouzdanosti.
+
+### Tri različite stvari koje ne treba mešati
+
+Brojevi „1/8" i „blizu 1" iz literature lako se pogrešno pročitaju. Treba razlikovati:
+
+1. **Garancija redukcije (reduction guarantee).** Koliko daleko od koda (koliki parametar blizine δ) korak povezivanja/ALI sme da „pokrije" a da ostane siguran. Baš ovde DEEP pomera granicu sa ~1/8 rastojanja koda na skoro celo rastojanje. **Veće je bolje.** Ovo je svojstvo *redukcije*, ne celog dokaza.
+2. **Rastojanje koda (code distance).** Čisto svojstvo Reed–Solomon koda: minimalno rastojanje = 1 − stopa, Johnsonova granica, radijus jednoznačnog dekodiranja. Ne zavisi ni od kakvog protokola i gornja je granica za δ iz tačke 1.
+3. **Pouzdanost celog protokola (end-to-end soundness).** Verovatnoća da lažov ubedi verifikatora u netačan iskaz kada se sve složi: AIR, DEEP, FRI, ponavljanje upita, Fiat–Shamir. **Manje je bolje** (to je verovatnoća greške). Ni „1/8" ni „blizu 1" se ne odnose na ovo.
+
+Eksperiment 069 se bavi isključivo delom koji prethodi svemu ovome: **granicama stepena za poštenu konstrukciju**. To nije nijedna od tri gornje tvrdnje; to je nužan preduslov da bi one uopšte imale smisla. Formulacije „1/8 → blizu 1" iznad su iz apstrakta BGKS19; tačan režim nije potvrđen iz tela rada (čitano preko sažetka pretrage, ne doslovno).
 
 ---
 
@@ -68,10 +78,15 @@ FRI bi, međutim, prihvatio i nešto stepena do 3 = n − 1. Taj jedan stepen vi
 ## 4. Šta je u literaturi već dokazano (established) a šta su nedokazane premise
 
 **Utvrđeno u literaturi:**
-- DEEP tehnika i DEEP-FRI/DEEP-ALI protokoli, sa dokazom da pomeranje tačke van domena podiže pouzdanost ([BGKS19, arXiv 1903.12243](https://arxiv.org/abs/1903.12243), [ePrint 2019/336](https://eprint.iacr.org/2019/336)). Teorema 4.1 („DEEP metod za RS kodove") i konstrukcija DEEP-ALI sa pouzdanošću blizu 1.
+- DEEP tehnika i DEEP-FRI/DEEP-ALI protokoli, sa dokazom da pomeranje tačke van domena podiže pouzdanost ([BGKS19, arXiv 1903.12243](https://arxiv.org/abs/1903.12243), [ePrint 2019/336](https://eprint.iacr.org/2019/336)). Teorema 4.1 („DEEP metod za RS kodove") i konstrukcija DEEP-ALI koja **parametar blizine** koraka povezivanja podiže sa ~1/8 na skoro celo rastojanje koda (garancija redukcije, ne pouzdanost celog protokola — vidi okvir u poglavlju 2).
 - Novija analiza sa više tačaka van domena i granicama blizine do radijusa listovskog dekodiranja ([„DEEP Revisited", ePrint 2026/3053](https://eprint.iacr.org/2026/3053)) — relevantno kao kontekst, ne kao nešto što formalizujemo.
-- DEEP-ALI za AIR sisteme sa konkretnim postavljanjem stepena količnik-segmenata ([ePrint 2024/1553](https://eprint.iacr.org/2024/1553)) — izvor za tačne granice; treba pročitati sam rad, pretraga je vratila samo sadržaj.
-- ArkLib formalizuje FRI, batched FRI, STIR, WHIR i alate za Reed–Solomon kodove u Lean 4 ([ArkLib](https://github.com/Verified-zkEVM/ArkLib), [blueprint](https://verified-zkevm.github.io/ArkLib/blueprint)). Nisam potvrdio da ima baš teoremu o stepenu DEEP količnika — to treba proveriti u njihovom FRI/coding delu pre nego što išta ponovo pišemo.
+- **„STARK-based Signatures from the RPO Permutation"** (Atapoor, Delpech de Saint Guilhem, Al Kindi; IACR CiC, tom 3, br. 2, 2026; = [ePrint 2024/1553](https://eprint.iacr.org/2024/1553), [CiC PDF](https://cic.iacr.org/p/3/2/38/pdf), DOI 10.62056/absgbn-3y). Ranije sam ga, na osnovu sažetka pretrage, pogrešno opisao kao „DEEP-ALI za AIR sa količnik-segmentima" — naslov je o **šemi potpisa**, ali rad **sadrži potpunu DEEP-ALI konstrukciju nad AIR** (Goldilocks polje) i baš nama relevantne granice stepena. WebFetch vraća 403; pročitano u pregledaču (Sekcija 4, strane 14–16). Ključno:
+  - **Stepen količnika** (jedn. 2): `d_q = max_i { d_i·(β|H| − 1) − |H_i| }`, gde je β ZK-naduvavanje, d_i stepen ograničenja i, a H_i njegov skup iščezavanja.
+  - Količnik se **deli na segmente** q_j stepena < ℓ (jedn. 3), i svaki se dopunjava slučajnim polinomom (t_i) tako da **svaki segment q̂_j ima stepen < β|H|** (odeljak 4.2.3, uz Eq 12 iz HK24). Time su SVI polinomi koji ulaze u FRI istog stepena < β|H|, pa **nema zazora** — upravo suprotno od našeg `ood`.
+  - **DEEP tačka van domena** (4.3, Protokol 2, BCR+19): tvrdnje ŵ_i(z), ŵ_i(g·z) i q̂_j(z), plus maska R(X) ∈ G[X]^{<β|H|−1}. Struktura ŵ_i(z), ŵ_i(g·z) je ista kao naše T(z), T(ωz); q̂_j(z) odgovara našem C(z) (ali segmentisano).
+  - **Teorema 3** („DEEP-ALI RbR soundness (unique decoding)"): eksplicitna round-by-round greška ε = max{ε_1,…,ε_k} za njihov Protokol 1; npr. ε_2 nosi stepen preko d, k=β|H|, k⁺=k+2, f, ℓ, a ε_k = ((1+ρ⁺)/2)^{n_FRI} sa stopom ρ⁺ = (β|H|+2)/|D|. Dokaz u Dodatku B.2. Teorema 2 je savršena HVZK. Lanac redukcija vodi do EUF potpisa (Teorema 7).
+  - **Ne prenosi se direktno** na naš `ood`: njihove premise (ZK-naduvavanje β po jedn. 5, segmentisanje koje tačno puni budžet < β|H|, maska R, stopa ρ⁺=(β|H|+2)/|D|, režim jednoznačnog dekodiranja, njihov Protokol 1/2) upravo su mehanizmi koji uklanjaju zazor — a mi ih ne primenjujemo. Rad nam, međutim, pokazuje jedno čisto rešenje našeg otvorenog pitanja: **popuniti FRI budžet tačno** (ili maskom, kao `deep`, ili segmentisanjem, kao ovde), umesto da ostane n−2 < stepen < n.
+- ArkLib (Lean 4) formalizuje FRI i batched FRI (ROADMAP: „Complete", zavise samo od standardnih Lean aksioma), proximity gap i alate za Reed–Solomon kodove, uključujući listovsko dekodiranje do Johnsonove granice (`ReedSolomon.listDecodable_reedSolomon`), Schwartz–Zippel, i kvocijent po iščezavajućem polinomu Z_H („Quotient Zero Test", honest q = f/Z_H, stepen ≤ d − |H|). Pod STIR komponentama ROADMAP navodi i **„out-of-domain sampling, quotienting and combination"** kao završene, ali bez vidljivih iskaza teorema; sam STIR protokol i njegova round-by-round pouzdanost još nisu formalizovani, a WHIR nije. **Nisam našao** DEEP-ALI/DEEP-FRI, konstrukciju (f(x)−f(z))/(x−z), ni teoremu o zazoru stepena za našu konkretnu postavku. Zaključak: ArkLib pokriva generički FRI/proximity (to ne dupliramo), ali ne rešava naš honest-degree problem ni zazor; to pišemo u sopstvenom modelu. ([ArkLib](https://github.com/Verified-zkEVM/ArkLib), [blueprint](https://verified-zkevm.github.io/ArkLib/blueprint), [ROADMAP](https://github.com/Verified-zkEVM/ArkLib/blob/main/ROADMAP.md))
 
 **Nedokazane premise (naš teret):**
 - Da je zazor od jednog stepena u `ood` bezopasan po pouzdanost (ili da treba maska/tešnja granica). Ovo **nije** dokazano ni u literaturi za našu konkretnu konstrukciju (jedna kompozicija stepena < n, blowup 4, bez maske), ni u ovom repozitorijumu.
@@ -119,6 +134,6 @@ Iz Mathlib-a: `Polynomial.natDegree`/`degree` leme, `Lagrange` interpolacija (ve
 
 - DEEP-FRI / DEEP-ALI: [arXiv 1903.12243](https://arxiv.org/abs/1903.12243), [ePrint 2019/336](https://eprint.iacr.org/2019/336), [ar5iv HTML](https://ar5iv.labs.arxiv.org/html/1903.12243)
 - DEEP sa više tačaka: [ePrint 2026/3053](https://eprint.iacr.org/2026/3053)
-- DEEP-ALI za AIR, granice stepena: [ePrint 2024/1553](https://eprint.iacr.org/2024/1553.pdf)
+- STARK potpisi iz RPO (DEEP-ALI nad AIR, granice stepena, Teorema 3): [ePrint 2024/1553](https://eprint.iacr.org/2024/1553), [CiC PDF](https://cic.iacr.org/p/3/2/38/pdf)
 - ArkLib: [GitHub](https://github.com/Verified-zkEVM/ArkLib), [blueprint](https://verified-zkevm.github.io/ArkLib/blueprint), [lean-lang pregled](https://lean-lang.org/use-cases/arklib)
 - U repozitorijumu: [066](../experiments/066-ood-air-check.md), [prototype-deep-ali](../experiments/prototype-deep-ali.md), [phase4/deep-fri.md](../phase4/deep-fri.md), [phase5/deep-formalization.md](../phase5/deep-formalization.md)
