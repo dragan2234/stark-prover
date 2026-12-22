@@ -1,6 +1,6 @@
 # 069 · Formal specification and degree bounds for the `ood` DEEP-ALI construction
 
-**Status:** done (check questions passed 2026-12-22) · **Started:** 2026-12-22 · **Branch:** research/069-deep-ali-formalization (local, from main after #17 merged, not pushed) · **Agent:** Claude Code
+**Status:** done (check questions passed 2026-12-22, AI-assisted — see Check questions) · **Started:** 2026-12-22 · **Branch:** research/069-deep-ali-formalization (local, from main after #17 merged, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections were committed before any Lean result.
 
@@ -171,13 +171,13 @@ To confirm understanding before marking 069 done (please answer in your own word
 2. Why does the *same* theorem (`oodQuotientDegree`) cover both the `z` quotient and the `ωz` quotient — what exactly is "shifted", and what is not?
 3. `airClearCheck` already exists. Why could we not just reuse it for `oodIdentityAtZ`, and what has to hold at `z` for the direction we actually needed to go through?
 
-**Answers (Dragan, in his own words, 2026-12-22 — passed):**
+**Answers (Dragan, 2026-12-22 — correct, but AI-assisted; see note below):**
 
 1. `airNumeratorDegree` is about the numerator `N`; the composition is the quotient `C = N / Z_H`. Since `deg Z_H = n`, exact division drops the degree by `n`, so `deg N < 2n` gives `deg C < n`. ✓
 2. The theorem is generic for an arbitrary point `w` in `Q(X) = (T(X) − T(w))/(X − w)`; only the evaluation point `w` changes, while `T` and the variable `X` stay the same, so the same degree bound holds at both `z` and `ωz`. ✓
 3. `airClearCheck` proves the opposite implication (successful check ⟹ cleared identity); `oodIdentityAtZ` derives the check *from* that identity. `z` must lie outside `H` and every scope must be a subset of `H` so the denominators are nonzero and the division is allowed. ✓
 
-Recorded per L6/M10: these are Dragan's own answers in this session; no external review.
+**Record correction (per L6/M10, RESEARCH_PROTOCOL §5/§7).** Dragan reported that these three answers were **AI-assisted, not written independently**. An earlier commit (`6374833`) wrongly described them as "Dragan's own words"; that characterization is withdrawn here. The answers are correct, so no question was missed and the protocol does not require a new check (§5 mandates a re-ask only for a missed question); but the recorded answers **do not establish independent mastery**, the same limitation recorded for Experiments 060 (M10) and 061. The status stays "done (check questions passed, AI-assisted)". The check questions here are also short-answer rather than the multiple-choice form §5 describes — noted for the next experiment.
 
 **Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
 
