@@ -6,7 +6,7 @@
 
 An experimental STARK proving system and algebraic virtual machine, written from scratch in Rust, with a Lean 4 formalization of the underlying mathematics and a reproducible performance study. A proof certifies that a program ran to a claimed result, and a separate process checks it without re-running the program.
 
-The work spans three threads: **verifiable computation** (a FRI-based STARK over the BabyBear field, a register VM and experimental protocol variants), **systems engineering** (FFTs, low-degree extension, BLAKE3 Merkle commitments, CPU parallelism and optional Apple Metal acceleration), and **machine-checked mathematics** (Lean 4 proofs of FRI and DEEP-ALI degree lemmas). Every experiment follows a written [research protocol](RESEARCH_PROTOCOL.md), and every public number has an entry in the [claims register](docs/claims.md) with its evidence and a falsifier.
+The work spans three threads: **verifiable computation** (a FRI-based STARK over the BabyBear field, a register VM and experimental protocol variants), **systems engineering** (FFTs, low-degree extension, BLAKE3 Merkle commitments, CPU parallelism and optional Apple Metal acceleration), and **machine-checked mathematics** (Lean 4 proofs of FRI and DEEP-ALI degree lemmas). Experiments from 060 onward follow a written [research protocol](RESEARCH_PROTOCOL.md), and every public number has an entry in the [claims register](docs/claims.md) with its evidence and a falsifier.
 
 > **Educational research, not a product.** The protocols reveal witness evaluations: there is no zero-knowledge and no masking. There is no complete soundness proof, no certified bit-security level, and no independent cryptographic audit. The Rust implementation is not formally verified. See [security and limitations](docs/security.md).
 
@@ -160,4 +160,3 @@ This is experimental research with material gaps, recorded in full in [security 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this work, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
-</content>
