@@ -42,7 +42,7 @@ Kodiranje putanja i frontier-a traje oko 0,1 ms. Zato se tu ništa ne može dobi
 
 ## Kako čitati statistiku
 
-Svako merenje je **par**: baseline i kandidat, svaki u svežem procesu, naizmeničnim redosledom (da toplota i keš ne favorizuju stalno istog). Za svaki par računamo promenu 100·(kandidat/baseline − 1). Prikazujemo **medijanu** promena i 95% bootstrap interval za medijanu. "Interval ne sadrži nulu" znači da efekat nije šum, ne da je veliki. A/A kontrola (dve kopije iste binarne datoteke) pokazuje pod šumom: +0,2% [−0,2; +1,2].
+Svako merenje je **par**: baseline i kandidat, svaki u svežem procesu, naizmeničnim redosledom (da toplota i keš ne favorizuju stalno istog). Za svaki par računamo promenu 100·(kandidat/baseline − 1). Prikazujemo **medijanu** promena i 95% bootstrap interval za medijanu. "Interval ne sadrži nulu" znači da efekat nije šum, ne da je veliki. A/A kontrola (dve kopije iste binarne datoteke) pokazuje nivo šuma: +0,2% [−0,2; +1,2].
 
 ## Ograničenja koja treba znati
 
