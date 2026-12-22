@@ -546,7 +546,7 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 1. Seek external review and discharge the premises of the conditional AIR recovery: `imageGap` for each composition word, the translation and order bound for CPU all-row expressions, Rust refinement and commitment binding.
 2. Write the soundness argument for the `ood` mode ([066](docs/experiments/066-ood-air-check.md)), which checks the AIR out of domain but has no bound yet.
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
-4. Rerun the 2²⁰ and VM timings of 068 (claims K1 and K2) on a machine without memory pressure, and measure the one-shot leaf path, now the default, with the `parallel` and Metal builds. The cause of the 1% to 2% slowdown of the streaming-frontier binary and the size of the VM gain are open notes.
+4. Rerun the VM timings of 068 (claim K2) on a machine without memory pressure, and measure the one-shot leaf path, now the default, with the `parallel` and Metal builds. The cause of the 1% to 2% slowdown of the streaming-frontier binary and the size of the VM gain are open notes.
 5. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
 6. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
 7. Experiment 069: settle the DEEP quotient degree slack in `ood` (item 6), the soundness blocker.

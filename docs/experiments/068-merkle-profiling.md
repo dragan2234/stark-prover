@@ -1,6 +1,6 @@
 # 068 · Merkle commitment profiling and streaming multiproofs
 
-**Status:** awaiting Dragan (critic done, check questions passed 2026-12-22; 2²⁰ rerun still open) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
+**Status:** done (check questions passed 2026-12-22, 2²⁰ rerun completed 2026-12-22) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any measurement. This takes roadmap item 4 of the README. Hardware: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS.
 
@@ -71,7 +71,7 @@ Nothing is pushed, published or merged. Memory pressure: one run at a time, 2²�
 
 Serial release builds, Apple M1 Pro, one machine, fresh process per measurement, alternating variant order. Raw data and the analysis outputs are in [docs/results/068/](../results/068/). Reproduction is at the end of this section.
 
-**Environment caveat.** During the runs the machine was under memory pressure from other applications (about 9.2 of 10 GB of swap in use, `pmset` reported no thermal or performance warning). The preregistered swap guard stopped two blocks, listed under Exclusions. The swap figure was observed once after the first guard stop ([swap-observed.txt](../results/068/swap-observed.txt)) and was not logged per run. The pairs alternate in adjacent processes, and the headline effect (−8.9%) is about 25 times the baseline spread (interquartile range 16 ms of 4,364 ms) in the same block, so the pressure is unlikely to explain it, but it can inflate the absolute times and the spread. The 2²⁰ results should be rerun with the other applications closed before they are treated as final.
+**Environment caveat.** During the runs the machine was under memory pressure from other applications (about 9.2 of 10 GB of swap in use, `pmset` reported no thermal or performance warning). The preregistered swap guard stopped two blocks, listed under Exclusions. The swap figure was observed once after the first guard stop ([swap-observed.txt](../results/068/swap-observed.txt)) and was not logged per run. The pairs alternate in adjacent processes, and the headline effect (−8.9%) is about 25 times the baseline spread (interquartile range 16 ms of 4,364 ms) in the same block, so the pressure is unlikely to explain it, but it can inflate the absolute times and the spread. **The 2²⁰ Fibonacci figures in the sections below are these first-run values. They are superseded by the [2²⁰ rerun without swap](#rerun-without-swap-at-220-2026-12-22).**
 
 ### Phase 2 · Baseline profile
 
@@ -138,7 +138,7 @@ C is a small extension, not a new technique: [005](005-merkle-optimization.md) a
 
 ### B: streaming frontier
 
-Component: the frontier takes 0.07 ms in the baseline and 0.025 ms with B, **−65% [−69, −63]** at 2 limbs, −68% at 4 limbs. That is a saving of 45 microseconds in a proof that takes seconds. End to end, B shows **+1.4% [+1.2, +1.7] (2²⁰), +1.2% [+1.0, +1.6] (2¹⁸)**, slower, and the commit stage of the B binary is +1.8% [+1.5, +2.2] slower, although commit does not call the frontier. The same build with C added (D) shows no such slowdown, and an A/A control, two copies of the baseline binary, gives +0.2% [−0.2, +1.2] at 2¹⁸. The streaming frontier does not run in the commit stage, so the algorithm cannot account for the commit slowdown, but I do not know what does. Code placement or inlining in the hash loop is a guess. The A/A control is one cell (2¹⁸ `ext`, 16 pairs) and its interval [−0.2, +1.2] includes B's +1.2%, so it rules out neither process noise nor layout effects. The slowdown is also not uniform: in the VM cells B's interval spans 0 (+0.4%, +0.0%, +0.4%, +2.1% in the `ext` and `extmp` cells, all spanning 0) and so does Fibonacci 2¹⁶. **B is rejected under criterion 2**: its ceiling is 45 µs, 0.001% of proving time, and no end-to-end claim is made for it. The 1% to 2% slowdown is an unexplained observation about that binary, and it is not evidence about the algorithm. I did not isolate the cause and attribute it to nothing.
+Component: the frontier takes 0.07 ms in the baseline and 0.025 ms with B, **−65% [−69, −63]** at 2 limbs, −68% at 4 limbs. That is a saving of 45 microseconds per tree in a proof that takes seconds. End to end, B shows **+1.4% [+1.2, +1.7] (2²⁰), +1.2% [+1.0, +1.6] (2¹⁸)**, slower, and the commit stage of the B binary is +1.8% [+1.5, +2.2] slower, although commit does not call the frontier. The same build with C added (D) shows no such slowdown, and an A/A control, two copies of the baseline binary, gives +0.2% [−0.2, +1.2] at 2¹⁸. The streaming frontier does not run in the commit stage, so the algorithm cannot account for the commit slowdown, but I do not know what does. Code placement or inlining in the hash loop is a guess. The A/A control is one cell (2¹⁸ `ext`, 16 pairs) and its interval [−0.2, +1.2] includes B's +1.2%, so it rules out neither process noise nor layout effects. The slowdown is also not uniform: in the VM cells B's interval spans 0 (+0.4%, +0.0%, +0.4%, +2.1% in the `ext` and `extmp` cells, all spanning 0) and so does Fibonacci 2¹⁶. **B is rejected under criterion 2**: the whole encoding stage is at most 0.03% of proving time, and no end-to-end claim is made for it. (Corrected 2026-12-22: this said "its ceiling is 45 µs, 0.001% of proving time". The 45 µs is per tree, and a proof opens several trees. The 2²⁰ rerun measures about 0.43 ms per `extmp` proof, 0.01%.) The 1% to 2% slowdown is an unexplained observation about that binary, and it is not evidence about the algorithm. I did not isolate the cause and attribute it to nothing.
 
 ### D: both
 
@@ -153,7 +153,7 @@ No variant changes it. At 2²⁰ `ext` the paired change in peak resident size i
 | Candidate | Outcome |
 |---|---|
 | C, one-shot leaves up to 16 limbs | Succeeds for Fibonacci: −8.7% to −9.9% in `ext` (−8.4% in the flagged `extmp` cell), same bytes, no memory change. VM: −2.9% to −5.2%, uncertain. |
-| B, streaming frontier | Fails. Saves 45 µs; the binary is 1% to 2% slower for a reason that is not the algorithm. |
+| B, streaming frontier | Fails. Saves 45 µs per tree, about 0.43 ms per `extmp` proof (0.01%); the binary is about 1% slower for an unknown reason. |
 | D, both | No better than C. |
 | Buffer reuse beyond leaf encoding | Not built. The only reusable buffers are the row copies per FRI layer, which the layer needs to keep. No measured allocation cost justified more. |
 
@@ -167,7 +167,7 @@ No variant changes it. At 2²⁰ `ext` the paired change in peak resident size i
 ### What this does not show
 
 - No parallel (`parallel`) or Metal build was measured, and a parallel build changes the balance between hashing and the rest.
-- One machine, a loaded one (memory pressure); the 2²⁰ extmp block is incomplete. Verification time was not a target: it is 2.6 to 3.5 ms and the leaf change affects it only through the same leaf function.
+- One machine. The first runs were under memory pressure and their 2²⁰ `extmp` block is incomplete; the 2²⁰ rerun fixes both for Fibonacci, not for the VM. Verification time was not a target: it is 2.6 to 3.5 ms and the leaf change affects it only through the same leaf function.
 - Candidate benchmark binaries were built before a clippy-only rewrite of two loops (`as_chunks_mut`); the final source was rebuilt and re-checked for byte equality and tests, but not re-timed.
 - At the time of the first run C was a feature, off by default. It became the default after the rerun (see Rerun).
 - The cause of B's binary-level slowdown is unknown.
@@ -185,14 +185,14 @@ python3 scripts/068_summarize.py profile.csv; python3 scripts/068_chart.py > sta
 cargo test --workspace --release; cargo test --release --features merkle-legacy-leaf,merkle-stream
 ```
 
-The chart is [stages.svg](../results/068/stages.svg).
+The chart is [stages.svg](../results/068/stages.svg). It shows first-run data.
 
 ### Rerun on the final code (2026-12-22)
 
 Other applications were open during the rerun (Google Chrome with several renderer processes, and Visual Studio Code), and the machine had **9.7 to 9.8 GB of 11.3 GB of swap in use** in every block, with 4,000 to 66,000 free 16 KiB pages ([e2e-fib.err](../results/068/rerun/e2e-fib.err) records free pages and swap before and after each block). The rerun is therefore still a measurement under memory pressure.
 
 - **Code and commit.** Binaries were built from commit 1ae7ae6 (final code; that commit only adds the memory logging to the pair script). Proof hashes of base, C, B and D are identical to each other and to the first run in all seven proofs ([rerun/bytes-*.txt](../results/068/rerun/)).
-- **Rule for 2²⁰** (set by Dragan before the run): run it only if swap use is low at the start of the block (limit 4,096 MB). Swap was 9,697 MB, so **both 2²⁰ blocks were skipped** ([e2e-fib.err](../results/068/rerun/e2e-fib.err), `SKIPPED`). **The 2²⁰ numbers in this file and in K1 to K4 are still the first-run values, measured under memory pressure, and must be rerun on a quiet machine.**
+- **Rule for 2²⁰** (set by Dragan before the run): run it only if swap use is low at the start of the block (limit 4,096 MB). Swap was 9,697 MB, so **both 2²⁰ blocks were skipped** ([e2e-fib.err](../results/068/rerun/e2e-fib.err), `SKIPPED`). They were run later the same day, see the next section.
 - **2¹⁶ and 2¹⁸, 16 pairs each, medians with 95% intervals** ([analysis](../results/068/rerun/analysis-e2e-fib.txt)):
 
 | Statement | Mode | Baseline | C | Change C | Change B |
@@ -204,8 +204,27 @@ Other applications were open during the rerun (Google Chrome with several render
 
   D equals C again (−9.13% and −9.47% at 2¹⁸). The rerun confirms the first run: C is 8.75% to 10.35% faster, every interval excludes 0 and the order effects are below 1 point except D at 2¹⁸ `ext` (−2.1), which is not C. Peak memory differs by at most 0.3% (within the baseline spread). The commit share of proving is 76.8% to 77.3% at these sizes, the same as the 76.8% at 2²⁰ (K1). B is again 1% to 1.4% slower, with intervals that exclude 0 in three of the four cells. Its cause is still unknown.
 - **Default.** The rerun confirmed the gain and byte equality, so one-shot leaves are now the default. The switch is reversed: the feature `merkle-legacy-leaf` (off by default) restores the streaming path for rows of more than 3 limbs and reproduces the baseline of this experiment; `merkle-oneshot` no longer exists. A paired check of the default build against `merkle-legacy-leaf` gives −10.04% [−10.45, −9.58] at 2¹⁶ and −9.28% [−10.05, −7.23] at 2¹⁸ ([analysis](../results/068/rerun/analysis-default-check.txt)), and the proof hashes are unchanged. Workspace tests pass in release and debug, with and without `merkle-legacy-leaf`, and fmt and clippy are clean.
-- **Not rerun:** 2²⁰ (both modes), the VM, the component benchmark and the `low-memory` comparison. They keep their first-run values and their caveats.
+- **Not rerun:** the VM, the component benchmark and the `low-memory` comparison. They keep their first-run values and their caveats.
 - **Open notes, no further work in this experiment:** the 1% to 2% slowdown of the B binary has no known cause, and the size of the VM gain is not established.
+
+### Rerun without swap at 2^20 (2026-12-22)
+
+This completes the block skipped above, with the preregistered thresholds unchanged. It ran after a reboot, with **0 MB of swap in use** before and after both blocks and about 66,000 to 72,000 free 16 KiB pages ([e2e-fib20.err](../results/068/rerun20/e2e-fib20.err)). Neither swap guard tripped, no run was excluded, and `pmset` reported no thermal or performance warning.
+
+- **Code and commit.** Binaries were built from commit dcc4c4b with [068_build.sh](../../scripts/068_build.sh). C is the default build and the baseline is `merkle-legacy-leaf`.
+- **Byte equality.** All four variants give the same 2²⁰ proof in `ext` (585,128 bytes) and in `extmp` (303,220 bytes), and the baseline binary verifies each one ([bytes-fib20.txt](../results/068/rerun20/bytes-fib20.txt)). The small-proof set also matches the first run ([rerun20/bytes-*.txt](../results/068/rerun20/)).
+- **Timing, 16 pairs per mode, medians with 95% intervals** ([analysis](../results/068/rerun20/analysis-e2e-fib20.txt)):
+
+| Mode | Baseline | C | P95 of C | Change C | Order effect C | Change B | Change D |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ext | 4,321.2 ms | 3,899.8 ms | 4,007.3 ms | **−9.67% [−10.09, −9.48]** | +0.78 | +0.70% [−0.00, +0.99] | −9.64% [−9.87, −9.44] |
+| extmp | 4,319.9 ms | 3,906.5 ms | 4,012.6 ms | **−9.76% [−9.98, −9.42]** | +0.01 | +0.86% [+0.11, +0.95] | −9.62% [−9.94, −9.47] |
+
+- **C: criterion 4 is met in both modes.** Each has 16 pairs, an interval below −1% and an order effect below 1 point. The first-run `extmp` cell, flagged for 14 pairs and an order effect of −2.8, is replaced by a valid one. The commit stage drops 12.6% in both modes.
+- **Stage shares of the baseline** (`ext`, median of 16): commit 76.6% (3,307 ms), composition 14.4%, FRI fold 4.2%, trace LDE 3.2%, encoding 0.01%. This agrees with the first profile.
+- **B: still rejected, with a corrected figure.** It shortens the encoding stage of `extmp` from 1.00 to 0.59 ms (median paired saving 0.43 ms), 0.01% of proving time. In every baseline run the whole stage is below 0.04% of proving, against the 0.5% gate. The B binary is again slightly slower overall, cause unknown.
+- **Memory: a narrower statement.** The baseline interquartile range is now only 0.02 to 0.04 MiB of 967 MiB, so differences the first run could not resolve become visible: B and D are about 0.4 MiB (0.04%) lower in `extmp`, and C is about 0.1 MiB (0.01%) higher. These exceed the interquartile range, so "within the baseline spread" no longer holds. They are too small to matter in practice, and no memory improvement is claimed.
+- **Conditions.** Chrome, Xcode and the Claude app were open but mostly idle. The machine had booted minutes earlier; the timing started once the Spotlight indexing load had dropped. The `ext` block ran on battery and the charger was connected around its end, before the first `extmp` pair was recorded ([environment.txt](../results/068/rerun20/environment.txt)). Pairs are compared only within a block, so this does not bias the changes, but absolute times should not be compared between the two modes.
 
 ## Critic review
 
@@ -214,7 +233,7 @@ Other applications were open during the rerun (Google Chrome with several render
 | # | Finding | Response | Status |
 |---|---|---|---|
 | 1 | Criterion 6 (order effect above 1 point means "uncertain") not applied; the VM range was unqualified | Cells marked uncertain, the VM range qualified here, in K2, the Serbian note and the success table | fixed |
-| 2 | B was rejected on end-to-end data that criterion 2 forbids using | B is now rejected on the 45 µs ceiling alone; the slowdown is an unexplained observation | fixed |
+| 2 | B was rejected on end-to-end data that criterion 2 forbids using | B is now rejected on the 45 µs ceiling alone (later corrected: 45 µs is per tree, see the 2²⁰ rerun); the slowdown is an unexplained observation | fixed |
 | 3 | The layout explanation and the A/A control were overstated | "Cause unknown, not attributed"; the A/A control is stated to be one cell that does not exclude B's effect; K3 and the Serbian note corrected | fixed |
 | 4 | Plan deviations not listed | A "Deviations from the plan" section added | fixed |
 | 5 | Memory-pressure caveat miscalibrated and the swap figure had no logged source | Calibrated against the baseline spread, and the figure is in swap-observed.txt as a single observation | fixed |
@@ -239,7 +258,7 @@ New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profilin
 
 **Why it matters.** It tells us where the time is (hashing, mostly node hashing) and that the multiproof machinery is not a target. Further gains need fewer or cheaper hash compressions, or `low-memory` for memory, and the first of these changes the commitment, which this experiment excluded.
 
-**What it does not show.** The machine was short of memory while we ran, so the 2²⁰ numbers should be rerun on a quiet machine. We did not test the `parallel` or Metal builds. The cause of one binary's 1% to 2% slowdown is unknown. Whether the one-shot path becomes the default is your decision.
+**What it does not show.** The first runs were short of memory; the 2²⁰ Fibonacci numbers were repeated without swap and confirmed the gain, but the VM numbers were not repeated. We did not test the `parallel` or Metal builds. The cause of one binary's 1% to 2% slowdown is unknown. The one-shot path is now the default, as you decided.
 
 ## Check questions
 
@@ -267,7 +286,7 @@ New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profilin
 
 </details>
 
-**Understanding check:** passed 2026-12-22 (answers B, B, B, all correct, asked in Serbian). The experiment is not marked done: the 2²⁰ rerun is still open (see Rerun).
+**Understanding check:** passed 2026-12-22 (answers B, B, B, all correct, asked in Serbian). The 2²⁰ rerun was completed the same day. Note added after the check: the 45 µs in question 3 is the saving per tree; per `extmp` proof it is about 0.43 ms. The correct answers do not change.
 
 ## External validation step
 
