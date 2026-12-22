@@ -1,6 +1,6 @@
 # 067 · Seed the 061 VM control
 
-**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
+**Status:** done (check questions passed 2026-12-22) · **Started:** 2026-12-20 · **Branch:** research/067-vm-control-seed (local, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any result. This closes roadmap item 6, which came from critic finding 8 of [066](066-ood-air-check.md).
 
@@ -117,7 +117,7 @@ None. No claim in [docs/claims.md](../claims.md) depends on the VM control, so t
 
 </details>
 
-**Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
+**Understanding check:** passed 2026-12-22 (answers A, B, B, all correct, asked in Serbian).
 
 ## External validation step
 
