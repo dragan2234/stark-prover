@@ -123,6 +123,20 @@ Iz Mathlib-a: `Polynomial.natDegree`/`degree` leme, `Lagrange` interpolacija (ve
 
 ---
 
+## 5b. Šta smo na kraju formalno dokazali (rezultati 069)
+
+Napravili smo novi Lean modul [`formal/Stark/Ood.lean`](../../formal/Stark/Ood.lean) sa **pet teorema**, sve proverene u Lean jezgru (`lake build && bash verify.sh` prolazi, izlaz 0; revizija pokazuje da svaka zavisi samo od `propext`, `Quot.sound`, `Classical.choice` — bez `sorry`, bez `admit`, bez novih aksioma). Ukratko, intuitivno:
+
+1. **`oodQuotientDegree` — DEEP količnik skida tačno jedan stepen.** Ako trag `T` ima stepen < n i uzmemo bilo koju tačku `w` van domena, onda `w` jeste koren polinoma `T − T(w)` (jer u `w` on daje nulu), pa je `(X − w)` deli. Preostali činilac (sam količnik) ima stepen ≤ n − 2. Ključna poenta koju si tražio: ovo važi za `w = z` i za pomerenu tačku `w = ωz` **istom** teoremom — „pomeranje" je samo druga tačka u kojoj računamo, ne pomeranje polinoma. Ovo je polinomska verzija sa imeniocem `(X − w)`; postojeća `quotientDegree` je „word" model sa `R = X·H` (goli `X`) i ne prenosi se doslovno, zato je dokazano iznova.
+2. **`oodCombinationDegree` — mešanje ne diže stepen.** Bilo koja fiksna linearna kombinacija `∑ λᵢ·Qᵢ` polinoma stepena ≤ d i dalje ima stepen ≤ d. (Honesni DEEP spoj je upravo takav zbir sa d = n − 2.)
+3. **`oodCompositionDegree` — kompozicija je *količnik*, ne brojilac.** Postojeća `airNumeratorDegree` kaže da **brojilac** (`airNumerator`) ima stepen < 2n. Ali ono što komitujemo je kompozicija `C` definisana sa `C · Z_H = brojilac`. Pošto `Z_H` (poništavač domena) ima tačno stepen n, deljenje spušta 2n na n, pa `C` ima stepen < n. Ovim smo razdvojili tri objekta koje si naznačio: **količnik** traga/kompozicije (≤ n − 2), **brojilac** (< 2n) i komitovana **kompozicija** (< n).
+4. **`oodIdentityAtZ` — pošten prover prolazi verifikatorovu proveru u z.** Uz eksplicitne pretpostavke `z ∉ H`, svako pravilo „staje" u `H` (svaki scope ⊆ H, pa je `Z_scope(z) ≠ 0`) i pošteni identitet `C · Z_H = airNumerator`, honesni redovi i kompozicija zadovoljavaju `airCheck` u tački `z`. Ovo je **obrnut smer** od postojeće `airClearCheck` (ona ide provera ⟹ očišćeni identitet, tj. smer pouzdanosti); kompletnost traži suprotan smer, koji dokazujemo množenjem sa `Z_H(z) ≠ 0` i čišćenjem svakog scope-a preko `airClearAt`.
+5. **`oodHonestWithinFriBudget` — zazor, eksplicitno.** Honesni spoj pada na stepen ≤ n − 2, dakle < n. Par (≤ n − 2, < n) čini zazor vidljivim: levu stranu dokazujemo, a to da prazninu (n − 2, n) nijedna varalica ne može popuniti **ne** dokazujemo — to je otvorena obaveza (vidi L9).
+
+Registrovano u [docs/claims.md](../claims.md): **F20** (dokazano, opseg: pošten prover + stepen + jedan identitet, ne pouzdanost) i **L9** (ograničenje: zazor je samo iskaz o kompletnosti). Rust nije menjan.
+
+---
+
 ## 6. Šta ovo NE pokazuje
 
 - Ne dokazuje pouzdanost `ood`. Granice stepena za poštenog provera su nužne, ne i dovoljne.

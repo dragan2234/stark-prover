@@ -127,7 +127,17 @@ The slack is the pair in statement 5: honest degree ≤ n − 2, FRI budget < n.
 
 ## Results
 
-Pending. Nothing run yet beyond reading the sources.
+New Lean module [`formal/Stark/Ood.lean`](../../formal/Stark/Ood.lean), five theorems, all kernel-checked. Final signatures (as compiled):
+
+- **`oodQuotientDegree`** — for any off-domain `w` and `T` with `T.degree < n`: there is a cofactor `Q` with `(X − C w) · Q = T − C (T.eval w)` and `Q = 0 ∨ (2 ≤ n ∧ Q.natDegree ≤ n − 2)`. Proved directly (`w` is a root ⇒ `dvd_iff_isRoot`, then `natDegree_mul` / `natDegree_X_sub_C` and `natDegree_sub_C`). This is the polynomial, `(X − C w)` analogue of the word-model `quotientDegree` (`R = X·H`), which does not apply verbatim; the shift to `ωz` is only the evaluation point, so one statement covers `z`, `ωz` and the composition quotient.
+- **`oodCombinationDegree`** — `∀ i, (Q i).degree ≤ d ⟹ (∑ i, C (lam i) · Q i).degree ≤ d` (`degree_sum_le`, `degree_mul_le`, `degree_C_le`). Generic `d`.
+- **`oodCompositionDegree`** — `comp · airVanishing H = N`, `N.degree < 2|H|`, `1 ≤ |H| ⟹ comp.degree < |H|`. The committed composition is the **quotient** `N / Z_H`; since `deg Z_H = |H|`, the division drops the `airNumeratorDegree` bound 2n to n. Distinct from the numerator.
+- **`oodIdentityAtZ`** — under `z ∉ H`, `∀ i, (A i).fits H`, and the honest `comp · Z_H = airNumerator`, the honest rows/composition satisfy `airCheck … z`. Proved as the **converse** of `airClearCheck` (which is check ⟹ identity): multiply through by `Z_H(z) ≠ 0` and clear each scope with `airClearAt`.
+- **`oodHonestWithinFriBudget`** — honest combination degree `≤ n − 2 ∧ < n`. The explicit slack.
+
+Gate (`cd formal && lake build && bash verify.sh`): **exit 0**. The compiled audit reports every `ood` theorem on exactly `[propext, Quot.sound, Classical.choice]` — no `sorry`, no `admit`, no new axioms. Theorem count in `Audit.lean` rose from 121 to 126. No Rust files were changed (so `cargo` stays green by construction; stop criterion 4 holds).
+
+Stop criteria outcome: none of 1–3 triggered (all honest-degree bounds hold in the model, no mask was needed, no in-tree/ArkLib lemma was the exact honest-`ood` chain); 4 holds; 5 respected (every statement reads as an honest-prover algebraic/degree/functional-correctness fact).
 
 ## Critic review
 
@@ -135,15 +145,22 @@ Pending (fresh Sonnet context, after results).
 
 ## Claims added/changed
 
-Pending. Expected: honest-degree facts (**proven**, Lean-only, scope: honest prover, degree, no soundness), plus a **limitation** entry restating the slack obligation. Registered in [docs/claims.md](../claims.md) in the results commit, not now.
+- **F20** (new, **proven**, compiled audit): the five honest-prover degree/functional-correctness facts above, scope explicitly honest prover + polynomial degree + one algebraic identity, not soundness.
+- **L9** (new, **limitation**): the honest ≤ n − 2 vs FRI < n gap is a completeness statement only; it does not prove the gap empty of cheating words, and `ood` still has no soundness proof or security estimate (cross-refs L2, L5, T7).
+
+Registered in [docs/claims.md](../claims.md). No README claim added (RESEARCH_PROTOCOL rule 4).
 
 ## Explained for Dragan
 
-Pending (written with the results).
+Full Serbian walk-through in [docs/learning/069-deep-ali-sr.md](../learning/069-deep-ali-sr.md), section 5b. One-paragraph recap: the honest `ood` prover builds the composition `C` by dividing the AIR numerator (degree < 2n) by the domain vanishing `Z_H` (degree n), so `C` has degree < n; each DEEP quotient `(T − T(w))/(X − w)` drops exactly one degree to ≤ n − 2, for `w = z` and for the shifted point `w = ωz` alike; a fixed linear mix keeps that degree; and the honest rows satisfy the verifier's point check at `z`. The honest combination therefore sits at ≤ n − 2, one below the FRI budget of < n. That one-degree gap is the whole open question — we proved the honest side lands inside it, not that nothing dishonest can.
 
 ## Check questions
 
-Pending.
+To confirm understanding before marking 069 done (please answer in your own words):
+
+1. `airNumeratorDegree` gives degree **< 2n**, yet the committed composition has degree **< n**. Which object is which, and what single algebraic step turns the 2n bound into the n bound?
+2. Why does the *same* theorem (`oodQuotientDegree`) cover both the `z` quotient and the `ωz` quotient — what exactly is "shifted", and what is not?
+3. `airClearCheck` already exists. Why could we not just reuse it for `oodIdentityAtZ`, and what has to hold at `z` for the direction we actually needed to go through?
 
 **Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
 
