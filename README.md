@@ -532,6 +532,8 @@ See the [backend mathematics](docs/mathematics.md), [Fibonacci protocol](docs/pr
 | [064 · Base-field descent](docs/experiments/064-base-field-descent.md) | Interpolation of successfully decoded trace columns over the base field |
 | [065 · AIR cancellation and shifted identity](docs/experiments/065-air-cancellation-shifted-identity.md) | A fixed AIR exception set for all later qualifying recoveries and a conditional projection theorem |
 | [066 · Out-of-domain AIR check](docs/experiments/066-ood-air-check.md) | An `ood` mode that checks the AIR at a random point outside the domain, and the 061 attack run against it |
+| [067 · Seed the 061 VM control](docs/experiments/067-vm-control-seed.md) | A control that was one proof repeated, now 100 distinct transcripts |
+| [068 · Merkle profiling](docs/experiments/068-merkle-profiling.md) | Merkle steps timed apart from FRI, a one-shot four-limb leaf path and a streaming frontier (claims K1–K4) |
 
 ## Current limitations
 
@@ -544,10 +546,11 @@ The [Phase 4 soundness analysis](docs/phase4/soundness-analysis.md) establishes 
 1. Seek external review and discharge the premises of the conditional AIR recovery: `imageGap` for each composition word, the translation and order bound for CPU all-row expressions, Rust refinement and commitment binding.
 2. Write the soundness argument for the `ood` mode ([066](docs/experiments/066-ood-air-check.md)), which checks the AIR out of domain but has no bound yet.
 3. Analyze adaptive Fiat–Shamir queries and the conditions needed for a full DEEP-FRI construction.
-4. Profile four-limb Merkle commitments separately from folding and compare streaming multiproof generation with path collection.
+4. Rerun the VM timings of 068 (claim K2) on a machine without memory pressure, and measure the one-shot leaf path, now the default, with the `parallel` and Metal builds. The cause of the 1% to 2% slowdown of the streaming-frontier binary and the size of the VM gain are open notes.
 5. Evaluate alternative program binding strategies, wider VM workloads and the requirements for witness masking.
-6. Seed the 061 VM control runs through the transcript, as 066 does with `max_domain`, since its 100 control runs are one proof repeated.
-7. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
+6. Open item for the `ood` soundness argument: the DEEP quotients have degree below n − 1 while FRI bounds the combination by degree below n. Show that the slack is harmless, or add a mask or a tighter bound.
+7. Experiment 069: settle the DEEP quotient degree slack in `ood` (item 6), the soundness blocker.
+8. Experiment 070: a 64-byte internal Merkle node that keeps leaf and node domain separation through BLAKE3 flags or keyed mode, not an extra input byte, so a node takes one compression instead of two. It changes the commitment format, so it is a separate experiment.
 
 ## References
 

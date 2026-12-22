@@ -1,5 +1,5 @@
 //! Canonical frontier. Traverse bottom-up, then left-to-right within a level.
-use super::{Digest, F, Result, Tree, leaf, node};
+use super::{Digest, F, Result, Tree, leaf, node, subtree};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub fn canonical(size: usize, indices: &[usize]) -> Result<Vec<usize>> {
@@ -20,7 +20,52 @@ pub fn canonical(size: usize, indices: &[usize]) -> Result<Vec<usize>> {
 
 impl<const W: usize> Tree<W> {
     /// Positions may contain repeats. Transmit rows in canonical order separately.
+    /// Experiment 068 (feature `merkle-stream`): the frontier read level by
+    /// level from the stored digests. It builds no path per key and no map per
+    /// level, and returns the same hashes in the same order as `frontier_paths`.
+    pub fn frontier_streaming(&self, indices: &[usize]) -> Result<Vec<Digest>> {
+        let size = self.rows().len();
+        let mut current = canonical(size, indices)?;
+        let low = self.block.ilog2() as usize;
+        let (mut offset, mut count) = (0, size >> low);
+        let mut hashes = vec![];
+        for level in 0..size.ilog2() as usize {
+            let mut parents = Vec::with_capacity(current.len());
+            let mut j = 0;
+            while j < current.len() {
+                let i = current[j];
+                if i % 2 == 0 && current.get(j + 1) == Some(&(i + 1)) {
+                    j += 1;
+                } else {
+                    let sibling = i ^ 1;
+                    hashes.push(if level < low {
+                        let width = 1 << level;
+                        let start = sibling * width;
+                        subtree(start, &self.rows[start..start + width])
+                    } else {
+                        self.digests[offset + sibling]
+                    });
+                }
+                parents.push(i / 2);
+                j += 1;
+            }
+            current = parents;
+            if level >= low {
+                offset += count;
+                count /= 2;
+            }
+        }
+        Ok(hashes)
+    }
     pub fn frontier(&self, indices: &[usize]) -> Result<Vec<Digest>> {
+        if cfg!(feature = "merkle-stream") {
+            self.frontier_streaming(indices)
+        } else {
+            self.frontier_paths(indices)
+        }
+    }
+    /// The frontier collected from one full authentication path per key.
+    pub fn frontier_paths(&self, indices: &[usize]) -> Result<Vec<Digest>> {
         let size = self.rows().len();
         let keys = canonical(size, indices)?;
         let mut current = BTreeMap::new();
@@ -86,6 +131,48 @@ pub fn verify<const W: usize>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn streaming_frontier_equals_the_path_frontier() {
+        let mut state = 7u64;
+        let mut next = move |m: usize| {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) as usize % m
+        };
+        for size in [1usize, 2, 4, 64, 512] {
+            let rows: Vec<_> = (0..size).map(|x| [F::new(x as u32), F::ONE]).collect();
+            for block in [1, 2, 8, 256] {
+                let tree = Tree::cpu(rows.clone(), block.min(size));
+                for count in [1, 2, 3, 7, 40] {
+                    for _ in 0..20 {
+                        let keys: Vec<usize> = (0..count).map(|_| next(size)).collect();
+                        assert_eq!(
+                            tree.frontier_streaming(&keys).unwrap(),
+                            tree.frontier_paths(&keys).unwrap(),
+                            "size {size} block {block} keys {keys:?}"
+                        );
+                    }
+                }
+                let all: Vec<usize> = (0..size).collect();
+                assert_eq!(
+                    tree.frontier_streaming(&all).unwrap(),
+                    tree.frontier_paths(&all).unwrap()
+                );
+            }
+        }
+        assert!(
+            Tree::cpu(vec![[F::ONE]; 4], 1)
+                .frontier_streaming(&[])
+                .is_err()
+        );
+        assert!(
+            Tree::cpu(vec![[F::ONE]; 4], 1)
+                .frontier_streaming(&[4])
+                .is_err()
+        );
+    }
+
     #[test]
     fn checkpoints() {
         let rows: Vec<_> = (0..64).map(|x| [F::new(x)]).collect();

@@ -114,3 +114,14 @@ The default suite passed 58 tests per profile and the all-feature suite passed 5
   - T1, T2, T4, T5 and T6 are corrected.
 
   Recorded at `b6200cc`. The validation suite and the Lean gates passed after the fixes. Dragan answered the three check questions correctly with AI assistance on 2026-12-15. Independent mastery was not tested. Experiment 061 is complete.
+
+## Experiment 068 · Merkle profiling and streaming multiproofs (2026-12-22)
+
+- Preregistered on `research/068-merkle-profiling` before any measurement: hypotheses H1 to H3, an Amdahl gate for the streaming frontier, byte equality as a hard criterion, and the improvement thresholds.
+- Baseline profile at 2²⁰ Fibonacci rows: Merkle commit is 77% of proving, proof encoding 0.03%. Four-limb leaves took the slow streaming-hasher path.
+- One-shot leaf encoding up to 16 limbs (now the default; `merkle-legacy-leaf` restores the old path) keeps all proof bytes and cuts Fibonacci proving by 8.4% to 9.9% and VM proving by 3% to 5% (claim K2). `merkle-stream` saves 45 µs per tree and is rejected (K3). The original K4, that peak memory is unchanged, was falsified by the clean 2²⁰ rerun; the differences are practically negligible (at most 0.05%).
+- The 2²⁰ runs were taken on a machine with about 9 GB of swap in use. Two blocks stopped at the preregistered swap guard. Rerun on a quiet machine before relying on the 2²⁰ numbers.
+- Rerun (2026-12-22, commit 1ae7ae6, Chrome open, 9.7 GB swap in use): 2¹⁶ and 2¹⁸ confirmed the gain (−8.75% to −10.35%) and byte equality. 2²⁰ was skipped by the swap rule and is still first-run data. The one-shot path became the default after the rerun.
+- 2²⁰ rerun (2026-12-22, commit dcc4c4b, no swap in use, 16 pairs per mode): −9.67% [−10.09, −9.48] in `ext` and −9.76% [−9.98, −9.42] in `extmp`, identical 2²⁰ proof bytes. It replaces the first-run 2²⁰ figures. It also corrected two statements: B's saving is about 0.43 ms per `extmp` proof, not 45 µs, and the memory differences exceed the baseline spread, which falsifies the original K4 although they are at most 0.05%. The 1% practical-significance reading is post hoc.
+- Status: done (check questions passed 2026-12-22). The VM timings were not rerun. Nothing pushed.
+- Next: 069 (degree slack in `ood`) and 070 (a 64-byte Merkle node, format change) are on the roadmap.

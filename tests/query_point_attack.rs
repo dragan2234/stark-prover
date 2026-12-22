@@ -324,14 +324,14 @@ fn trace_positions(indices: &[usize], size: usize, blowup: usize) -> Vec<usize> 
 /// ext or deep: the quartic schedule of the Stage 2 table. FRI and the DEEP
 /// claim use P and G; the trace openings come from the stored rows.
 /// `successor[i]` is a row that satisfies every transition from `honest[i]`.
-fn quartic_attempt<const W: usize, A: Air<W>>(
+fn quartic_proof<const W: usize, A: Air<W>>(
     air: &A,
     c: StarkConfig,
     mode: Mode,
     honest: &[Vec<F>],
     successor: &[Vec<F>],
     stored: &[Vec<F>],
-) -> bool {
+) -> Vec<u8> {
     let (version, deep) = match mode {
         Mode::Ext => (2u8, false),
         Mode::Deep => (3u8, true),
@@ -430,6 +430,19 @@ fn quartic_attempt<const W: usize, A: Air<W>>(
             }
         }
     }
+    bytes
+}
+
+/// Whether the verifier accepts the proof `quartic_proof` writes.
+fn quartic_attempt<const W: usize, A: Air<W>>(
+    air: &A,
+    c: StarkConfig,
+    mode: Mode,
+    honest: &[Vec<F>],
+    successor: &[Vec<F>],
+    stored: &[Vec<F>],
+) -> bool {
+    let bytes = quartic_proof(air, c, mode, honest, successor, stored);
     verify4(air, c, mode, &bytes).is_ok()
 }
 
@@ -576,7 +589,8 @@ fn quartic_vm() {
         s
     };
     let size = d.size();
-    let attempt = |queries: usize, seed: u64, cheat: Cheat| {
+    // The proof the cheater writes. `config` carries the number of queries.
+    let proof = |c: StarkConfig, seed: u64, cheat: Cheat| {
         let mut rng = Rng(seed);
         let successor: Vec<Vec<F>> = (0..size)
             .map(|i| step(&honest[i], &honest[(i + c.blowup) % size], rng.next()))
@@ -585,17 +599,40 @@ fn quartic_vm() {
             Cheat::Honest => honest.clone(),
             _ => store(&honest, &successor, c.blowup, None),
         };
-        quartic_attempt(
-            &claim,
-            config(queries),
-            Mode::Ext,
-            &honest,
-            &successor,
-            &stored,
-        )
+        quartic_proof(&claim, c, Mode::Ext, &honest, &successor, &stored)
     };
+    let attempt = |queries: usize, seed: u64, cheat: Cheat| {
+        let c = config(queries);
+        verify4(&claim, c, Mode::Ext, &proof(c, seed, cheat)).is_ok()
+    };
+    // The honest-rows cheater stores no successor row, so its proof does not
+    // depend on the seed: unseeded, the 100 control runs were one proof (067).
+    // The seed also moves max_domain, a verifier limit bound into the
+    // transcript, so each control run has its own challenges.
+    let seeded = |s: u64| StarkConfig {
+        max_domain: config(1).max_domain + s as usize,
+        ..config(1)
+    };
+    let control_proofs: Vec<Vec<u8>> = (0..100)
+        .map(|s| proof(seeded(s), s, Cheat::Honest))
+        .collect();
+    assert_eq!(
+        distinct(&control_proofs),
+        100,
+        "control runs must be 100 distinct proofs"
+    );
+    // Every control proof is well formed and fails for the reason 061 gives: the
+    // composition the AIR demands at the query differs from the committed one.
+    for (s, bytes) in control_proofs.iter().enumerate() {
+        assert_eq!(
+            verify4(&claim, seeded(s as u64), Mode::Ext, bytes).err(),
+            Some("inconsistent composition")
+        );
+    }
     let pass = rate(400, |s| attempt(1, s, Cheat::Substitute));
-    let control = rate(100, |s| attempt(1, s, Cheat::Honest));
+    let control = rate(100, |s| {
+        verify4(&claim, seeded(s), Mode::Ext, &control_proofs[s as usize]).is_ok()
+    });
     println!("ext VM: per-query acceptance {pass:.3}, without substitution {control:.3}");
     near(pass, 0.5, 400, "ext VM substitution");
     assert_eq!(control, 0.0);
@@ -1133,6 +1170,14 @@ impl<'a> VmCheater<'a> {
     }
 }
 
+/// The number of byte-distinct proofs among `proofs`.
+fn distinct(proofs: &[Vec<u8>]) -> usize {
+    proofs
+        .iter()
+        .collect::<std::collections::HashSet<_>>()
+        .len()
+}
+
 /// One line of the raw data in docs/results/066-attack.csv.
 fn record(air: &str, claim: &str, cheat: &str, queries: usize, runs: u64, accepted: u64) {
     println!(
@@ -1278,13 +1323,18 @@ fn ood_vm_control_and_attack() {
     };
     let one = config(1);
     for (cheat, runs) in [(Cheat::Honest, 100u64), (Cheat::Substitute, 400)] {
+        // Each run is its own proof (067): the control has no other source of
+        // randomness, so it is also guarded here.
+        let proofs: Vec<Vec<u8>> = (0..runs)
+            .map(|s| cheater.proof(seeded(one, s), s, cheat, Claim::Polynomials))
+            .collect();
+        assert_eq!(
+            distinct(&proofs),
+            runs as usize,
+            "{cheat:?}: repeated proofs"
+        );
         let k = count(runs, |s| {
-            ood::verify(
-                &cheater.claim,
-                one,
-                &cheater.proof(one, s, cheat, Claim::Polynomials),
-            )
-            .is_ok()
+            ood::verify(&cheater.claim, seeded(one, s), &proofs[s as usize]).is_ok()
         });
         record("vm", "polynomials", &format!("{cheat:?}"), 1, runs, k);
         assert_eq!(k, 0, "{cheat:?}");
@@ -1331,4 +1381,23 @@ fn ood_vm_control_and_attack() {
             "{claim:?}: substitution helps"
         );
     }
+}
+
+/// Every Fibonacci control and attack draws its trace from `fibonacci_rows`,
+/// whose interior is random in the seed, so its proofs differ per seed (067).
+#[test]
+fn fibonacci_controls_are_distinct_per_seed() {
+    let c = config(1);
+    let p = false_fibonacci(16);
+    let d = c.domain(16).unwrap();
+    let rows: Vec<Vec<u8>> = (0..100)
+        .map(|s| {
+            fibonacci_rows(&p, d, s, None)
+                .iter()
+                .flatten()
+                .flat_map(|x| x.to_bytes())
+                .collect()
+        })
+        .collect();
+    assert_eq!(distinct(&rows), 100);
 }

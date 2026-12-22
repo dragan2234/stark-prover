@@ -1,0 +1,25 @@
+commit dcc4c4bbe49e328549d39b81698a994cca0e9837
+Tue Dec 22 21:25:10 CET 2026
+21:25  up 7 mins, 1 user, load averages: 5.68 40.13 29.44
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=7536739)	14%; discharging; 0:50 remaining present: true
+ 16.2 616176 /Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+ 12.7 110304 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+ 11.1 116496 /Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper
+ 10.3 406896 /Users/admin/Library/Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  3.8 539584 /Applications/Claude.app/Contents/MacOS/Claude
+  1.0  36800 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
+  0.2  45456 /usr/libexec/logd
+  0.2  27488 /usr/libexec/airportd
+--- charger connected during the run (reported by Dragan)
+Tue Dec 22 21:30:15 CET 2026
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=7536739)	13%; AC attached; not charging present: true
+rows so far:       65
+15,3,b,fib,1048576,ext,0,134805583,4338709708,3419750,585128,17664,241679.23,138227708,620011334,3353621000,1415831167,183229292,448250,1014022144
+--- after
+Tue Dec 22 21:34:39 CET 2026
+21:34  up 17 mins, 1 user, load averages: 1.21 7.35 15.92
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=7536739)	19%; charging; 2:07 remaining present: true
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)

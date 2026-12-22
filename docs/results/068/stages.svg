@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" font-family="sans-serif" font-size="12">
+<text x="10" y="20" font-size="15" font-weight="bold">068: Merkle commit dominates proving; one-shot four-limb leaves cut it</text>
+<text x="10" y="50">Fibonacci 2^20 rows, ext, median ms per stage (16 pairs)</text>
+<text x="10" y="88">baseline</text>
+<rect x="120.0" y="70" width="12.4" height="28" fill="#999"/>
+<rect x="132.4" y="70" width="52.8" height="28" fill="#c8a2c8"/>
+<text x="135.4" y="88" fill="white" font-size="10">625</text>
+<rect x="185.1" y="70" width="283.0" height="28" fill="#d95f02"/>
+<text x="188.1" y="88" fill="white" font-size="10">3351</text>
+<rect x="468.1" y="70" width="15.7" height="28" fill="#1b9e77"/>
+<rect x="483.8" y="70" width="0.1" height="28" fill="#7570b3"/>
+<text x="489.9" y="88">prove 4364 ms</text>
+<text x="10" y="148">C: one-shot leaves</text>
+<rect x="120.0" y="130" width="12.2" height="28" fill="#999"/>
+<rect x="132.2" y="130" width="52.8" height="28" fill="#c8a2c8"/>
+<text x="135.2" y="148" fill="white" font-size="10">626</text>
+<rect x="185.0" y="130" width="250.5" height="28" fill="#d95f02"/>
+<text x="188.0" y="148" fill="white" font-size="10">2966</text>
+<rect x="435.5" y="130" width="15.7" height="28" fill="#1b9e77"/>
+<rect x="451.2" y="130" width="0.1" height="28" fill="#7570b3"/>
+<text x="457.3" y="148">prove 3975 ms</text>
+<rect x="10" y="200" width="12" height="12" fill="#999"/><text x="28" y="210">trace LDE</text>
+<rect x="10" y="218" width="12" height="12" fill="#c8a2c8"/><text x="28" y="228">composition</text>
+<rect x="10" y="236" width="12" height="12" fill="#d95f02"/><text x="28" y="246">Merkle commit</text>
+<rect x="10" y="254" width="12" height="12" fill="#1b9e77"/><text x="28" y="264">FRI fold</text>
+<rect x="10" y="272" width="12" height="12" fill="#7570b3"/><text x="28" y="282">proof encode</text>
+<text x="10" y="310">Time not in a listed stage is 1.4% of proving.</text>
+<text x="560" y="50">Median paired change in proving time, % (95% CI)</text>
+<text x="560" y="92">fib 2^16</text>
+<line x1="540.0" x2="581.1" y1="85" y2="85" stroke="#d95f02" stroke-width="2"/>
+<circle cx="561.3" cy="85" r="4" fill="#d95f02"/>
+<line x1="686.2" x2="745.0" y1="99" y2="99" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="712.5" cy="99" r="4" fill="#1f78b4"/>
+<text x="560" y="138">fib 2^18</text>
+<line x1="574.5" x2="584.5" y1="131" y2="131" stroke="#d95f02" stroke-width="2"/>
+<circle cx="578.3" cy="131" r="4" fill="#d95f02"/>
+<line x1="713.7" x2="722.1" y1="145" y2="145" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="716.1" cy="145" r="4" fill="#1f78b4"/>
+<text x="560" y="184">fib 2^20</text>
+<line x1="570.6" x2="577.1" y1="177" y2="177" stroke="#d95f02" stroke-width="2"/>
+<circle cx="575.6" cy="177" r="4" fill="#d95f02"/>
+<line x1="717.0" x2="723.2" y1="191" y2="191" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="719.0" cy="191" r="4" fill="#1f78b4"/>
+<text x="560" y="230">vm 2^14</text>
+<line x1="605.1" x2="657.8" y1="223" y2="223" stroke="#d95f02" stroke-width="2"/>
+<circle cx="632.1" cy="223" r="4" fill="#d95f02"/>
+<line x1="684.5" x2="768.6" y1="237" y2="237" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="704.9" cy="237" r="4" fill="#1f78b4"/>
+<text x="560" y="276">vm 2^16</text>
+<line x1="602.0" x2="664.8" y1="269" y2="269" stroke="#d95f02" stroke-width="2"/>
+<circle cx="660.0" cy="269" r="4" fill="#d95f02"/>
+<line x1="678.8" x2="747.8" y1="283" y2="283" stroke="#1f78b4" stroke-width="2"/>
+<circle cx="705.8" cy="283" r="4" fill="#1f78b4"/>
+<line x1="700" x2="700" y1="65" y2="310" stroke="#333" stroke-dasharray="3"/>
+<text x="560" y="330"><tspan fill="#d95f02">● C one-shot leaves</tspan>   <tspan fill="#1f78b4">● B streaming frontier</tspan></text>
+<text x="660" y="324">0%</text><text x="570" y="324">−9%</text><text x="720" y="324">+2%</text>
+<text x="10" y="450" font-size="11">Mode ext only; extmp is in the CSV. fib 2^20 extmp has 14 pairs and is flagged (swap guard). Raw data: docs/results/068/.</text>
+</svg>

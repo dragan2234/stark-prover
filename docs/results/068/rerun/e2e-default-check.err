@@ -1,0 +1,8 @@
+# memory before fib 16 ext: free_pages=5481 total = 10240.00M  used = 8881.12M  free = 1358.88M  (encrypted)
+# thermal before fib 16 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory after fib 16 ext: free_pages=8001 total = 10240.00M  used = 8881.12M  free = 1358.88M  (encrypted)
+# thermal after fib 16 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory before fib 18 ext: free_pages=7944 total = 10240.00M  used = 8881.12M  free = 1358.88M  (encrypted)
+# thermal before fib 18 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory after fib 18 ext: free_pages=19467 total = 10240.00M  used = 8881.12M  free = 1358.88M  (encrypted)
+# thermal after fib 18 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded

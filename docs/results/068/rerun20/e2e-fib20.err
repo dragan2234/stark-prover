@@ -1,0 +1,8 @@
+# memory before fib 20 ext: free_pages=70072 total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+# thermal before fib 20 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory after fib 20 ext: free_pages=66275 total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+# thermal after fib 20 ext: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory before fib 20 extmp: free_pages=66243 total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+# thermal before fib 20 extmp: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded
+# memory after fib 20 extmp: free_pages=72428 total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+# thermal after fib 20 extmp: Note: No thermal warning level has been recorded Note: No performance warning level has been recorded Note: No CPU power status has been recorded

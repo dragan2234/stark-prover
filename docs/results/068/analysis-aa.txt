@@ -1,0 +1,5 @@
+group | metric | variant | base median | cand median | cand P95 | base IQR | median change % [95% CI] | order effect pp | pairs
+('fib', '262144', 'ext') | commit_ns | base2 | 847.09 ms | 855.15 | 874.86 | 15.02 | +0.59 [-0.24, +1.55] | -0.89 | 16
+('fib', '262144', 'ext') | encode_ns | base2 | 1.03 ms | 1.22 | 1.80 | 0.67 | +5.99 [-9.69, +24.45] | -8.23 | 16
+('fib', '262144', 'ext') | prove_ns | base2 | 1104.80 ms | 1110.97 | 1140.02 | 24.32 | +0.20 [-0.20, +1.17] | -0.37 | 16
+('fib', '262144', 'ext') | rss_bytes | base2 | 243.49 MiB | 244.30 | 246.00 | 1.46 | +0.12 [-0.14, +0.60] | -0.37 | 16

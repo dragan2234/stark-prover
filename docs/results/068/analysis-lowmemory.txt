@@ -1,0 +1,5 @@
+group | metric | variant | base median | cand median | cand P95 | base IQR | median change % [95% CI] | order effect pp | pairs
+('fib', '1048576', 'ext') | commit_ns | lowmem | 3492.91 ms | 3508.40 | 3565.23 | 15.51 | +0.40 [-2.20, +1.18] | -0.91 | 4
+('fib', '1048576', 'ext') | encode_ns | lowmem | 2.92 ms | 80.99 | 81.92 | 2.31 | +3136.16 [+1732.83, +5258.01] | +2941.49 | 4
+('fib', '1048576', 'ext') | prove_ns | lowmem | 4562.15 ms | 4641.56 | 4712.22 | 65.46 | +1.44 [+0.23, +3.41] | +0.38 | 4
+('fib', '1048576', 'ext') | rss_bytes | lowmem | 908.37 MiB | 327.91 | 328.50 | 124.85 | -63.70 [-66.14, -60.23] | -5.31 | 4
