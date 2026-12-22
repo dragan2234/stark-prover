@@ -23,7 +23,7 @@ None so far: nobody outside this project has confirmed any claim below. Record e
 
 ## Phase 5 · Lean formalization and comparative review
 
-Source sections in README: *Phase 5 results* and *Lean verification coverage*. Experiments 048–059.
+Source: [formal verification](formal-verification.md) (Lean coverage) and [security](security.md) (Phase 5 conditional bounds). Experiments 048–059.
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
@@ -50,30 +50,30 @@ Source sections in README: *Phase 5 results* and *Lean verification coverage*. E
 
 ## Phase 4 · Quartic protocols
 
-Source section in README: *Phase 4 measurements*. Setup: Apple M1 Pro with 16 GB, ten serial blocks after an excluded warmup, first proofs.
+Source: [measured performance](performance.md#phase-4-measurements). Setup: Apple M1 Pro with 16 GB, ten serial blocks after an excluded warmup, first proofs.
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
-| P1 | Median prove time, verify time, proof bytes and peak RSS for Fibonacci 2²⁰ and VM 2¹⁸ in modes v1, ext, extmp and deep (the 8-row README table). | measured (recomputed) | [047-fib-18,20.csv](results/phase4/047-fib-18,20.csv), [047-vm-18.csv](results/phase4/047-vm-18.csv), [047](experiments/047-benchmarks.md) | A cell differs when recomputed, or a rerun on the same machine falls outside 047's intervals |
+| P1 | Median prove time, verify time, proof bytes and peak RSS for Fibonacci 2²⁰ and VM 2¹⁸ in modes v1, ext, extmp and deep (the 8-row Phase 4 table in [performance.md](performance.md#phase-4-measurements)). | measured (recomputed) | [047-fib-18,20.csv](results/phase4/047-fib-18,20.csv), [047-vm-18.csv](results/phase4/047-vm-18.csv), [047](experiments/047-benchmarks.md) | A cell differs when recomputed, or a rerun on the same machine falls outside 047's intervals |
 | P2 | Quartic proving took 35.05% longer than v1 for Fibonacci and 35.23% longer for the VM, by median paired change. | measured (recomputed) | As P1 | As P1 |
 | P3 | Compared with independent quartic paths, Merkle multiproofs cut serialized bytes by 48.18% for Fibonacci (585,128 → 303,220) and by 49.41% for the VM (504,551 → 255,243). | measured (recomputed) | As P1; [046](experiments/046-multiproofs.md) | Recomputed medians differ, or a rerun on the same statements shows a clearly smaller saving |
 | P4 | The single-point DEEP step added 28.49% to quartic proving time for Fibonacci and 7.04% for the VM. | measured (recomputed) | As P1 | As P1 |
 
 ## Phase 3 · VM
 
-Source sections in README: introduction, *Phase 3 performance* and *Specialized AIR versus VM*. Setup: single-threaded release build, Apple M1 Pro with 16 GB, five measured pairs after one warmup pair.
+Source: [measured performance](performance.md#phase-3-performance) (*Phase 3 performance* and *Specialized AIR versus VM*). Setup: single-threaded release build, Apple M1 Pro with 16 GB, five measured pairs after one warmup pair.
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
 | V1 | The verifier checked a proof of 163,836 instructions (262,144 padded rows) in a median 2.958 ms, without executing the program. | measured (recomputed) | [038.csv](vm/038.csv), [benchmarks](vm/benchmarks.md), [verification](vm/verification.md) | The recomputed median differs, or the verifier is shown to re-execute the program |
-| V2 | Median proving and verification times from 156 to 163,836 executed instructions (the 6-row README table). | measured (recomputed) | [038.csv](vm/038.csv) | A cell differs when recomputed |
+| V2 | Median proving and verification times from 156 to 163,836 executed instructions (the 6-row Phase 3 table in [performance.md](performance.md#phase-3-performance)). | measured (recomputed) | [038.csv](vm/038.csv) | A cell differs when recomputed |
 | V3 | At 32,767 iterations the VM took 32.73× as long to prove as the specialized AIR, by median paired ratio. The ratio is specific to this loop and implementation. | measured (recomputed) | [038.csv](vm/038.csv) | The recomputed ratio differs |
 | V4 | Specialized AIR versus VM, medians: 32,768 vs 262,144 rows; proving 99.478 vs 3,256.020 ms; verification 1.857 vs 2.958 ms; proof size 355,848 vs 562,268 bytes; peak RSS 29.53 vs 636.62 MiB. The VM sustained 50,318 proven instructions/s, and a padded row cost about 12.42 µs vs 3.04 µs. | measured (recomputed) | [038.csv](vm/038.csv) | A value differs when recomputed |
-| V5 | Specialized constraints or precompiles for frequent operations would cut the VM's overhead. | speculative: README says the result "motivates testing" this | None yet | A precompile experiment that shows no reduction |
+| V5 | Specialized constraints or precompiles for frequent operations would cut the VM's overhead. | speculative: [performance.md](performance.md#specialized-air-versus-vm) says the result "motivates testing" this | None yet | A precompile experiment that shows no reduction |
 
 ## Phase 1–2 · Specialized Fibonacci
 
-Source sections in README: *Apple Silicon research*, *Performance at one million rows* and *Throughput, verification and memory*. Setup: 1,048,576 rows on an Apple M1 Pro with 16 GB.
+Source: [measured performance](performance.md#apple-silicon-research--specialized-fibonacci) (*Apple Silicon research*, *Performance at one million rows*, *Throughput, verification and memory*). Setup: 1,048,576 rows on an Apple M1 Pro with 16 GB.
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Source sections in README: *Apple Silicon research*, *Performance at one million
 
 ## Comparisons with Plonky3
 
-Source section in README: *Competitive benchmarking*. Same hardware for both systems, but not at equal security (see L8).
+Source: [measured performance](performance.md#competitive-benchmarking). Same hardware for both systems, but not at equal security (see L8).
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ Source section in README: *Competitive benchmarking*. Same hardware for both sys
 
 ## Phase 2 · Backend experiments
 
-Source sections in README: *Supported AIRs*, *Implementation choices*, chart captions and the experiment index.
+Source: [measured performance](performance.md) (*Supported AIRs*, *Implementation choices*, chart captions) and the [experiment index](experiments/README.md).
 
 | ID | Claim | Status | Evidence | Falsified by |
 |---|---|---|---|---|
@@ -110,11 +110,11 @@ Source sections in README: *Supported AIRs*, *Implementation choices*, chart cap
 |---|---|---|---|---|
 | L1 | There is no zero-knowledge: the protocols reveal witness evaluations and use no masking. | limitation | [protocol](protocol.md), [VM verification](vm/verification.md) | Witness masking is merged together with a zero-knowledge argument |
 | L2 | There is no complete soundness proof and no concrete security level. The Phase 4 analysis establishes none. The experimental quartic protocols have no certified bit-security level. The Phase 5 bounds are conditional (F9). Experiment 061 adds per-mode estimates that are also conditional (T2, T5), and an attack that caps every estimate of the six modes of 061 (T1). The `ood` mode has no estimate (T7). | limitation | [soundness analysis](phase4/soundness-analysis.md) | A complete soundness proof that gives a concrete bit-security level |
-| L3 | There is no formal Fiat–Shamir soundness reduction, and computational commitment binding has not been analyzed. The 061 transcript audit (T3) checks what is hashed and in which order; it is not a reduction. The 061 calculator's Fiat–Shamir figure assumes round-by-round soundness with the listed per-round errors, which is unproven for these protocols, and 128-bit collision resistance for BLAKE3-256. | limitation | README, *Remaining work*; [061 calculator](experiments/061-security-transcript.md#stage-3b--calculator) | A written reduction that covers both |
+| L3 | There is no formal Fiat–Shamir soundness reduction, and computational commitment binding has not been analyzed. The 061 transcript audit (T3) checks what is hashed and in which order; it is not a reduction. The 061 calculator's Fiat–Shamir figure assumes round-by-round soundness with the listed per-round errors, which is unproven for these protocols, and 128-bit collision resistance for BLAKE3-256. | limitation | [security](security.md#current-limitations); [061 calculator](experiments/061-security-transcript.md#stage-3b--calculator) | A written reduction that covers both |
 | L4 | The complete STARK protocol and its Rust implementation are not formally verified. The concrete embedding, domain, opening and projection correspondence remain open. The checked abstract AIR results leave the all-row CPU translation, trace fixation by binding, local Rust checks, and probability accounting over histories open. | limitation | [formalization register](phase5/formalization-progress.md) | A checked refinement from the Rust verifier to the Lean model |
 | L5 | The single-point construction covers one DEEP step. A full DEEP-FRI construction is incomplete. | limitation | [single-point DEEP](phase4/deep-fri.md) | A complete DEEP-FRI construction with its analysis |
 | L6 | There has been no independent cryptographic audit and no external peer review. The Phase 5 second review was AI-assisted with the same project context. The critics of Experiments 060–065 were AI agents in fresh contexts, so they are internal reviews too. The project makes no novelty claim. | limitation | [051](experiments/051-independent-review.md), critics of [060](experiments/060-vm-memory.md#critic-review), [061](experiments/061-security-transcript.md#critic-review), [062](experiments/062-canonical-trace-decoding.md#critic-review), [063](experiments/063-projection-recovery.md#critic-review), [064](experiments/064-base-field-descent.md#critic-review) and [065](experiments/065-air-cancellation-shifted-identity.md#critic-review) | An external audit or review, recorded under External confirmation |
-| L7 | The VM runs a custom field-native ISA with no RISC-V compatibility and only 256 experimental cells in mem mode. One-hot binding adds O(P) width. The historical VM measurements cover one loop on one machine. Metal support is experimental and platform-dependent. | limitation | README, *Current limitations*; [VM verification](vm/verification.md) | The missing support is added and measured |
+| L7 | The VM runs a custom field-native ISA with no RISC-V compatibility and only 256 experimental cells in mem mode. One-hot binding adds O(P) width. The historical VM measurements cover one loop on one machine. Metal support is experimental and platform-dependent. | limitation | [security](security.md#current-limitations); [VM verification](vm/verification.md) | The missing support is added and measured |
 | L8 | The Plonky3 and Winterfell comparisons do not establish equal security or a universal ranking. Fields, hashes, blowup, queries and grinding differ, and Winterfell uses Goldilocks. | limitation | [024](experiments/024-competitive-benchmarking.md) | A comparison at matched security parameters |
 | L9 | The 069 honest-degree facts (F20) show the honest `ood` combination sits at degree ≤ n − 2, one below the FRI test budget of < n. That one-degree gap is a completeness statement only: 069 does NOT prove the gap (n − 2, n) is empty of cheating words, and establishes no proximity or soundness bound. The `ood` mode still has no soundness proof and no security estimate (see L2, T7), and this is a single DEEP step (see L5). | limitation | [069](experiments/069-deep-ali-formalization.md), [Ood.lean](../formal/Stark/Ood.lean) | A soundness proof or disproof that closes the slack for `ood` |
 
