@@ -1,6 +1,6 @@
 # 068 · Merkle commitment profiling and streaming multiproofs
 
-**Status:** awaiting critic · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
+**Status:** awaiting Dragan (critic done, no open findings; check questions pending) · **Started:** 2026-12-22 · **Branch:** research/068-merkle-profiling (local, from research/067-vm-control-seed, not pushed) · **Agent:** Claude Code
 
 Follow [RESEARCH_PROTOCOL.md](../../RESEARCH_PROTOCOL.md). The Question, Prior art, Stop criteria and Plan sections are committed before any measurement. This takes roadmap item 4 of the README. Hardware: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS.
 
@@ -132,7 +132,7 @@ End to end, median paired change in proving time with the 95% bootstrap interval
 | VM n = 16,384 | ext (uncertain: order effect +1.7) | 278.0 ms | 265.4 ms | −4.85% [−6.62, −3.01] | 16 |
 | VM n = 65,536 | ext (uncertain: order effect +3.0) | 1,158.0 ms | 1,112.8 ms | −2.86% [−7.00, −2.55] | 16 |
 
-`extmp` rows for the other sizes are within 1 point of `ext` (see the analysis files). The commit stage alone drops 11.45% [−11.65, −11.30] at 2²⁰. The saving matches what the component pass predicts: 2 × 235 ms ≈ 470 ms predicted, 390 ms measured. P95 of C at 2²⁰ is 4,091 ms against 4,364 ms median baseline, so even its tail is below the baseline median. **Criterion 4 is met for C** on Fibonacci: a component change above 5% and an end-to-end change below −1% with an interval excluding 0 at 2²⁰, and no size where C is slower. For the VM the gain is smaller, −2.9% to −5.2% in the four `ext` and `extmp` cells, and **uncertain under criterion 6**: three of the four cells have an order effect above 1 point (+1.7, +3.0 and −1.3), and the 2²⁰ `extmp` Fibonacci cell (−2.8) is flagged for the same reason. The sign is the same in every pair-order subset, but the size of the VM gain is not established. Its trace tree has 16 limbs per leaf and a smaller share of commit.
+`extmp` rows for the other sizes are within 1 point of `ext` (see the analysis files). The commit stage alone drops 11.45% [−11.65, −11.30] at 2²⁰. The saving matches what the component pass predicts: 2 × 235 ms ≈ 470 ms predicted, 390 ms measured. P95 of C at 2²⁰ is 4,091 ms against 4,364 ms median baseline, so even its tail is below the baseline median. **Criterion 4 is met for C** on Fibonacci: a component change above 5% and an end-to-end change below −1% with an interval excluding 0 at 2²⁰, and no size where C is slower. For the VM the gain is smaller, −2.9% to −5.2% in the four `ext` and `extmp` cells, and **uncertain under criterion 6**: three of the four cells have an order effect above 1 point (+1.7, +3.0 and −1.3), and the 2²⁰ `extmp` Fibonacci cell (−2.8) is flagged for the same reason. The size of the VM gain is not established. Its trace tree has 16 limbs per leaf and a smaller share of commit.
 
 C is a small extension, not a new technique: [005](005-merkle-optimization.md) already moved short leaves to one-shot hashing, and the fallback to the streaming hasher above 3 limbs is a leftover that this removes. No priority claim is made.
 
@@ -189,8 +189,66 @@ The chart is [stages.svg](../results/068/stages.svg).
 
 ## Critic review
 
-(pending)
+**Reviewer:** a fresh Sonnet subagent with the repository and this file only · **Date:** 2026-12-22. It confirmed that the preregistration was committed before any data, that the one-shot leaf is byte-identical to the reference leaf for 1 to 16 limbs, that the streaming frontier has no off-by-one against `open()`, and that its own recomputation of the paired medians and intervals matches within 0.05 points.
+
+| # | Finding | Response | Status |
+|---|---|---|---|
+| 1 | Criterion 6 (order effect above 1 point means "uncertain") not applied; the VM range was unqualified | Cells marked uncertain, the VM range qualified here, in K2, the Serbian note and the success table | fixed |
+| 2 | B was rejected on end-to-end data that criterion 2 forbids using | B is now rejected on the 45 µs ceiling alone; the slowdown is an unexplained observation | fixed |
+| 3 | The layout explanation and the A/A control were overstated | "Cause unknown, not attributed"; the A/A control is stated to be one cell that does not exclude B's effect; K3 and the Serbian note corrected | fixed |
+| 4 | Plan deviations not listed | A "Deviations from the plan" section added | fixed |
+| 5 | Memory-pressure caveat miscalibrated and the swap figure had no logged source | Calibrated against the baseline spread, and the figure is in swap-observed.txt as a single observation | fixed |
+| 6 | The 2-limb streaming replica pass is mislabelled; two baselines differ by 4.5% | Explained in the component section | fixed |
+| 7 | K2 rounding (5.3 against 5.2) and missing signs | Corrected | fixed |
+| 8 | C is a leftover fix, not a new technique | One sentence added | fixed |
+| 9 | Serbian wording | Corrected | fixed |
+| 10 | "No change touches digest storage" is too strong | Reworded | fixed |
+| (mine) | After the review I found one sentence I could not support, that the VM sign holds in every pair-order subset | Removed | fixed |
 
 ## Claims added/changed
 
 New entries K1 to K4 in [docs/claims.md](../claims.md#merkle-commitment-profiling-068): the profile, the one-shot leaf result, the rejected streaming frontier and the memory result.
+
+## Explained for Dragan
+
+**What we asked.** A proof contains several Merkle trees. We asked how much of proving time they take, separately from FRI, and whether two ideas could make that cheaper without changing a single byte of the proof.
+
+**What a Merkle step costs.** Each tree hashes its leaves, then hashes pairs of hashes up to the root. A leaf here is a row of 2 elements (trace) or 4 elements (composition and every FRI layer: the four coordinates of an extension-field value, "four limbs"). A node hashes two 32-byte digests plus a tag, 65 bytes, which is just over one 64-byte BLAKE3 block, so every node costs two compressions. At 2²⁰ rows each tree has about 4 million leaves, and three trees' worth is built per proof.
+
+**What we found.** Merkle commitment is 77% of proving time, and the part that makes the authentication paths for the verifier is about 0.1 ms, so nothing there can matter. The one real waste was small and dull: rows of more than 3 elements were hashed with BLAKE3's incremental interface, which has a fixed overhead per call, and rows of up to 3 elements with a single call. Hashing the same bytes with a single call for up to 16 elements makes the 4-element trees 19% faster and Fibonacci proving about 9% faster, with identical proofs. The VM gains less, and by an amount we cannot pin down. The streaming idea (compute the shared hashes directly instead of collecting a path per query) is correct but saves 45 microseconds out of seconds, so it is rejected. Neither idea changes peak memory, because 79% of it is the stored digests, 64 bytes per leaf.
+
+**Why it matters.** It tells us where the time is (hashing, mostly node hashing) and that the multiproof machinery is not a target. Further gains need fewer or cheaper hash compressions, or `low-memory` for memory, and the first of these changes the commitment, which this experiment excluded.
+
+**What it does not show.** The machine was short of memory while we ran, so the 2²⁰ numbers should be rerun on a quiet machine. We did not test the `parallel` or Metal builds. The cause of one binary's 1% to 2% slowdown is unknown. Whether the one-shot path becomes the default is your decision.
+
+## Check questions
+
+1. Which part of a proof's Merkle work did the profile show to be negligible, and why?
+   - A. Hashing the leaves, because BLAKE3 is fast.
+   - B. Collecting and writing the authentication paths or shared frontier, about 0.1 ms against several seconds of proving.
+   - C. Hashing the internal nodes, because there are fewer of them than leaves.
+   - D. The commitment of the FRI layers, because they are small.
+2. Why does the one-shot leaf change keep every proof byte the same?
+   - A. It uses a different, equivalent hash function.
+   - B. It hashes exactly the same byte string, `[0, index, limbs]`, with one call instead of several incremental updates, so the digest is the same.
+   - C. It only runs for rows the verifier never checks.
+   - D. It skips leaves that are zero.
+3. A candidate shows a component speedup of 65% but the experiment rejects it. What is the correct reason?
+   - A. Its component time was only 65%, which is below the 5% threshold.
+   - B. The component it speeds up, the frontier, takes about 45 µs saved in a proof of several seconds, so no end-to-end gain is possible; the preregistered gate said so before the measurements.
+   - C. It changes the proof format.
+   - D. It increases peak memory.
+
+<details><summary>Answers</summary>
+
+1. B. Path collection, the frontier and its serialization take about 0.1 ms. Hashing, leaves and nodes together, is 77% of proving time.
+2. B. The change only moves from several incremental hasher updates to one call over the same bytes. A test compares it with the reference leaf for 1 to 16 limbs, and every proof hash is unchanged.
+3. B. The 65% applies to a step that costs 0.07 ms. The Amdahl gate (criterion 2) said that a share below 0.5% means no end-to-end claim, and the measured share is 0.03%.
+
+</details>
+
+**Understanding check:** pending. The agent stops and asks Dragan before committing the final result.
+
+## External validation step
+
+Not due: last drafted in [066](066-ood-air-check.md).
